@@ -1,0 +1,25 @@
+export default async (page, t) => {
+  await t.visit("combobox");
+  const remote = t.demo("remote").locator("input.lg-control__input");
+  await remote.click();
+  await remote.pressSequentially("harb");
+  await page.waitForTimeout(100);
+  t.ok(await t.demo("remote").locator(".lg-combobox__spinner").count() === 1, "remote: spinner while waiting");
+  await page.waitForTimeout(600);
+  const hits = await page.locator(".lg-listbox:visible [role=option] .lg-option__label").allTextContents();
+  t.ok(hits.length > 0 && hits.every((h) => /harb/i.test(h)), `remote: options arrive (${hits.length})`);
+  t.ok(await t.demo("remote").locator(".lg-combobox__spinner").count() === 0, "remote: spinner gone");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(100);
+  t.ok(hits.includes(await remote.inputValue()), "remote: picked an option");
+  await remote.fill("zzzz");
+  await page.waitForTimeout(600);
+  t.eq(await page.locator(".lg-listbox:visible .lg-listbox__empty").count(), 0, "remote: free text allowed, so an empty list closes");
+  await t.visit("checkbox");
+  const boxes = t.demo("checkboxes");
+  await boxes.locator("[data-docs-check-all]").check();
+  t.eq(await boxes.locator('div[style*="padding-left"] input:checked').count(), 3, "parent checkbox ticks its children");
+  await boxes.locator('div[style*="padding-left"] input').first().uncheck();
+  t.eq(await boxes.locator("[data-docs-check-all]").evaluate((el) => el.indeterminate), true, "parent goes to 'some'");
+};

@@ -1,0 +1,52 @@
+// Guides: theme control, language versions, colour contrast notes.
+export default async (page, t) => {
+  await t.visit("theming");
+  const seg = page.locator("[data-docs-theme]");
+  t.eq(await seg.locator('[aria-checked="true"]').getAttribute("data-value"), await page.evaluate(() => document.documentElement.dataset.theme), "theme control starts on the page's theme");
+  await seg.locator('[data-value="dark"]').click();
+  t.eq(await page.evaluate(() => document.documentElement.dataset.theme), "dark", "choosing Dark sets the theme");
+  t.eq(await page.evaluate(() => localStorage.getItem("lg-theme")), "dark", "the choice is remembered");
+  await page.locator("[data-lg-theme-toggle]").first().click();
+  t.eq(await seg.locator('[aria-checked="true"]').getAttribute("data-value"), "light", "the control follows the header toggle");
+  await t.shot("theming");
+  await seg.locator('[data-value="light"]').click();
+
+  await t.visit("localization");
+  const demo = t.demo("switchlanguage");
+  const input = demo.locator(".docs-lang:not([hidden]) .lg-datepicker input").first();
+  t.eq(await input.inputValue(), "17/08/2026", "Indonesian date order");
+  await demo.locator(".docs-lang:not([hidden]) .lg-datepicker button").first().click();
+  await page.waitForSelector(".lg-cal");
+  const caption = await page.locator(".lg-cal").first().innerText();
+  t.ok(/Agustus/.test(caption), `the calendar opens in Indonesian (${caption.slice(0, 40).replace(/\n/g, " ")})`);
+  await page.keyboard.press("Escape");
+  t.eq(await demo.locator(".docs-lang:not([hidden]) nav").getAttribute("aria-label"), "Navigasi halaman", "pagination label in Indonesian");
+  await demo.locator('.docs-lang:not([hidden]) nav button[aria-label="Halaman berikutnya"]').click();
+  await page.waitForTimeout(150);
+  t.eq(await demo.locator('.docs-lang:not([hidden]) nav [aria-current="page"]:visible').innerText(), "4", "pagination moves");
+  t.ok(/Halaman|halaman/.test(await demo.locator('.docs-lang:not([hidden]) nav [aria-current="page"]:visible').getAttribute("aria-label") ?? ""), "the redrawn page button is labelled in Indonesian");
+  await t.shot("localization-id");
+  await demo.locator('[data-docs-language] [data-value="en"]').click();
+  await page.waitForTimeout(100);
+  const en = demo.locator(".docs-lang:not([hidden])");
+  t.eq(await en.getAttribute("lang"), "en-GB", "the English version is shown");
+  t.eq(await en.locator("label").first().innerText(), "Date of visit", "field label in English");
+  await en.locator(".lg-datepicker button").first().click();
+  await page.waitForTimeout(250);
+  const captionEn = await page.locator(".lg-cal").last().innerText();
+  t.ok(/August/.test(captionEn), `the calendar now opens in English (${captionEn.slice(0, 40).replace(/\n/g, " ")})`);
+  await page.keyboard.press("Escape");
+  t.eq(await en.locator("nav").getAttribute("aria-label"), "Pagination", "pagination label in English");
+
+  await t.visit("colors");
+  await page.waitForTimeout(200);
+  const ratio = await t.demo("textcolours").locator(".swatch__ratio").first().innerText();
+  t.ok(/^\d+\.\d : 1 on bg$/.test(ratio), `contrast is measured (${ratio})`);
+  const all = await t.demo("textcolours").locator(".swatch__ratio").allInnerTexts();
+  t.ok(all.every((r) => parseFloat(r) >= 4.5), `every text colour reaches 4.5 to 1 in light (${all.map((r) => parseFloat(r)).join(", ")})`);
+  await page.locator("[data-lg-theme-toggle]").first().click();
+  await page.waitForTimeout(200);
+  const dark = await t.demo("textcolours").locator(".swatch__ratio").allInnerTexts();
+  t.ok(dark.every((r) => parseFloat(r) >= 4.5) && dark.join() !== all.join(), `and in dark (${dark.map((r) => parseFloat(r)).join(", ")})`);
+  await page.locator("[data-lg-theme-toggle]").first().click();
+};
