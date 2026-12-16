@@ -1,0 +1,13 @@
+[package]
+name = "logosid-ui-docs"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "Builds the documentation site of logosid-ui."
+
+[[bin]]
+name = "docs"
+path = "src/main.rs"
+
+[dependencies]
+logosid-ui = { path = ".." }
