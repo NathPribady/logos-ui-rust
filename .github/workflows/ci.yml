@@ -1,0 +1,91 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+  # Run by hand from the Actions tab, for example to publish the docs again.
+  workflow_dispatch:
+env:
+  CARGO_TERM_COLOR: always
+  # Formatting and lints are checked with one fixed toolchain, so a new release of Rust cannot turn the build red.
+  RUST_VERSION: "1.97.0"
+  # The commit of the React library that this crate mirrors: its stylesheet is embedded here, and every example of
+  # the documentation is compared with what that commit renders.
+  REACT_REF: 1ecbf909ba7a22c136b3b8df8f268e577084426e
+jobs:
+  crate:
+    name: Format, lints, tests, WebAssembly build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install "$RUST_VERSION" --profile minimal --component rustfmt,clippy --target wasm32-unknown-unknown && rustup default "$RUST_VERSION"
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+      - run: cargo test --workspace --all-features
+      # Without the optional features, as most users build it.
+      - run: cargo test -p logosid-ui
+      # Cloudflare Workers and other WebAssembly hosts: no clock, no file system, no threads.
+      - run: cargo build -p logosid-ui --target wasm32-unknown-unknown --all-features
+      - run: cargo doc -p logosid-ui --no-deps --all-features
+        env:
+          RUSTDOCFLAGS: -D warnings
+      # What would be uploaded to crates.io builds on its own.
+      - run: cargo package -p logosid-ui --locked
+  site:
+    name: Docs build, markup against React, accessibility and interaction checks
+    needs: crate
+    runs-on: ubuntu-latest
+    # Reading the Pages settings is all this job needs beyond the code itself.
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: NathPribady/logos-ui-react
+          ref: ${{ env.REACT_REF }}
+          path: logos-ui-react
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            logos-ui-react/package-lock.json
+      - run: rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+      - run: npm ci
+      # The React library, built: its stylesheet is the base of the one embedded here, and its docs are what the
+      # examples are compared with.
+      - run: npm ci && npm run build && npm run size && node scripts/extract-props.mjs
+        working-directory: logos-ui-react
+      # The embedded files must be what the sources build: the script from web/, the stylesheet from React's.
+      - run: node scripts/build-assets.mjs --react logos-ui-react && git diff --exit-code -- assets src/assets.rs
+      - run: cargo run -p logosid-ui-docs
+      # These run in the Chrome that ships with the runner; map tiles are stubbed, so no network is needed.
+      - run: node scripts/parity.mjs --react logos-ui-react
+      - run: npm run check:a11y
+      - run: npm run check:e2e
+      - run: npm run check:visual
+      # GitHub Pages needs a public repository on the free plan, so a private repository runs every check and skips publishing.
+      - if: github.ref == 'refs/heads/main' && !github.event.repository.private
+        uses: actions/configure-pages@v6
+      - if: github.ref == 'refs/heads/main' && !github.event.repository.private
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs/dist
+  deploy:
+    name: Publish the docs
+    needs: site
+    if: github.ref == 'refs/heads/main' && !github.event.repository.private
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v5
