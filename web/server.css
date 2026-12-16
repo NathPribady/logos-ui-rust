@@ -1,0 +1,39 @@
+/*! Additions for server-rendered markup */
+
+/* The hidden attribute always wins, whatever display a component's class sets. */
+.lg-app [hidden], .lg-root [hidden], .lg-root[hidden] { display: none !important; }
+
+/* Links where the React library has buttons with handlers. */
+a.lg-table__sort, a.lg-stepper__btn { text-decoration: none; }
+a.lg-stepper__btn { cursor: pointer; }
+@media (pointer: coarse) { a.lg-stepper__btn { min-height: 44px; } }
+
+/* Pagination writes the page numbers for wide and for narrow screens; one set shows. */
+.lg-pagination [data-lg-only="narrow"] { display: none; }
+@media (max-width: 479px) {
+  .lg-pagination [data-lg-only="wide"] { display: none; }
+  .lg-pagination [data-lg-only="narrow"] { display: inline-grid; }
+}
+
+/* The sidebar is always in the page: beside the content on wide screens, moved into a sheet on narrow ones. */
+@media (max-width: 1023px) { .lg-sidebar-layout > .lg-sidebar { display: none; } }
+.lg-sidebar-layout[data-collapsed="true"] > .lg-sidebar { display: none; }
+
+/* Layers shown in the browser's top layer keep the look their classes give them. */
+:where([data-lg-layer][popover], .lg-portal [popover]) { inset: auto; margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: visible; }
+:where(.lg-portal[popover], .lg-lightbox[popover]) { position: fixed; inset: 0; width: auto; height: auto; max-width: none; max-height: none; }
+
+/* The toaster is shown in the top layer, above dialogs. */
+:where(.lg-toaster[popover]) { inset: auto; margin: 0; border: 0; background: none; color: inherit; overflow: visible; height: auto; }
+
+/* Two months side by side become one on narrow screens; until the script has redrawn, the second is hidden. */
+@media (max-width: 639px) { .lg-cal[data-months="2"] .lg-cal__month + .lg-cal__month { display: none; } }
+
+/* A stacked data table has no header row on narrow screens: sorting moves to a select above the rows, and the
+   header's own buttons, now off screen, leave the tab order. */
+.lg-datatable__sort { display: none; }
+@media (max-width: 639px) {
+  .lg-datatable__sort { display: flex; align-items: center; gap: var(--lg-space-2); font-size: var(--lg-text-sm); color: var(--lg-fg-muted); white-space: nowrap; }
+  .lg-datatable__sort > .lg-select { flex: 1 1 auto; min-width: 0; }
+  .lg-table-wrap[data-stack="true"] .lg-table thead { visibility: hidden; }
+}
