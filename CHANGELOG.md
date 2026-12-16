@@ -1,0 +1,31 @@
+# Changelog
+
+## 0.1.0
+
+The first release: the components of the React library [`@logosid/ui`](https://github.com/NathPribady/logos-ui-react) 0.2, written for servers.
+
+### What is in it
+
+- **Builders for every component.** About 190 builders and their parts in 41 modules. Each writes the markup the React component renders, so both share one stylesheet, which is embedded in the crate.
+- **No dependencies.** The crate builds for `wasm32-unknown-unknown` and never reads the clock, the file system or the environment, so it runs on Cloudflare Workers as well as on a native server.
+- **One script.** A small entry file and eleven parts that pages fetch only when they hold the components that need them. It has no dependencies, finds components by their class names, and sets up markup that arrives later.
+- **A `Document`** that writes the page around the components: the head, the stylesheet and the script, the language and the theme.
+- **Locales.** English, British English and Indonesian, as plain constants that can be copied and changed. `locale::with` sets the language of one response.
+- **Dates, scales and GeoJSON** helpers (`dates`, `scale`, `geo`) for the calendars, the charts and the region map.
+- **Optional features:** `axum`, to return a component or a page from a handler, and `maud`, to use components inside `html!` templates and templates inside components.
+- **A documentation site** with live examples, their source, tables of methods, keyboard tables, accessibility notes, a reference of the script's events and functions, and four worked patterns.
+
+### Different from the React library, on purpose
+
+- Layers, tooltips and the parts of a list that are folded away are in the page from the start, hidden, where React adds them when they are needed.
+- Charts and tile maps carry their data as JSON and are drawn by the script once it knows their width; small charts and the region map are drawn on the server.
+- Sorting, paging and filtering can be links (`sort_href`, `page_href`, `FacetList::href`) and form fields (`search_name`, `select_name`), so a server can do the work and a page needs no script for it.
+- A stacked `DataTable` gets a “Sort by” select on narrow screens, where its header row is hidden, and the hidden header's buttons leave the tab order.
+- A map popup that would open under the map's zoom buttons is moved clear of them.
+- The carousel counts its pages from the width of a slide and the gap between slides, so the last dot is never an empty page.
+
+### Checked
+
+- Unit tests, doc tests, and tests that hostile text never becomes markup, in content, attributes or the data handed to the script.
+- Every example compared with what the React library renders for the same example.
+- In a real browser: axe on every page in both themes at two sizes; keyboard, pointer and touch checks of every interactive component; overflow checks at four sizes, from a 320 px phone to a desktop.

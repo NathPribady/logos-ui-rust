@@ -1,0 +1,21 @@
+{
+  "name": "logosid-ui-tools",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Build and check scripts for the logosid-ui crate. Nothing here is needed to use the crate.",
+  "license": "MIT",
+  "scripts": {
+    "build:assets": "node scripts/build-assets.mjs",
+    "docs": "cargo run -q -p logosid-ui-docs",
+    "check:parity": "node scripts/parity.mjs",
+    "check:a11y": "node scripts/a11y-check.mjs",
+    "check:e2e": "node scripts/e2e-check.mjs --sizes=small,phone,tablet,desktop && node scripts/e2e-check.mjs --sizes=desktop --motion",
+    "check:visual": "node scripts/visual-check.mjs && node scripts/visual-check.mjs --theme=dark",
+    "check": "npm run check:parity && npm run check:a11y && npm run check:e2e && npm run check:visual"
+  },
+  "devDependencies": {
+    "axe-core": "^4.14.1",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.66.0"
+  }
+}

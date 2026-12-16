@@ -1,0 +1,37 @@
+[package]
+name = "logosid-ui"
+version = "0.1.0"
+edition = "2021"
+description = "Lightweight, accessible UI components for server-rendered Rust websites. Designed for Logos ID websites and mobile apps."
+license = "MIT"
+repository = "https://github.com/NathPribady/logos-ui-rust"
+homepage = "https://nathpribady.github.io/logos-ui-rust/"
+documentation = "https://docs.rs/logosid-ui"
+readme = "README.md"
+keywords = ["ui", "components", "html", "accessibility", "design-system"]
+categories = ["web-programming", "gui", "template-engine", "wasm"]
+include = ["src/**", "assets/**", "tests/**", "README.md", "CHANGELOG.md", "LICENSE"]
+
+[lib]
+name = "logosid_ui"
+
+[features]
+default = []
+# `maud::ToHtml` for every component, so they can be written straight into `html!` templates.
+maud = ["dep:maud"]
+# `IntoResponse` for `Markup`, so an Axum handler can return a component or a whole document.
+axum = ["dep:axum-core", "dep:http"]
+
+[dependencies]
+maud = { version = "0.28", optional = true }
+axum-core = { version = "0.5", optional = true }
+http = { version = "1", optional = true }
+
+[package.metadata.docs.rs]
+all-features = true
+
+[workspace]
+members = ["docs"]
+
+[profile.release]
+opt-level = "s"

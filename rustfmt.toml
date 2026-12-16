@@ -1,0 +1,3 @@
+# Long lines are the house style: a component call or a line of prose stays on one line.
+max_width = 240
+use_small_heuristics = "Max"
