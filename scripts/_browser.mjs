@@ -22,13 +22,20 @@ export async function launch() {
 }
 
 /** A page context that serves docs/dist at ORIGIN and answers map-tile requests with labelled placeholder tiles. */
-export async function open(browser, { viewport = VIEWPORTS.desktop, theme = "light", touch = false, motion = false } = {}) {
+export async function open(browser, { viewport = VIEWPORTS.desktop, theme = "light", touch = false, motion = false, font = "" } = {}) {
   const context = await browser.newContext({ viewport, deviceScaleFactor: 1, hasTouch: touch, isMobile: touch, colorScheme: theme, reducedMotion: motion ? "no-preference" : "reduce" });
   await context.addInitScript((t) => {
     try {
       localStorage.setItem("lg-theme", t);
     } catch {}
   }, theme);
+  // Another typeface, to see what a machine without Inter sees: system fonts are wider.
+  if (font)
+    await context.addInitScript((family) => {
+      const add = () => document.head.appendChild(Object.assign(document.createElement("style"), { textContent: `:root, .lg-root { --lg-font-sans: "${family}", sans-serif !important; }` }));
+      if (document.head) add();
+      else document.addEventListener("DOMContentLoaded", add);
+    }, font);
   await context.route("**/*", async (route) => {
     const url = new URL(route.request().url());
     if (url.origin === ORIGIN) {

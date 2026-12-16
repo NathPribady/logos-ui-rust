@@ -1,7 +1,8 @@
 // Operates the examples of the documentation in a real browser, by mouse and by keyboard, and checks what they do:
 // state, focus, announcements, form values. Each file in scripts/e2e covers a group of components.
-// Usage: node scripts/e2e-check.mjs [name ...] [--sizes=desktop,phone] [--motion] [--verbose] [--shots=dir] [--retries=1]
+// Usage: node scripts/e2e-check.mjs [name ...] [--sizes=desktop,phone] [--motion] [--verbose] [--shots=dir] [--retries=1] [--font="DejaVu Sans"]
 // --motion runs with animations on (the default asks for reduced motion, which is also how most checks run fastest).
+// --font swaps the typeface, to run as a machine without Inter does (the CI runner falls back to a wider font).
 // A file that fails is run again, --retries times, before it counts: a busy machine can miss a wait. A file that
 // only passes on a second run is named, so a real fault that comes and goes does not stay hidden.
 import { mkdirSync, readdirSync } from "node:fs";
@@ -26,7 +27,7 @@ let [checks, failed, retried] = [0, 0, 0];
 
 /** Runs one file at one size in a fresh page and returns what went wrong. */
 async function run(name, test, size) {
-  const { context, page, errors } = await open(browser, { viewport: VIEWPORTS[size], theme: "light", touch: size !== "desktop", motion: args.includes("--motion") });
+  const { context, page, errors } = await open(browser, { viewport: VIEWPORTS[size], theme: "light", touch: size !== "desktop", motion: args.includes("--motion"), font: flag("font", "") });
   const problems = [];
   let count = 0;
   const note = (ok, what, detail = "") => {
