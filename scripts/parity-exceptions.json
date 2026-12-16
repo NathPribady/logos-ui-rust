@@ -1,0 +1,116 @@
+{
+  "skip": {
+    "code/blocks": "The sample code is Rust here and TSX in the React docs. The same block with the TSX sample was compared once and matched; the highlighter has its own tests.",
+    "icons/allicons": "The icons carry their Rust names (Icon::ARROW_DOWN) and are sorted by them."
+  },
+  "ignore": [
+    {
+      "in": "menu/bar",
+      "selector": ".lg-menubar__item",
+      "attributes": [
+        "tabindex"
+      ],
+      "reason": "The first item of a menubar is its tab stop. React sets that after the page has loaded; the server writes it straight away, so the bar can be reached before the script runs."
+    },
+    {
+      "in": "pattern-record/recordpage",
+      "selector": "article > div",
+      "attributes": [
+        "style",
+        "class"
+      ],
+      "reason": "The two columns are a media query of the docs here; the React docs decide them in script."
+    },
+    {
+      "in": "pattern-search/searchpage",
+      "selector": "form[role=\"search\"] + div, aside",
+      "attributes": [
+        "style",
+        "class"
+      ],
+      "reason": "The two columns are a media query of the docs here; the React docs decide them in script."
+    },
+    {
+      "in": "pattern-map/mapexplorer",
+      "selector": "body > div > div:nth-child(2)",
+      "attributes": [
+        "style",
+        "class"
+      ],
+      "reason": "The two columns are a media query of the docs here; the React docs decide them in script."
+    },
+    {
+      "in": "pattern-map/mapexplorer",
+      "selector": ".lg-map",
+      "attributes": [
+        "class",
+        "style"
+      ],
+      "reason": "The map is 400 pixels tall, and 300 on narrow screens: a media query on a class here, a decision in script in the React docs."
+    }
+  ],
+  "rewrite": [
+    {
+      "in": "sidebar/toc",
+      "from": "<a href=\"#props\"",
+      "to": "<a href=\"#api\"",
+      "reason": "The last section of a page is called API in these docs and Props in the React docs."
+    },
+    {
+      "in": "sidebar/toc",
+      "from": ">Props</a>",
+      "to": ">API</a>",
+      "reason": "As above."
+    },
+    {
+      "in": "pagination/pagelinks",
+      "from": "?p=pagination#page-",
+      "to": "./pagination.html#page-",
+      "reason": "The two sites address their pages differently."
+    },
+    {
+      "in": "code/snippets",
+      "from": "npm install @logosid/ui",
+      "to": "cargo add logosid-ui",
+      "reason": "The install command of each library."
+    },
+    {
+      "in": "prose/article",
+      "from": "?p=prose#note-1",
+      "to": "./prose.html#note-1",
+      "reason": "The two sites address their pages differently."
+    },
+    {
+      "in": "facet/links",
+      "from": "?p=facet#",
+      "to": "./facet.html#",
+      "reason": "The two sites address their pages differently."
+    },
+    {
+      "in": "pattern-record/",
+      "from": "?p=pattern-record",
+      "to": "./pattern-record.html",
+      "reason": "The two sites address their pages differently."
+    },
+    {
+      "in": "pattern-record/",
+      "from": "?p=pattern-search",
+      "to": "./pattern-search.html",
+      "reason": "As above."
+    }
+  ],
+  "unwrap": [
+    {
+      "in": "localization/switchlanguage",
+      "selector": ".docs-lang",
+      "reason": "Both language versions are in the page, each in a wrapper that carries its lang attribute; the wrapper takes no space (display: contents)."
+    }
+  ],
+  "remove": [
+    {
+      "in": "pattern-search/searchpage",
+      "selector": ".docs-narrow",
+      "reason": "The Filters button for narrow screens is always in the page here and shown by a media query; React adds it when the screen is narrow."
+    }
+  ]
+}
