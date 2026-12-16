@@ -1,0 +1,6 @@
+target/
+node_modules/
+docs/dist/
+/logos-ui-react/
+*.log
+.DS_Store
