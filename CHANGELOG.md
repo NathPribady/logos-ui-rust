@@ -20,9 +20,6 @@ The first release: the components of the React library [`@logosid/ui`](https://g
 - Layers, tooltips and the parts of a list that are folded away are in the page from the start, hidden, where React adds them when they are needed.
 - Charts and tile maps carry their data as JSON and are drawn by the script once it knows their width; small charts and the region map are drawn on the server.
 - Sorting, paging and filtering can be links (`sort_href`, `page_href`, `FacetList::href`) and form fields (`search_name`, `select_name`), so a server can do the work and a page needs no script for it.
-- A stacked `DataTable` gets a “Sort by” select on narrow screens, where its header row is hidden, and the hidden header's buttons leave the tab order.
-- A map popup that would open under the map's zoom buttons is moved clear of them.
-- The carousel counts its pages from the width of a slide and the gap between slides, so the last dot is never an empty page.
 
 ### Checked
 
