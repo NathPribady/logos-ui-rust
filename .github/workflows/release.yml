@@ -1,0 +1,38 @@
+name: Publish to crates.io
+# Publishing a GitHub release named after the version (v0.1.1 for 0.1.1) uploads that version of the crate.
+#
+# No token is stored. crates.io trusts this workflow because the crate names it as a trusted publisher: on
+# crates.io, in the crate's Settings under Trusted Publishing, with NathPribady, logos-ui-rust and release.yml.
+# Each run is handed a short-lived token of its own.
+on:
+  release:
+    types: [published]
+env:
+  CARGO_TERM_COLOR: always
+  # The toolchain the other workflow checks the crate with.
+  RUST_VERSION: "1.97.0"
+jobs:
+  publish:
+    name: Test and publish the crate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      # Lets crates.io see which repository and workflow is asking.
+      id-token: write
+    steps:
+      - uses: actions/checkout@v7
+      - run: rustup toolchain install "$RUST_VERSION" --profile minimal && rustup default "$RUST_VERSION"
+      # A version can be uploaded once and never replaced, so the tag has to say what Cargo.toml says.
+      - name: Check that the tag names the version in Cargo.toml
+        run: |
+          version=$(cargo pkgid -p logosid-ui | sed 's/.*[#@]//')
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::The tag is $GITHUB_REF_NAME, but Cargo.toml says $version. Name the release v$version."
+            exit 1
+          fi
+      - run: cargo test -p logosid-ui --all-features --locked
+      - id: auth
+        uses: rust-lang/crates-io-auth-action@v1
+      - run: cargo publish -p logosid-ui --locked
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
