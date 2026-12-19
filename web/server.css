@@ -28,12 +28,3 @@ a.lg-stepper__btn { cursor: pointer; }
 
 /* Two months side by side become one on narrow screens; until the script has redrawn, the second is hidden. */
 @media (max-width: 639px) { .lg-cal[data-months="2"] .lg-cal__month + .lg-cal__month { display: none; } }
-
-/* A stacked data table has no header row on narrow screens: sorting moves to a select above the rows, and the
-   header's own buttons, now off screen, leave the tab order. */
-.lg-datatable__sort { display: none; }
-@media (max-width: 639px) {
-  .lg-datatable__sort { display: flex; align-items: center; gap: var(--lg-space-2); font-size: var(--lg-text-sm); color: var(--lg-fg-muted); white-space: nowrap; }
-  .lg-datatable__sort > .lg-select { flex: 1 1 auto; min-width: 0; }
-  .lg-table-wrap[data-stack="true"] .lg-table thead { visibility: hidden; }
-}
