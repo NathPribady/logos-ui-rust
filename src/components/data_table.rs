@@ -371,7 +371,7 @@ impl Render for DataTable {
             let select = el("select").class("lg-input lg-select").attr("data-size", "sm").child(option(String::new(), m.sort_original.to_string(), href(unsorted, Sort::None))).children(sortable().flat_map(|c| {
                 [(Sort::Ascending, m.sort_ascending), (Sort::Descending, m.sort_descending)].map(|(direction, label)| option(format!("{}:{}", c.key, direction.as_str()), fill(label, &[("label", &c.header)]), href(&c.key, direction)))
             }));
-            el("label").class("lg-datatable__sort").attr("data-lg-only", "narrow").child(el("span").child(m.sort_label)).child(select)
+            el("label").class("lg-datatable__sort").child(el("span").child(m.sort_label)).child(select)
         });
 
         let head = el("tr")
@@ -508,7 +508,7 @@ mod tests {
     fn a_stacked_table_offers_a_sort_control() {
         let table = |stack: bool| DataTable::new("Records", [Column::new("title", "Title").sortable(true), Column::new("pages", "Pages")]).rows([DataRow::new("a").cell("A").cell(3)]).sort("title", Sort::Descending).stack(stack);
         let html = table(true).render().into_string();
-        assert!(html.contains("<label class=\"lg-datatable__sort\" data-lg-only=\"narrow\"><span>Sort by</span>"), "{html}");
+        assert!(html.contains("<label class=\"lg-datatable__sort\"><span>Sort by</span>"), "{html}");
         assert!(html.contains("<option value=\"title:ascending\">Title, ascending</option><option selected value=\"title:descending\">Title, descending</option>"), "{html}");
         // Only sortable columns are offered, and a table that scrolls sideways keeps its header row instead.
         assert!(!html.contains("Pages, ascending"));
