@@ -10,7 +10,8 @@ documentation = "https://docs.rs/logosid-ui"
 readme = "README.md"
 keywords = ["ui", "components", "html", "accessibility", "design-system"]
 categories = ["web-programming", "gui", "template-engine", "wasm"]
-include = ["src/**", "assets/**", "tests/**", "README.md", "CHANGELOG.md", "LICENSE"]
+# Paths from the root of the repository: a bare file name would also match that name in any folder.
+include = ["/src/**", "/assets/**", "/tests/**", "/README.md", "/CHANGELOG.md", "/LICENSE"]
 
 [lib]
 name = "logosid_ui"
