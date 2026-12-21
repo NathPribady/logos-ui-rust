@@ -67,6 +67,8 @@ li:has(> .ls-phone) { display: none; }
 .ls-pagehead { border-bottom: 4px solid var(--ls-brand); padding: clamp(8px, 2vw, 20px) 0 16px; margin-bottom: 28px; }
 .ls-pagehead h1 { font-size: clamp(2rem, 4.6vw, 3.1rem); line-height: 1.05; margin: 0 0 8px; overflow-wrap: anywhere; }
 .ls-pagehead p { margin: 0; color: var(--ls-muted); }
+.ls-pagehead .ls-eyebrow { margin: 0 0 8px; color: var(--ls-spot); }
+.lg-breadcrumb + .ls-pagehead { padding-top: 8px; }
 .ls-section-title { font-size: clamp(1.6rem, 3vw, 2.1rem); margin: clamp(32px, 5vw, 64px) 0 6px; }
 .ls-prose { font-family: var(--ls-serif); font-size: 1.12rem; line-height: 1.7; max-width: 42rem; }
 .ls-prose p { margin: 0 0 1.1em; }
@@ -120,6 +122,65 @@ li:has(> .ls-phone) { display: none; }
 .ls-suggest li a:hover { border-color: var(--ls-spot); color: var(--ls-spot); }
 .ls-suggest p { margin: 0; font-size: .92rem; color: var(--ls-muted); }
 
+/* A collection's contents page: up to four columns divided by rules, two on phones. */
+.ls-index { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 4px solid var(--ls-teal); }
+.ls-index li { border-left: 1px solid var(--ls-rule); }
+.ls-index li:first-child { border-left: 0; }
+.ls-index a { display: flex; flex-direction: column; gap: 10px; height: 100%; padding: 22px 22px 26px; text-decoration: none; color: inherit; transition: background .12s; }
+.ls-index li:first-child a { padding-left: 0; }
+.ls-index li:last-child a { padding-right: 0; }
+.ls-index a:hover, .ls-index a:focus-visible { background: var(--ls-tint); }
+.ls-index li:first-child a:hover, .ls-index li:last-child a:hover { background: none; }
+.ls-index h2, .ls-index h3 { font-size: clamp(1.35rem, 2.2vw, 1.8rem); margin: 0; transition: color .12s; }
+.ls-index a:hover h2, .ls-index a:hover h3, .ls-index a:focus-visible h3 { color: var(--ls-spot); }
+.ls-index p { margin: 0; color: var(--ls-muted); font-size: .94rem; line-height: 1.5; }
+.ls-index .ls-count { order: -1; font-variant-numeric: tabular-nums; color: var(--ls-spot); font-weight: 600; font-size: .88rem; white-space: nowrap; }
+.ls-index .ls-count small { display: block; white-space: normal; font-weight: 400; color: var(--ls-muted); font-size: .8rem; margin-top: 2px; }
+@media (max-width: 900px) { .ls-index { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ls-index li:nth-child(odd) { border-left: 0; } .ls-index li:nth-child(n + 3) { border-top: 1px solid var(--ls-rule); } .ls-index li:nth-child(odd) a { padding-left: 0; } .ls-index li:nth-child(even) a { padding-right: 0; padding-left: 18px; } .ls-index a:hover, .ls-index a:focus-visible { background: none; } }
+@media (max-width: 760px) { .ls-index a { padding-block: 16px 18px; gap: 6px; } .ls-index p { display: none; } }
+
+/* A list of titles with a line of details: one column on phones, two where there is room, so a long list
+   takes half the height. data-cols="1" keeps one column (entries with long texts). */
+.ls-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: clamp(28px, 4vw, 56px); }
+.ls-list > li { border-bottom: 1px solid var(--ls-rule); min-width: 0; }
+.ls-list > li > a { display: block; padding: 12px 0; text-decoration: none; color: inherit; height: 100%; }
+.ls-list > li > a:hover strong { color: var(--ls-spot); }
+.ls-list strong { display: block; font-family: var(--ls-serif); font-size: 1.1rem; font-weight: 600; line-height: 1.3; overflow-wrap: anywhere; }
+.ls-list span { color: var(--ls-muted); font-size: .88rem; }
+@media (min-width: 860px) { .ls-list:not([data-cols="1"]) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+/* A single entry spans the row, so no half is left empty. */
+.ls-list > li:only-child { grid-column: 1 / -1; }
+mark { background: #fbe9a6; color: inherit; padding: 0 1px; border-radius: 2px; }
+
+/* Cards of text side by side; as many as fit, all filling the row. */
+.ls-cards { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); }
+.ls-cards > li > a, .ls-cards > a { display: flex; flex-direction: column; gap: 6px; height: 100%; padding: 16px 18px; border: 1px solid var(--ls-rule); border-radius: 6px; background: #fff; text-decoration: none; color: inherit; }
+.ls-cards > li > a:hover, .ls-cards > a:hover { border-color: var(--ls-spot); }
+.ls-cards small { color: var(--ls-muted); font-size: .82rem; }
+.ls-cards strong { font-family: var(--ls-serif); font-size: 1.08rem; font-weight: 600; line-height: 1.3; }
+.ls-cards p { margin: 0; color: var(--ls-muted); font-size: .88rem; line-height: 1.5; }
+
+/* Smaller covers for long runs of issues: seven or eight in a row, three on phones. */
+.ls-covers--sm { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 22px 16px; }
+@media (max-width: 520px) { .ls-covers--sm { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; } .ls-covers--sm .lg-media-card__title { font-size: .92rem; } }
+
+/* The search field and filters above a list. */
+.ls-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 24px; }
+.ls-toolbar > form { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; flex: 1; }
+.ls-toolbar .lg-search, .ls-toolbar input.lg-input { max-width: 28rem; flex: 1 1 14rem; }
+.ls-toolbar select.lg-select { width: auto; max-width: 18rem; flex: 0 1 auto; }
+.ls-status { margin: -10px 0 16px; color: var(--ls-muted); font-size: .9rem; }
+
+/* Two closing texts at the foot of the home page. */
+.ls-closing { display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); padding-block: clamp(40px, 6vw, 72px); }
+@media (min-width: 860px) { .ls-closing { grid-template-columns: 1fr 1fr; gap: 64px; } }
+.ls-closing h2 { font-size: 1.7rem; margin: 0 0 10px; }
+.ls-closing p { color: var(--ls-ink-2); line-height: 1.65; margin: 0 0 18px; max-width: 34rem; }
+
+/* A short introduction beside a teal rule. */
+.ls-intro { border-left: 3px solid var(--ls-teal); padding: 4px 0 4px 18px; margin: 0 0 24px; max-width: 46rem; }
+.ls-intro p { margin: 0; font-family: var(--ls-serif); font-size: 1.08rem; line-height: 1.6; color: var(--ls-ink-2); }
+
 /* ── Document page ───────────────────────────────────────────────────────── */
 .ls-item__head { margin: 12px 0 18px; }
 .ls-item__head .lg-breadcrumb { margin-bottom: 14px; }
@@ -133,6 +194,9 @@ li:has(> .ls-phone) { display: none; }
 .ls-item aside { display: grid; gap: 22px; align-content: start; }
 .ls-item aside .lg-dl { overflow-wrap: anywhere; font-size: .92rem; }
 .ls-find { display: block; margin: 0 0 24px; }
+.ls-find__row { display: flex; gap: 8px; margin-top: 6px; max-width: 36rem; }
+.ls-find__row .lg-input { flex: 1; min-width: 0; }
+.ls-item__more { display: grid; gap: 22px; align-content: start; min-width: 0; }
 .ls-find .ls-aside-title { display: block; font-family: var(--ls-serif); font-weight: 600; }
 .ls-related { margin-top: 36px; padding-top: 28px; border-top: 1px solid var(--ls-rule); }
 .ls-related h2 { margin: 0 0 16px; font-size: 1.35rem; }
@@ -150,7 +214,7 @@ li:has(> .ls-phone) { display: none; }
 /* ── The reader: pages drawn inside a frame ──────────────────────────────── */
 .ls-pdf { margin: 8px 0 36px; border: 1px solid var(--ls-rule); border-top: 4px solid var(--ls-brand); border-radius: 6px; background: var(--ls-page-bg); overflow: hidden; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 .ls-pdf__bar { display: flex; align-items: center; gap: 8px; padding: 8px 10px; background: #fff; border-bottom: 1px solid var(--ls-rule); position: sticky; top: 0; z-index: 2; }
-.ls-pdf__count { font-size: .88rem; color: var(--ls-muted); min-width: 9.5em; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.ls-pdf__count { font-size: .88rem; color: var(--ls-muted); min-width: 9.5em; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ls-pdf__gap { flex: 1; }
 .ls-pdf__resume { white-space: nowrap; }
 .ls-pdf__pages { height: min(82vh, 1100px); overflow: auto; padding: 12px; display: flex; flex-direction: column; align-items: center; gap: 12px; overscroll-behavior: contain; }
@@ -166,7 +230,7 @@ li:has(> .ls-phone) { display: none; }
 .ls-pdf:fullscreen .ls-pdf__pages { height: calc(100vh - 52px); }
 .ls-pdf[data-full="true"] { position: fixed; inset: 0; z-index: 1000; margin: 0; border: 0; border-radius: 0; }
 .ls-pdf[data-full="true"] .ls-pdf__pages { height: calc(100dvh - 52px); }
-@media (max-width: 760px) { .ls-pdf__pages { height: 72vh; padding: 8px; } .ls-pdf__count { min-width: 0; font-size: .8rem; } .ls-pdf__bar { gap: 6px; padding: 6px 8px; } .ls-pdf__bar [data-act="in"], .ls-pdf__bar [data-act="out"] { display: none; } }
+@media (max-width: 760px) { .ls-pdf__pages { height: 72vh; padding: 8px; } .ls-pdf__count { flex: 0 1 auto; min-width: 0; font-size: .8rem; } .ls-pdf__bar button { flex: none; } .ls-pdf__bar { gap: 6px; padding: 6px 8px; } .ls-pdf__bar [data-act="in"], .ls-pdf__bar [data-act="out"] { display: none; } }
 @media (max-width: 560px) { .ls-pdf__bar .ls-wide { display: none; } .ls-pdf__bar .ls-narrow { display: inline; } }
 
 /* ── Footer ──────────────────────────────────────────────────────────────── */

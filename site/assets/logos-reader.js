@@ -161,6 +161,7 @@ async function reader(el) {
   const narrow = matchMedia("(max-width: 560px)");
   let current = 1;
   let furthest = 1;
+  const read = new Set();
   const show = () => (count.textContent = narrow.matches ? `${current} / ${n}` : `Halaman ${current} dari ${n}`);
   narrow.addEventListener?.("change", show);
   const near = new IntersectionObserver(
@@ -176,6 +177,9 @@ async function reader(el) {
         if (!e.isIntersecting) return;
         current = Number(e.target.dataset.n);
         if (current > furthest) furthest = current;
+        const i = current;
+        // Counted as read after a moment on screen, once per visit.
+        if (!read.has(i)) setTimeout(() => current === i && !read.has(i) && (read.add(i), track("PDF Page Viewed", { doc_id: doc, page: i, pages: n })), 1500);
         show();
         followAddress(current);
       }),
