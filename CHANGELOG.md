@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Maps without tiles.** `Map::no_tiles` draws no tiles and asks nothing from outside, and `MapAreas` (from `MapArea`s or straight from `geo::parse_geojson`) draws provinces or districts as the base. Areas are named on hover and send `lg:area` when pressed.
+- **Refilling a layer from script.** `id` on `MapPoints`, `MapBubbles`, `MapLines` and `MapAreas` names a layer; `LogosUI.map(element)` now also gives `setLayer(id, items, options)`, which takes the same item shapes as the React props. `lg:point`, `lg:bubble` and `lg:area` carry the layer's name as `layer`.
 - **`logosid-site`**, a second crate in this repository (`site/`): the parts every Logos ID site shares on top of the library. The brand stylesheet and fonts, one page shell (header, phone menu, footer with the Logos ID network), the document reader, signed document addresses, security headers and crawler rules. See `site/README.md`. Sites take it from Git at the same commit as `logosid-ui`; it is not published to crates.io.
 
 ## 0.1.0
