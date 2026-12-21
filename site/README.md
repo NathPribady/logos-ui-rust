@@ -12,7 +12,7 @@ The shared parts of the Logos ID sites (Pustaka Langka, Ensiklopedia Gerwani, Pe
 | `http` | query strings, signed document addresses (per visitor network), security headers, user agents |
 | `robots` | who may crawl (search engines and link previews) and `robots.txt` |
 | `akun`, `cf` | one account and one support for every site (below) |
-| `door` | the rules for handing out documents: who is asking, the daily limit, and what a signature covers |
+| `door` | the rules for handing out documents: who is asking, and what a signature covers |
 | `analytics` | the statistics a page may send, under the same names on every site |
 | `og` | the 1200 × 630 picture shown when a page is shared (feature `og`) |
 | `text` | escaping and shortening |
@@ -63,10 +63,9 @@ for a PDF at its signed address, or `{pages, sizes, base, t}` for page images.
 
 ## Documents
 
-`door` keeps every site to the same rules: the way to a document answers only the reader (`door::from_reader`), each
-document counts once a day against the visitor's limit (`door::may_open` with the statements `COUNT` and `ADD` on the
-table in `door::SCHEMA`), and the address is signed for that document and that network (`door::subject` with
-`http::sign`). No page carries the address of a file, and nothing offers one to save.
+`door` keeps every site to the same rules: the way to a document answers only the reader (`door::from_reader`), and
+the address is signed for that document and that network (`door::subject` with `http::sign`). How many documents a
+reader may open in a day is counted for all sites together, see "Accounts and support".
 
 ## Statistics
 
@@ -110,8 +109,10 @@ Pustaka Langka keeps the accounts and the payments of every site. Another site t
 2. In `Cargo.toml`: the feature `cf`. In `wrangler.toml`: `[[services]]`, `binding = "AKUN"`, `service = "langka"`.
 3. In the fetch handler, after the crawler rules and rate limits: `cf::route(&req, &env, "<name>", false)` answers
    `/masuk`, `/keluar`, `/dukung` and `/akun`.
-4. Where a document or its text is given out: `cf::viewer(...)`, then `akun::lock(viewer)`. The door answers
-   `lock.json()` with `lock.status()` and the reader shows the rest; `lock.panel(path)` stands in for text in a page.
+4. Where a PDF or its full text is given out: refuse visitors without a session (`cf::session`, `Lock::SignIn`), and once
+   everything else about the answer is right, `cf::open(&req, &env, "<name>", "<id>")`. Langka counts the document
+   against the reader's day; on `Err(lock)` answer `lock.json()` with `lock.status()`, or `lock.panel(path)` in a page.
+   On `Ok` add the count to the door's JSON with `akun::with_quota`. The limits and the notice are constants in `akun`.
 5. Admin pages: `viewer.admin`, true only for addresses at `@logosid.app`.
 6. `Site { donate: "/dukung", .. }`.
 
