@@ -38,6 +38,7 @@ async function reader(el) {
   try {
     source = el.dataset.images ? await scans(JSON.parse(el.dataset.images)) : await pdf(el, count);
   } catch (err) {
+    if (err?.lock) return locked(el, pages, count, err.lock);
     const msg = String(err?.message || "");
     count.textContent = LIMIT.test(msg) ? msg : "Dokumen gagal dimuat. Muat ulang halaman ini.";
     track("PDF Error", { doc_id: doc, message: String(err?.message || err).slice(0, 120) });
@@ -293,6 +294,29 @@ async function reader(el) {
   el.addEventListener("dragstart", (e) => e.preventDefault());
 }
 
+// The document is for supporters: the frame says so, with the ways to support and to sign in, and the
+// reader comes back to this page (and this page number) afterwards.
+function locked(el, pages, count, j) {
+  const make = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, textContent: text || "" });
+  const link = (path, label, variant) => {
+    const a = make("a", "lg-btn", label);
+    a.href = `${path}?next=${encodeURIComponent(location.pathname + location.search)}`;
+    a.dataset.variant = variant;
+    a.dataset.size = "md";
+    return a;
+  };
+  const box = make("div", "ls-lock");
+  const act = make("p", "ls-lock__do");
+  act.append(link("/dukung", "Dukung", "primary"));
+  if (j.kunci === "masuk") act.append(link("/masuk", "Masuk", "outline"));
+  box.append(make("p", "ls-lock__title", j.error), make("p", "", j.teks), act);
+  pages.querySelectorAll(".ls-pdf__note, noscript").forEach((n) => n.remove());
+  pages.prepend(box);
+  count.textContent = "Untuk pendukung";
+  el.dataset.locked = "true";
+  track("Document Locked", { doc_id: el.dataset.doc || "", need: j.kunci });
+}
+
 // ── Fetching ────────────────────────────────────────────────────────────────
 // The start and the end of the file are fetched at once, side by side and while PDF.js itself loads:
 // a PDF is read from its end (the table of its parts) and then its start, so this saves the round
@@ -312,7 +336,7 @@ const ask = (el) =>
   door(el)
     ? fetch(el.dataset.src, { headers: { [header(el)]: "1" }, credentials: "same-origin", cache: "no-store" }).then(async (r) => {
         const j = await r.json().catch(() => ({}));
-        if (!r.ok || !(j.src || j.pages)) throw new Error(j.error || `izin ${r.status}`);
+        if (!r.ok || !(j.src || j.pages)) throw Object.assign(new Error(j.error || `izin ${r.status}`), { lock: j.kunci ? j : null });
         return j;
       })
     : Promise.resolve({ src: el.dataset.src });
