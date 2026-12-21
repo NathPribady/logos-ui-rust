@@ -11,6 +11,7 @@ The shared parts of the Logos ID sites (Pustaka Langka, Ensiklopedia Gerwani, Pe
 | `reader` | the document reader's frame and toolbar |
 | `http` | query strings, signed document addresses (per visitor network), security headers, user agents |
 | `robots` | who may crawl (search engines and link previews) and `robots.txt` |
+| `akun`, `cf` | one account and one support for every site (below) |
 | `door` | the rules for handing out documents: who is asking, the daily limit, and what a signature covers |
 | `analytics` | the statistics a page may send, under the same names on every site |
 | `og` | the 1200 × 630 picture shown when a page is shared (feature `og`) |
@@ -100,6 +101,19 @@ columns as fit, and `ls-covers ls-covers--sm` does so for covers. Use these befo
 
 1. Change the kit here, run `cargo test -p logosid-site`, push.
 2. In each site's `Cargo.toml`, set both `rev` values to the new commit and push. Each site rebuilds and deploys.
+
+## Accounts and support
+
+Pustaka Langka keeps the accounts and the payments of every site. Another site takes part like this:
+
+1. Add it to `akun::SISTERS`, and take the new commit in Langka too.
+2. In `Cargo.toml`: the feature `cf`. In `wrangler.toml`: `[[services]]`, `binding = "AKUN"`, `service = "langka"`.
+3. In the fetch handler, after the crawler rules and rate limits: `cf::route(&req, &env, "<name>", false)` answers
+   `/masuk`, `/keluar`, `/dukung` and `/akun`.
+4. Where a document or its text is given out: `cf::viewer(...)`, then `akun::lock(viewer)`. The door answers
+   `lock.json()` with `lock.status()` and the reader shows the rest; `lock.panel(path)` stands in for text in a page.
+5. Admin pages: `viewer.admin`, true only for addresses at `@logosid.app`.
+6. `Site { donate: "/dukung", .. }`.
 
 ## Adding a site to the network
 
