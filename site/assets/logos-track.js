@@ -19,13 +19,23 @@ export function track(event, props = {}) {
 }
 window.lsTrack = track;
 
-if (about?.dataset.view === "page") {
-  let from;
+const outside = () => {
   try {
-    from = document.referrer && new URL(document.referrer).host !== location.host ? new URL(document.referrer).host : undefined;
+    return document.referrer && new URL(document.referrer).host !== location.host ? new URL(document.referrer).host : undefined;
   } catch (_) {}
-  track("Page View", { path: location.pathname, referrer: from });
-  if (about.dataset.doc) track("Document Opened", { path: location.pathname });
+};
+
+// The first page of a visit in this tab.
+try {
+  if (!sessionStorage.getItem("ls-visit")) {
+    sessionStorage.setItem("ls-visit", "1");
+    track("Session Start", { path: location.pathname, referrer: outside() });
+  }
+} catch (_) {}
+
+if (about?.dataset.view === "page") {
+  track("Page View", { path: location.pathname, referrer: outside(), utm_source: new URLSearchParams(location.search).get("utm_source") || undefined });
+  if (about.dataset.doc) track("Document Opened", { path: location.pathname, title: document.title.split(" · ")[0].slice(0, 150) });
   const q = new URLSearchParams(location.search).get("q");
   if (q) track("Search", { query: q.slice(0, 120), results: about.dataset.results ? Number(about.dataset.results) : undefined });
 }
