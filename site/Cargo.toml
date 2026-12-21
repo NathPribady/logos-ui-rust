@@ -1,0 +1,16 @@
+[package]
+name = "logosid-site"
+version = "0.1.0"
+edition = "2021"
+description = "The shared parts of the Logos ID sites: brand, page shell, document reader, signed addresses, security headers and crawler rules, on top of logosid-ui."
+license = "MIT"
+repository = "https://github.com/NathPribady/logos-ui-rust"
+publish = false
+
+[lib]
+name = "logosid_site"
+
+[dependencies]
+logosid-ui = { path = ".." }
+hmac = "0.12"
+sha2 = "0.10"
