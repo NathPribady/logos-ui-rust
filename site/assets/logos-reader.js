@@ -34,6 +34,8 @@ async function reader(el) {
     pages.append(holder);
   }
 
+  if (el.dataset.ask === "true") await pressed(el, pages, count);
+
   let source;
   try {
     source = el.dataset.images ? await scans(JSON.parse(el.dataset.images)) : await pdf(el, count);
@@ -294,10 +296,52 @@ async function reader(el) {
   el.addEventListener("dragstart", (e) => e.preventDefault());
 }
 
-// The document is for supporters: the frame says so, with the ways to support and to sign in, and the
-// reader comes back to this page (and this page number) afterwards.
+const make = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, textContent: text || "" });
+
+// A document counts against the reader's day (all sites together), so it opens on a press. One that was
+// opened today opens by itself: it does not count again.
+const today = () => `ls-buka:${Math.floor((Date.now() + 7 * 3600e3) / 864e5)}`;
+const opened = () => {
+  try {
+    return JSON.parse(localStorage.getItem(today()) || "[]");
+  } catch {
+    return [];
+  }
+};
+function remember(doc) {
+  try {
+    for (const k of Object.keys(localStorage)) if (k.startsWith("ls-buka:") && k !== today()) localStorage.removeItem(k);
+    localStorage.setItem(today(), JSON.stringify([...new Set([...opened(), doc])]));
+  } catch {}
+}
+function pressed(el, pages, count) {
+  if (opened().includes(el.dataset.src)) return Promise.resolve(begin(el));
+  return new Promise((ok) => {
+    const box = make("div", "ls-lock");
+    const act = make("p", "ls-lock__do");
+    const b = make("button", "lg-btn", "Buka PDF");
+    b.type = "button";
+    b.dataset.variant = "primary";
+    b.dataset.size = "md";
+    act.append(b);
+    box.append(make("p", "ls-lock__title", "Baca PDF ini"), make("p", "", "Membuka PDF memakai satu jatah harian Anda: 2 PDF per hari untuk pengguna yang masuk, 20 untuk pendukung."), act);
+    pages.querySelectorAll(".ls-pdf__note").forEach((n) => n.remove());
+    pages.prepend(box);
+    count.textContent = "";
+    el.dataset.locked = "true";
+    b.addEventListener("click", () => {
+      begin(el);
+      box.remove();
+      delete el.dataset.locked;
+      count.textContent = "Memuat…";
+      ok();
+    });
+  });
+}
+
+// The document is closed to this reader for now: the frame says why, with the ways to sign in and to
+// support, and the reader comes back to this page (and this page number) afterwards.
 function locked(el, pages, count, j) {
-  const make = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, textContent: text || "" });
   const link = (path, label, variant) => {
     const a = make("a", "lg-btn", label);
     a.href = `${path}?next=${encodeURIComponent(location.pathname + location.search)}`;
@@ -307,12 +351,12 @@ function locked(el, pages, count, j) {
   };
   const box = make("div", "ls-lock");
   const act = make("p", "ls-lock__do");
-  act.append(link("/dukung", "Dukung", "primary"));
-  if (j.kunci === "masuk") act.append(link("/masuk", "Masuk", "outline"));
+  if (j.kunci === "masuk") act.append(link("/masuk", "Masuk", "primary"));
+  if (j.kunci !== "besok") act.append(link("/dukung", "Dukung", j.kunci === "masuk" ? "outline" : "primary"));
   box.append(make("p", "ls-lock__title", j.error), make("p", "", j.teks), act);
   pages.querySelectorAll(".ls-pdf__note, noscript").forEach((n) => n.remove());
   pages.prepend(box);
-  count.textContent = "Untuk pendukung";
+  count.textContent = "";
   el.dataset.locked = "true";
   track("Document Locked", { doc_id: el.dataset.doc || "", need: j.kunci });
 }
@@ -341,8 +385,14 @@ const ask = (el) =>
       })
     : Promise.resolve({ src: el.dataset.src });
 const early = new Map();
-document.querySelectorAll(".ls-pdf[data-src]").forEach((el) => {
-  const info = ask(el);
+function begin(el) {
+  const info = ask(el).then((j) => {
+    if (el.dataset.ask) remember(el.dataset.src);
+    const left = j.jatah;
+    const why = el.nextElementSibling;
+    if (left?.limit && why?.classList.contains("ls-why")) why.prepend(make("b", "", `Hari ini Anda sudah membuka ${left.used} dari ${left.limit} PDF. `));
+    return j;
+  });
   const src = info.then((j) => j.src);
   const whenPdf = (f) => src.then((u) => (u ? f(u) : null));
   const g = { info, src, head: whenPdf((u) => part(el, u, `bytes=0-${HEAD - 1}`)), tail: whenPdf((u) => part(el, u, `bytes=-${TAIL}`)).catch(() => null) };
@@ -350,7 +400,8 @@ document.querySelectorAll(".ls-pdf[data-src]").forEach((el) => {
   g.info.catch(() => {});
   g.head.catch(() => {});
   early.set(el, g);
-});
+}
+document.querySelectorAll('.ls-pdf[data-src]:not([data-ask="true"])').forEach(begin);
 
 // A document drawn as page images: each fetched when it comes near the screen.
 function images(el, j, count) {
