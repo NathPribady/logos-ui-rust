@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `logosid-site` 0.3: `akun` and `cf` (feature `cf`), one account and one "dukung" for every site. Pustaka Langka keeps the accounts; the other sites sign readers in through it over a service binding. The reader shows how to support and sign in when a document is closed (`ls-lock`, event "Document Locked").
 - `robots::refused_network` refuses the servers of the large cloud providers, unless they are search engines or link previews.
 - `robots::refused_request` also refuses scripts that borrow a recent browser's name but leave out the headers it always sends.
 - `logosid-site` 0.2: `door` (the rules for handing out documents, with a daily limit), `og` (share pictures, feature `og`), `analytics` and `logos-track.js` (the same statistics on every site), and list styles that use the width of the page (`ls-list`, `ls-cards`, small `ls-covers`). The reader reports the pages that were read, and its page count no longer runs under the buttons on phones.
