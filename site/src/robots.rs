@@ -92,6 +92,40 @@ pub fn pretends(user_agent: &str, sec_fetch_site: &str) -> bool {
     version(&u, "chrome/").is_some_and(|v| v >= 90) || version(&u, "firefox/").is_some_and(|v| v >= 95) || (u.contains("safari/") && version(&u, "version/").is_some_and(|v| v >= 17))
 }
 
+/// Networks of the large cloud providers, by number (ASN): servers, not readers. Search engines and link previews
+/// that run there are let in by their name. Networks that also carry VPN readers are left out on purpose.
+const CLOUDS: &[u32] = &[
+    16509, 14618, 8987, // Amazon
+    396982, 43515, 19527, // Google Cloud
+    8075,  // Microsoft
+    31898, // Oracle
+    14061, // DigitalOcean
+    16276, // OVH
+    24940, 213230, // Hetzner
+    63949,  // Linode
+    20473,  // Vultr
+    12876,  // Scaleway
+    51167, 40021, // Contabo
+    45102, 37963, // Alibaba
+    132203, 45090, // Tencent
+    136907, 55990, // Huawei
+    396986, 138699, // ByteDance
+];
+
+/// Whether a request from network `asn` comes from a cloud provider's server without being a search engine or a
+/// link preview. Sites answer it 403, like [`refused_request`].
+///
+/// ```
+/// use logosid_site::robots::refused_network;
+/// let chrome = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+/// assert!(refused_network(16509, chrome));
+/// assert!(!refused_network(7713, chrome));
+/// assert!(!refused_network(8075, "Mozilla/5.0 (compatible; bingbot/2.0; +http://www.bing.com/bingbot.htm)"));
+/// ```
+pub fn refused_network(asn: u32, user_agent: &str) -> bool {
+    CLOUDS.contains(&asn) && !is_welcome_crawler(user_agent)
+}
+
 /// The whole rule for a request: its user agent, and its `Sec-Fetch-Site` header ("" when it sent none).
 ///
 /// ```

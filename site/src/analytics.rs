@@ -8,6 +8,7 @@ use serde_json::{Map, Value};
 
 /// Events a page may send.
 pub const PAGE_EVENTS: &[&str] = &[
+    "Session Start",
     "Page View",
     "Document Opened",
     "PDF Opened",
