@@ -1,0 +1,313 @@
+//! The page around a body: head, header, phone menu and footer, the same on every Logos ID site.
+//!
+//! A site describes itself once in a [`Site`] (name, address, menu, footer column) and renders each page
+//! with [`Site::render`] and a [`Page`] (title, description, canonical path, share image, …).
+//!
+//! ```
+//! use logosid_site::{Link, Page, Site};
+//! use logosid_ui::prelude::*;
+//!
+//! const SITE: Site = Site {
+//!     name: "Ensiklopedia Contoh",
+//!     origin: "https://contoh.logosid.app",
+//!     home_title: "Ensiklopedia Contoh: arsip contoh",
+//!     description: "Arsip contoh.",
+//!     tagline: "Arsip contoh. Gratis untuk semua.",
+//!     nav: &[Link::new("/arsip", "Arsip"), Link::new("/tentang", "Tentang")],
+//!     ..Site::DEFAULT
+//! };
+//! let html = SITE.render(Page { title: "Arsip", path: "/arsip", active: "/arsip", ..Page::default() }, Container::new("…"));
+//! assert!(html.contains("<title>Arsip · Ensiklopedia Contoh</title>"));
+//! assert!(html.contains("Jaringan Logos ID"));
+//! assert!(html.contains("https://contoh.logosid.app/arsip"));
+//! ```
+
+use crate::assets;
+use crate::network;
+use crate::text::{clip, esc};
+use logosid_ui::locale;
+use logosid_ui::prelude::*;
+
+/// A link in a menu or the footer.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Link {
+    pub href: &'static str,
+    pub label: &'static str,
+}
+
+impl Link {
+    pub const fn new(href: &'static str, label: &'static str) -> Self {
+        Link { href, label }
+    }
+}
+
+/// What a site says about itself. Write it once as a `const`.
+#[derive(Clone, Copy, Debug)]
+pub struct Site {
+    /// The site's name, for example `Ensiklopedia Gerwani`.
+    pub name: &'static str,
+    /// Its address, for example `https://gerwani.logosid.app` (no trailing slash).
+    pub origin: &'static str,
+    /// The home page's title: what the site is, for search results and shared links.
+    pub home_title: &'static str,
+    /// The description of pages that have none of their own.
+    pub description: &'static str,
+    /// One line under the name in the footer.
+    pub tagline: &'static str,
+    /// The header menu.
+    pub nav: &'static [Link],
+    /// More links under "Lainnya" in the header. Empty: no such menu.
+    pub more: &'static [Link],
+    /// The footer's first column: its title and links. Empty links: the header menu is used.
+    pub explore_title: &'static str,
+    pub explore: &'static [Link],
+    /// Links in the footer's "Tentang" column, before "Dukung kami" and the contact address.
+    pub about: &'static [Link],
+    /// Where readers support Logos ID.
+    pub donate: &'static str,
+    /// A line at the bottom of the footer, before the copyright. Empty: none.
+    pub footer_note: &'static str,
+    /// The share image of pages that have none of their own: address and size.
+    pub share_image: &'static str,
+    pub share_size: (u32, u32),
+    /// Where the site serves PDF.js (a directory, with a trailing slash), for pages with the reader.
+    pub pdfjs: &'static str,
+}
+
+impl Site {
+    /// Defaults for every field; a site overrides what is its own.
+    pub const DEFAULT: Site = Site {
+        name: "",
+        origin: "",
+        home_title: "",
+        description: "",
+        tagline: "",
+        nav: &[],
+        more: &[],
+        explore_title: "Jelajahi",
+        explore: &[],
+        about: &[Link::new("/tentang", "Tentang kami")],
+        donate: network::DONATE,
+        footer_note: "",
+        share_image: "",
+        share_size: (1200, 630),
+        pdfjs: "/pdfjs/",
+    };
+
+    /// The full address of a path on this site.
+    pub fn url(&self, path: &str) -> String {
+        if path.starts_with("http://") || path.starts_with("https://") {
+            path.to_string()
+        } else {
+            format!("{}{}", self.origin, path)
+        }
+    }
+}
+
+/// One page's own details. Every field has a default; see [`Page::default`].
+#[derive(Clone, Debug, Default)]
+pub struct Page<'a> {
+    /// The page's title, before " · <site name>". Empty: the site's home title.
+    pub title: &'a str,
+    /// For search results and link previews. Empty: the site's description.
+    pub description: &'a str,
+    /// The header link to mark as the current section (its `href`).
+    pub active: &'a str,
+    /// The canonical path, for example `/teks/3`. Empty: no canonical address.
+    pub path: &'a str,
+    /// Kept out of search engines (searches, accounts, reading views).
+    pub noindex: bool,
+    /// The share image: a path or an address, with its size and description. None: the site's image.
+    pub image: Option<(String, u32, u32)>,
+    pub image_alt: &'a str,
+    /// `og:type`, `website` unless set.
+    pub og_type: &'a str,
+    /// Structured data for search engines (JSON-LD), already serialised.
+    pub json_ld: Option<String>,
+    /// The account link at the end of the header (sign in, or the reader's name). None: no accounts.
+    pub account: Option<(String, String)>,
+    /// The page has the document reader: its script and PDF.js are fetched early.
+    pub reader: bool,
+    /// The site's own stylesheets and module scripts.
+    pub stylesheets: Vec<String>,
+    pub scripts: Vec<String>,
+    /// Extra elements for `<head>`, already escaped.
+    pub head: String,
+    /// Class of `<main>`. Empty: `ls-main`.
+    pub main_class: &'a str,
+    /// No footer (a full-screen reading view).
+    pub bare: bool,
+}
+
+impl Site {
+    /// The `<title>` of a page.
+    pub fn title(&self, page_title: &str) -> String {
+        if page_title.is_empty() || page_title == self.name {
+            if self.home_title.is_empty() {
+                self.name.to_string()
+            } else {
+                self.home_title.to_string()
+            }
+        } else {
+            format!("{page_title} · {}", self.name)
+        }
+    }
+
+    /// The header: the site's name beside the logo, the menu, the network, the account and Dukung.
+    pub fn header(&self, active: &str, account: Option<&(String, String)>) -> Markup {
+        let dir = assets::dir();
+        let mut items: Vec<Markup> = self.nav.iter().map(|l| NavLink::new(l.href, l.label).active(active == l.href).render()).collect();
+        if !self.more.is_empty() {
+            items.push(NavDropdown::new("Lainnya", fragment(self.more.iter().map(|l| NavDropdownLink::new(l.href, l.label)))).active(self.more.iter().any(|l| l.href == active)).render());
+        }
+        items.push(NavDropdown::new("Jaringan Logos ID", fragment(network::others(self.origin).map(|m| NavDropdownLink::new(m.url, m.name).attr("target", "_blank").attr("rel", "noopener")))).class("ls-network").render());
+        // On phones the account and Dukung move from the bar into the menu.
+        if let Some((href, label)) = account {
+            items.push(NavLink::new(href.clone(), label.as_str()).class("ls-phone").render());
+        }
+        items.push(NavLink::new(self.donate, "Dukung Logos ID").class("ls-phone ls-nav-dukung").attr("target", "_blank").attr("rel", "noopener").render());
+
+        let end = (
+            account.map(|(href, label)| Button::new(label.as_str()).href(href.as_str()).variant(ButtonVariant::Ghost).size(ButtonSize::Sm).class("ls-desk")),
+            Button::new("Dukung").href(self.donate).size(ButtonSize::Sm).class("ls-desk").attr("target", "_blank").attr("rel", "noopener"),
+        );
+        Navbar::new(fragment(items))
+            .brand(
+                el("a")
+                    .attr("href", "/")
+                    .class("ls-mast")
+                    .attr("aria-label", format!("{}, beranda", self.name))
+                    .child((el("img").attr("src", format!("{dir}/brand/icon-180.png")).attr("alt", "").attr("width", "40").attr("height", "40"), el("span").child((el("b").child(self.name), el("small").child("Logos ID"))))),
+            )
+            .end(end)
+            .label("Utama")
+            .render()
+    }
+
+    /// The footer: the site, its sections, the network and the contact address.
+    pub fn footer(&self) -> Markup {
+        let dir = assets::dir();
+        let explore = if self.explore.is_empty() { self.nav } else { self.explore };
+        Footer::new((
+            FooterColumn::new(self.explore_title, fragment(explore.iter().map(|l| FooterLink::new(l.href, l.label)))),
+            FooterColumn::new("Jaringan Logos ID", fragment(network::others(self.origin).map(|m| FooterLink::new(m.url, m.name)))),
+            FooterColumn::new("Tentang", (fragment(self.about.iter().map(|l| FooterLink::new(l.href, l.label))), FooterLink::new(self.donate, "Dukung kami"), FooterLink::new(format!("mailto:{}", network::EMAIL), network::EMAIL))),
+        ))
+        .brand((
+            el("p").class("ls-foot-name").child((el("img").attr("src", format!("{dir}/brand/icon-180.png")).attr("alt", "Logos ID").attr("width", "36").attr("height", "36"), self.name)),
+            Text::new(self.tagline).size(TextSize::Sm).tone(TextTone::Muted),
+            Button::new("Dukung").href(self.donate).size(ButtonSize::Sm).attr("target", "_blank").attr("rel", "noopener"),
+        ))
+        .bottom(el("span").child(if self.footer_note.is_empty() { format!("© {} Logos ID", network::YEAR) } else { format!("{} © {} Logos ID", self.footer_note, network::YEAR) }))
+        .render()
+    }
+
+    /// The `<head>` additions: fonts, icons, canonical address, share card, structured data.
+    pub fn head(&self, p: &Page, title: &str, description: &str) -> String {
+        let dir = assets::dir();
+        let mut h = String::new();
+        for f in ["inter-latin-wght-normal", "newsreader-latin-wght-normal"] {
+            h.push_str(&format!("<link rel=\"preload\" href=\"{dir}/fonts/{f}.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>"));
+        }
+        h.push_str("<link rel=\"icon\" href=\"/favicon.ico\" sizes=\"any\">");
+        h.push_str(&format!("<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"{dir}/brand/icon-32.png\">"));
+        h.push_str("<link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\">");
+        h.push_str("<meta name=\"theme-color\" content=\"#ed166b\"><meta name=\"author\" content=\"Logos ID\">");
+        if !p.path.is_empty() {
+            let c = esc(&self.url(p.path));
+            h.push_str(&format!("<link rel=\"canonical\" href=\"{c}\"><meta property=\"og:url\" content=\"{c}\"><link rel=\"alternate\" hreflang=\"id\" href=\"{c}\">"));
+        }
+        if p.noindex {
+            h.push_str("<meta name=\"robots\" content=\"noindex\">");
+        }
+        let (image, w, ht) = match &p.image {
+            Some((src, w, ht)) => (self.url(src), *w, *ht),
+            None => (self.url(self.share_image), self.share_size.0, self.share_size.1),
+        };
+        let og_type = if p.og_type.is_empty() { "website" } else { p.og_type };
+        let share_desc = clip(description, 200);
+        for (k, v) in [("og:title", title), ("og:description", share_desc.as_str()), ("og:site_name", self.name), ("og:type", og_type), ("og:locale", "id_ID")] {
+            h.push_str(&format!("<meta property=\"{k}\" content=\"{}\">", esc(v)));
+        }
+        let alt = if p.image_alt.is_empty() { title } else { p.image_alt };
+        if !self.share_image.is_empty() || p.image.is_some() {
+            h.push_str(&format!(
+                "<meta property=\"og:image\" content=\"{i}\"><meta property=\"og:image:width\" content=\"{w}\"><meta property=\"og:image:height\" content=\"{ht}\"><meta property=\"og:image:alt\" content=\"{a}\"><meta name=\"twitter:image\" content=\"{i}\">",
+                i = esc(&image),
+                a = esc(alt)
+            ));
+        }
+        h.push_str(&format!("<meta name=\"twitter:card\" content=\"summary_large_image\"><meta name=\"twitter:title\" content=\"{}\"><meta name=\"twitter:description\" content=\"{}\">", esc(title), esc(&share_desc)));
+        if p.reader {
+            h.push_str(&format!("<meta name=\"ls-pdfjs\" content=\"{pj}\"><link rel=\"modulepreload\" href=\"{dir}/logos-reader.js\"><link rel=\"modulepreload\" href=\"{pj}pdf.min.mjs\">", pj = esc(self.pdfjs)));
+        }
+        if let Some(ld) = &p.json_ld {
+            h.push_str(&format!("<script type=\"application/ld+json\">{}</script>", ld.replace("</", "<\\/")));
+        }
+        h.push_str(&p.head);
+        h
+    }
+
+    /// The whole page around a body.
+    pub fn render(&self, p: Page, body: impl Render) -> String {
+        let title = self.title(p.title);
+        let description = if p.description.is_empty() { self.description } else { p.description };
+        let meta_desc = clip(description, 160);
+        let head = self.head(&p, &title, description);
+        let dir = assets::dir();
+        let main_class = if p.main_class.is_empty() { "ls-main" } else { p.main_class };
+        let mut doc = Document::new(title.as_str()).description(meta_desc).theme(Theme::Light).fixed_theme(true).lang("id").assets(assets::ui_dir()).stylesheet(format!("{dir}/logos-site.css"));
+        for s in &p.stylesheets {
+            doc = doc.stylesheet(s);
+        }
+        for s in &p.scripts {
+            doc = doc.module(s);
+        }
+        if p.reader {
+            doc = doc.module(format!("{dir}/logos-reader.js"));
+        }
+        let doc = doc.head(raw(head)).body((SkipLink::new(), self.header(p.active, p.account.as_ref()), el("main").attr("id", "main").class(main_class).child(body), (!p.bare).then(|| self.footer())));
+        locale::with(&locale::ID, || doc.render().into_string())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const S: Site = Site {
+        name: "Ensiklopedia Gerwani",
+        origin: "https://gerwani.logosid.app",
+        home_title: "",
+        description: "Arsip Gerwani.",
+        tagline: "Sebuah proyek Logos ID.",
+        nav: &[Link::new("/arsip", "Arsip"), Link::new("/teks", "Teks")],
+        more: &[Link::new("/peta", "Peta")],
+        share_image: "/static/opengraph.jpg",
+        ..Site::DEFAULT
+    };
+
+    #[test]
+    fn page() {
+        let html = S.render(Page { title: "Arsip", path: "/arsip", active: "/arsip", account: Some(("/masuk".into(), "Masuk".into())), reader: true, json_ld: Some("{\"a\":\"</script>\"}".into()), ..Page::default() }, el("p").child("isi"));
+        assert!(html.contains("<title>Arsip · Ensiklopedia Gerwani</title>"));
+        assert!(html.contains("rel=\"canonical\" href=\"https://gerwani.logosid.app/arsip\""));
+        assert!(html.contains("og:image\" content=\"https://gerwani.logosid.app/static/opengraph.jpg\""));
+        assert!(html.contains("Lainnya"));
+        assert!(html.contains("Jaringan Logos ID"));
+        assert!(html.contains("https://pendidikan.logosid.app"));
+        assert!(!html.contains("href=\"https://gerwani.logosid.app\" target"), "the site leaves itself out of the network");
+        assert!(html.contains("logos-reader.js"));
+        assert!(html.contains("<\\/script>"));
+        assert!(html.contains("class=\"ls-main\""));
+        assert!(html.contains("langka@logosid.app"));
+        assert!(html.contains("Masuk"));
+    }
+
+    #[test]
+    fn titles() {
+        assert_eq!(S.title(""), "Ensiklopedia Gerwani");
+        assert_eq!(Site { home_title: "Rumah", ..S }.title(""), "Rumah");
+        assert_eq!(S.title("Teks"), "Teks · Ensiklopedia Gerwani");
+    }
+}

@@ -1,0 +1,26 @@
+//! The shared parts of the Logos ID sites, on top of [`logosid_ui`].
+//!
+//! Every Logos ID site (Ensiklopedia Gerwani, Pendidikan, Perempuan and those to come) is a Rust
+//! Worker that renders its pages on the server. What they have in common lives here, so a change made
+//! once reaches every site at its next build:
+//!
+//! - [`assets`]: the brand stylesheet, the document reader, the fonts and the icons, served from one
+//!   directory whose address changes when they do.
+//! - [`network`]: the Logos ID sites, the donation link and the contact address.
+//! - [`shell`]: the page around a body: head, header, phone menu and footer.
+//! - [`reader`]: the document reader's frame and toolbar.
+//! - [`http`]: query strings, signed document addresses, security headers, reading the user agent.
+//! - [`robots`]: who may crawl, and `robots.txt`.
+//! - [`text`]: escaping and shortening text.
+//!
+//! The crate reads no clock, file or network: the site passes in what it needs.
+
+pub mod assets;
+pub mod http;
+pub mod network;
+pub mod reader;
+pub mod robots;
+pub mod shell;
+pub mod text;
+
+pub use shell::{Link, Page, Site};
