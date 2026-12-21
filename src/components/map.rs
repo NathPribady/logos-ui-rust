@@ -160,6 +160,8 @@ layer! {
         radius: f64 = 5.0,
         opacity: Option<f64> = None,
         clickable: bool = false,
+        /// A name for the layer, so your own script can replace its points: `setLayer(id, points)`.
+        id: Option<String> = None,
     }
 }
 
@@ -185,6 +187,10 @@ impl MapPoints {
         /// Keyboards cannot reach them, so offer the same records as a list.
         clickable: bool
     }
+    setter! {
+        /// Names the layer for your own script: `LogosUI.map(element)` gives `setLayer(id, items)`.
+        id ? String
+    }
     fn json(&self) -> String {
         let items: Vec<String> = self
             .points
@@ -204,6 +210,7 @@ impl MapPoints {
         let mut json = format!("{{\"kind\":\"points\",\"color\":{},\"radius\":{}", json_str(&self.color), num(self.radius));
         member(&mut json, "opacity", self.opacity.map(num));
         member(&mut json, "press", self.clickable.then(|| "true".to_string()));
+        member(&mut json, "id", self.id.as_deref().map(json_str));
         json.push_str(&format!(",\"items\":[{}]}}", items.join(",")));
         json
     }
@@ -250,6 +257,8 @@ layer! {
         show_values: bool = false,
         clickable: bool = false,
         format: Option<Formatter> = None,
+        /// A name for the layer, so your own script can replace its circles: `setLayer(id, bubbles)`.
+        id: Option<String> = None,
     }
 }
 
@@ -289,6 +298,10 @@ impl MapBubbles {
         self.format = Some(Formatter(Arc::new(format)));
         self
     }
+    setter! {
+        /// Names the layer for your own script: `LogosUI.map(element)` gives `setLayer(id, items)`.
+        id ? String
+    }
     fn json(&self) -> String {
         let items: Vec<String> = self
             .bubbles
@@ -306,6 +319,7 @@ impl MapBubbles {
         member(&mut json, "color", self.color.as_deref().map(json_str));
         member(&mut json, "showValues", self.show_values.then(|| "true".to_string()));
         member(&mut json, "press", self.clickable.then(|| "true".to_string()));
+        member(&mut json, "id", self.id.as_deref().map(json_str));
         json.push_str(&format!(",\"items\":[{}]}}", items.join(",")));
         json
     }
@@ -345,6 +359,8 @@ layer! {
         width: f64 = 2.0,
         curved: bool = false,
         opacity: Option<f64> = None,
+        /// A name for the layer, so your own script can replace its lines: `setLayer(id, lines)`.
+        id: Option<String> = None,
     }
 }
 
@@ -369,6 +385,10 @@ impl MapLines {
         /// Lower it when lines pile up, so density shows.
         opacity ? f64
     }
+    setter! {
+        /// Names the layer for your own script: `LogosUI.map(element)` gives `setLayer(id, items)`.
+        id ? String
+    }
     fn json(&self) -> String {
         let items: Vec<String> = self
             .lines
@@ -384,6 +404,109 @@ impl MapLines {
         let mut json = format!("{{\"kind\":\"lines\",\"color\":{},\"width\":{}", json_str(&self.color), num(self.width));
         member(&mut json, "curved", self.curved.then(|| "true".to_string()));
         member(&mut json, "opacity", self.opacity.map(num));
+        member(&mut json, "id", self.id.as_deref().map(json_str));
+        json.push_str(&format!(",\"items\":[{}]}}", items.join(",")));
+        json
+    }
+}
+
+/// One shape on a [`Map`], such as a province or a district.
+#[derive(Clone, Debug)]
+pub struct MapArea {
+    rings: Vec<Vec<LngLat>>,
+    label: Option<String>,
+    color: Option<String>,
+}
+
+impl MapArea {
+    /// An area from its polygon rings, each a list of `(longitude, latitude)`.
+    pub fn new(rings: impl IntoIterator<Item = Vec<LngLat>>) -> Self {
+        MapArea { rings: rings.into_iter().collect(), label: None, color: None }
+    }
+    /// An area from a GeoJSON feature, named by its `name`.
+    pub fn from_feature(feature: &GeoFeature) -> Self {
+        MapArea { rings: feature.rings.clone(), label: feature.name.clone(), color: None }
+    }
+    /// Names the area. Shown on hover.
+    pub fn label(mut self, label: impl Into<String>) -> Self {
+        self.label = Some(label.into());
+        self
+    }
+    /// Any CSS colour for its fill.
+    pub fn color(mut self, color: impl Into<String>) -> Self {
+        self.color = Some(color.into());
+        self
+    }
+}
+
+layer! {
+    /// Shapes on the map, such as provinces or districts. With [`Map::no_tiles`] they are the map's whole base:
+    /// no tiles, no outside requests. Decorative for assistive technology: name the areas in text too.
+    pub struct MapAreas {
+        areas: Vec<MapArea> = Vec::new(),
+        /// Fill for areas without their own colour. Defaults to the page background.
+        color: Option<String> = None,
+        /// Lower it to let what lies below show through.
+        opacity: Option<f64> = None,
+        /// A press on an area sends `lg:area` with its index and label.
+        clickable: bool = false,
+        /// A name for the layer, so your own script can tell its events apart.
+        id: Option<String> = None,
+        /// Decimal places kept in each coordinate: 4 is about 10 metres, 3 about 100.
+        precision: usize = 4,
+    }
+}
+
+impl MapAreas {
+    /// A layer of areas.
+    pub fn new(areas: impl IntoIterator<Item = MapArea>) -> Self {
+        MapAreas { areas: areas.into_iter().collect(), ..MapAreas::default() }
+    }
+    /// A layer with one area per GeoJSON feature, each named by its `name`.
+    pub fn from_features(features: &[GeoFeature]) -> Self {
+        MapAreas::new(features.iter().map(MapArea::from_feature))
+    }
+    setter! {
+        /// Fill for areas without their own colour.
+        color ? String
+    }
+    setter! {
+        /// Lower it to let what lies below show through.
+        opacity ? f64
+    }
+    setter! {
+        /// A press on an area sends `lg:area` with its index and label.
+        clickable: bool
+    }
+    /// Decimal places kept in each coordinate (4 by default, about 10 metres). Fewer make the page lighter.
+    pub fn precision(mut self, places: usize) -> Self {
+        self.precision = places;
+        self
+    }
+    setter! {
+        /// Names the layer: `lg:area` carries it as `layer`.
+        id ? String
+    }
+    fn json(&self) -> String {
+        let k = 10f64.powi(self.precision.min(8) as i32);
+        let round = |v: f64| num((v * k).round() / k);
+        let items: Vec<String> = self
+            .areas
+            .iter()
+            .map(|a| {
+                let rings: Vec<String> = a.rings.iter().map(|ring| format!("[{}]", ring.iter().map(|&(x, y)| format!("{},{}", round(x), round(y))).collect::<Vec<_>>().join(","))).collect();
+                let mut item = format!("{{\"r\":[{}]", rings.join(","));
+                member(&mut item, "label", a.label.as_deref().map(json_str));
+                member(&mut item, "color", a.color.as_deref().map(json_str));
+                item.push('}');
+                item
+            })
+            .collect();
+        let mut json = "{\"kind\":\"areas\"".to_string();
+        member(&mut json, "color", self.color.as_deref().map(json_str));
+        member(&mut json, "opacity", self.opacity.map(num));
+        member(&mut json, "press", self.clickable.then(|| "true".to_string()));
+        member(&mut json, "id", self.id.as_deref().map(json_str));
         json.push_str(&format!(",\"items\":[{}]}}", items.join(",")));
         json
     }
@@ -395,7 +518,7 @@ component! {
     /// Markers are real buttons, the map is one named, keyboard-operable region, and by default it never
     /// traps the page scroll. Add markers, points, bubbles and lines; they are drawn in the order given.
     /// The view is reported with `lg:view`, a press on the map with `lg:click`, and
-    /// `LogosUI.map(element)` gives `flyTo`, `fitBounds` and `getView` to your own script.
+    /// `LogosUI.map(element)` gives `flyTo`, `fitBounds`, `getView`, `setMarkers` and `setLayer` to your own script.
     pub struct Map() {
         /// What the map shows, for example "Recorded events in Papua". It names the region for assistive
         /// technology.
@@ -411,8 +534,11 @@ component! {
         /// Tile address with `{z}`, `{x}` and `{y}`. Defaults to OpenStreetMap's public tiles, which suit
         /// light use only: point this at your own tile provider in production.
         tile_url: Option<String>,
-        /// Credit for the tiles. Required by every tile provider; defaults to OpenStreetMap's.
+        /// Credit for the tiles. Required by every tile provider; defaults to OpenStreetMap's, and to none
+        /// with `no_tiles`.
         attribution: Markup,
+        /// Draws no tiles: a plain background with [`MapAreas`] as the base, and no outside requests.
+        no_tiles: bool,
         /// `Cooperative` keeps the page scrollable: zooming needs Ctrl or ⌘ and scroll, or two fingers.
         /// `Greedy` gives every gesture to the map; use it only when the map fills the screen.
         gestures: MapGestures = MapGestures::Cooperative,
@@ -463,6 +589,11 @@ impl Map {
         self.layers.push(lines.json());
         self
     }
+    /// Adds a layer of areas, such as provinces or districts. Add it first, so the other layers sit on top.
+    pub fn areas(mut self, areas: MapAreas) -> Self {
+        self.layers.push(areas.json());
+        self
+    }
 }
 
 impl Render for Map {
@@ -471,7 +602,7 @@ impl Render for Map {
         let help = crate::ids::next();
         let mut data = format!("{{\"center\":{},\"zoom\":{},\"minZoom\":{},\"maxZoom\":{}", point(self.center), num(self.zoom), num(self.min_zoom), num(self.max_zoom));
         member(&mut data, "bounds", self.bounds.map(|(a, b)| format!("[{},{}]", point(a), point(b))));
-        member(&mut data, "tiles", self.tile_url.as_deref().map(json_str));
+        member(&mut data, "tiles", if self.no_tiles { Some("false".to_string()) } else { self.tile_url.as_deref().map(json_str) });
         data.push_str(&format!(",\"layers\":[{}]}}", self.layers.join(",")));
         let control = |label: &str, icon: Icon, disabled: bool| el("button").attr("type", "button").attr("aria-label", label).attr("disabled", disabled).child(icon.size(16));
         el("div")
@@ -482,6 +613,7 @@ impl Render for Map {
             .attr("tabindex", "0")
             .class("lg-map")
             .attr("data-gestures", self.gestures)
+            .attr("data-tiles", self.no_tiles.then_some("none"))
             .attrs(&self.attrs)
             .style_opt("height", self.height.as_ref())
             .child(el("div").class("lg-map__tiles").attr("aria-hidden", "true"))
@@ -494,10 +626,12 @@ impl Render for Map {
                     .child(control(m.zoom_out, Icon::MINUS, self.zoom <= self.min_zoom))
                     .child(control(m.reset_view, Icon::ROTATE_CCW, false))
             }))
-            .child(el("div").class("lg-map__attribution").attr("data-map-ui", "").child(if self.attribution.is_empty() {
-                el("a").attr("href", "https://www.openstreetmap.org/copyright").attr("target", "_blank").attr("rel", "noopener noreferrer").child("© OpenStreetMap").render()
-            } else {
-                self.attribution.clone()
+            .child((!self.no_tiles || !self.attribution.is_empty()).then(|| {
+                el("div").class("lg-map__attribution").attr("data-map-ui", "").child(if self.attribution.is_empty() {
+                    el("a").attr("href", "https://www.openstreetmap.org/copyright").attr("target", "_blank").attr("rel", "noopener noreferrer").child("© OpenStreetMap").render()
+                } else {
+                    self.attribution.clone()
+                })
             }))
             .child(el("div").class("lg-map__hint").attr("aria-hidden", "true").child(fill(m.map_wheel_hint, &[("key", "Ctrl")])))
             .child(el("p").attr("id", help.as_str()).class("lg-sr-only").child(m.map_keyboard_help))
