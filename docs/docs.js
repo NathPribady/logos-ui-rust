@@ -201,6 +201,7 @@ document.addEventListener("lg:page", (e) => {
 const noteOf = (el) => el.closest(".docs-example__preview")?.querySelector('.lg-text[role="status"], p.lg-text');
 document.addEventListener("lg:point", (e) => noteOf(e.target) && (noteOf(e.target).textContent = e.detail.label ?? ""));
 document.addEventListener("lg:bubble", (e) => noteOf(e.target) && (noteOf(e.target).textContent = `Chosen: ${e.detail.label.split(":")[0]}`));
+document.addEventListener("lg:area", (e) => noteOf(e.target) && (noteOf(e.target).textContent = e.detail.label ?? ""));
 document.addEventListener("lg:view", (e) => {
   const box = e.target.closest(".docs-example__preview");
   if (box?.querySelector("[data-docs-fly]")) noteOf(e.target).textContent = `Centre ${e.detail.center[0].toFixed(2)}, ${e.detail.center[1].toFixed(2)} at zoom ${e.detail.zoom.toFixed(1)}`;
