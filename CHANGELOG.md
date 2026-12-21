@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `robots::refused_network` refuses the servers of the large cloud providers, unless they are search engines or link previews.
 - `robots::refused_request` also refuses scripts that borrow a recent browser's name but leave out the headers it always sends.
 - `logosid-site` 0.2: `door` (the rules for handing out documents, with a daily limit), `og` (share pictures, feature `og`), `analytics` and `logos-track.js` (the same statistics on every site), and list styles that use the width of the page (`ls-list`, `ls-cards`, small `ls-covers`). The reader reports the pages that were read, and its page count no longer runs under the buttons on phones.
 - `logosid-site`: the library's files are served from `/assets/<version>-<fingerprint>`, so a site that takes a newer commit never meets an old copy kept by a browser.
