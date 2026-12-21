@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- **`logosid-site`**, a second crate in this repository (`site/`): the parts every Logos ID site shares on top of the library. The brand stylesheet and fonts, one page shell (header, phone menu, footer with the Logos ID network), the document reader, signed document addresses, security headers and crawler rules. See `site/README.md`. Sites take it from Git at the same commit as `logosid-ui`; it is not published to crates.io.
+
 ## 0.1.0
 
 The first release: the components of the React library [`@logosid/ui`](https://github.com/NathPribady/logos-ui-react) 0.2, written for servers.

@@ -187,6 +187,12 @@ npm run check                      # markup against React, axe, interaction and 
 
 `npm run check:parity` needs the React library checked out next to this repository, or at the path in `LOGOS_UI_REACT`. See [CONTRIBUTING.md](CONTRIBUTING.md) for how the parts fit together.
 
+## The Logos ID sites
+
+`site/` holds a second crate, `logosid-site`, with what the Logos ID sites share on top of this library: the brand,
+the page shell, the document reader, signed addresses, security headers and crawler rules. See
+[site/README.md](site/README.md).
+
 ## Licence
 
 MIT. Icons are adapted from [Lucide](https://lucide.dev) (ISC). The map examples use tiles © OpenStreetMap contributors and country shapes from Natural Earth; neither is shipped with the crate.
