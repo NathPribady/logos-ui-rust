@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `logosid-site` 0.4: a day of reading. A signed-in reader opens 2 different PDFs a day and a supporter 20, on all sites together (`akun::DAILY_FREE`, `DAILY_SUPPORT`, `cf::open`). The reader opens a PDF on a press, says how much of the day is used, and shows why reading is limited. `door` no longer counts; Pustaka Langka does.
 - `logosid-site` 0.3: `akun` and `cf` (feature `cf`), one account and one "dukung" for every site. Pustaka Langka keeps the accounts; the other sites sign readers in through it over a service binding. The reader shows how to support and sign in when a document is closed (`ls-lock`, event "Document Locked").
 - `robots::refused_network` refuses the servers of the large cloud providers, unless they are search engines or link previews.
 - `robots::refused_request` also refuses scripts that borrow a recent browser's name but leave out the headers it always sends.
