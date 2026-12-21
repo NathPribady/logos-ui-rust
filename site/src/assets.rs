@@ -90,9 +90,25 @@ pub fn dir() -> String {
     format!("/site/{}", version())
 }
 
-/// The library's directory: `/assets/<logosid-ui version>`.
+const fn hash_ui() -> u64 {
+    let all = logosid_ui::assets::ALL;
+    let mut h = 0xcbf29ce484222325;
+    let mut i = 0;
+    while i < all.len() {
+        h = fnv(all[i].name.as_bytes(), h);
+        h = fnv(all[i].body.as_bytes(), h);
+        i += 1;
+    }
+    h
+}
+
+/// A fingerprint of the library's stylesheet and script.
+pub const UI_HASH: u64 = hash_ui();
+
+/// The library's directory: `/assets/<logosid-ui version>-<fingerprint>`. The fingerprint changes with the files,
+/// so a site that takes a newer commit of the library never meets a copy of the old files kept by a browser.
 pub fn ui_dir() -> String {
-    format!("/assets/{}", logosid_ui::assets::VERSION)
+    format!("/assets/{}-{:08x}", logosid_ui::assets::VERSION, UI_HASH as u32)
 }
 
 /// Answers a request path under `/site/` or `/assets/`: `(content type, bytes)`.
