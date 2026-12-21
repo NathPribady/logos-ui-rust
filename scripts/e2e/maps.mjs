@@ -63,6 +63,28 @@ export default async (page, t) => {
   t.eq(await bub.locator("button.lg-map__bubble").count(), 9, "bubbles are buttons");
   await bub.getByRole("button", { name: /^Padang/ }).click();
   t.eq(await bub.locator('[role="status"]').textContent(), "Chosen: Padang", "a press on a bubble is reported");
+  const ar = t.demo("areas");
+  const am = ar.locator(".lg-map");
+  await am.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(300);
+  t.eq(await am.getAttribute("data-tiles"), "none", "the map is marked tile-free");
+  t.eq(await am.locator(".lg-map__tiles img").count(), 0, "no tile is requested");
+  t.eq(await am.locator(".lg-map__attribution").count(), 0, "no tile credit is shown");
+  t.ok((await am.locator(".lg-map__area").count()) > 5, "every country is drawn");
+  const ab = await am.boundingBox();
+  // Borneo, left of the middle of the first view.
+  await page.mouse.move(ab.x + ab.width * 0.4, ab.y + ab.height * 0.4);
+  const atip = am.locator(".lg-map__tip");
+  t.ok(await atip.isVisible(), "hovering an area names it");
+  await page.mouse.click(ab.x + ab.width * 0.4, ab.y + ab.height * 0.4);
+  t.eq(await ar.locator('.lg-text[role="status"]').textContent(), await atip.textContent(), "a press on an area is reported");
+  const before = (await am.locator(".lg-map__dot").first().getAttribute("d")).length;
+  await page.evaluate(async () => (await LogosUI.map([...document.querySelectorAll(".lg-map[data-tiles=none]")][0])).setLayer("records", [{ position: [110.4, -7.8], label: "One" }, { position: [112.7, -7.25], color: "var(--lg-chart-2)" }]));
+  t.eq(await am.locator(".lg-map__dot").count(), 2, "setLayer replaces the points, one path per colour");
+  t.ok((await am.locator(".lg-map__dot").first().getAttribute("d")).length < before, "the new points are drawn");
+  t.ok(await am.locator(".lg-map__svg").nth(1).evaluate((s) => s.previousElementSibling?.querySelector(".lg-map__area") != null), "the refilled layer stays above the areas");
+  await page.evaluate(async () => (await LogosUI.map([...document.querySelectorAll(".lg-map[data-tiles=none]")][0])).setLayer("records", []));
+  t.eq(await am.locator(".lg-map__dot").count(), 0, "an empty list hides the layer");
   const ctl = t.demo("controlled");
   await ctl.locator(".lg-map").scrollIntoViewIfNeeded();
   await ctl.getByRole("button", { name: "Surabaya" }).click();
