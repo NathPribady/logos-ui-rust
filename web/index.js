@@ -102,7 +102,7 @@ on("click", "[data-lg-toast]", (e, el) => toast({ title: data(el, "toast"), desc
 
 /** Switches a message composer between its send button and its stop button. */
 const busy = (...args) => part("chat").then((m) => m.busy(...args));
-/** The controls of a tile map: `(await LogosUI.map(element)).flyTo({ center: [lng, lat], zoom })`, `.fitBounds(..)`, `.getView()`. */
+/** The controls of a tile map: `(await LogosUI.map(element)).flyTo({ center: [lng, lat], zoom })`, `.fitBounds(..)`, `.getView()`, `.setMarkers(..)`, `.setLayer(id, items)`. */
 const map = (el) => part("map").then((m) => m.mapOf(el));
 /** Opens the full-screen image viewer: `lightbox({ images: [{ src, alt, caption }], index, label })`. */
 const lightbox = (...args) => part("media").then((m) => m.lightbox(...args));

@@ -1,5 +1,5 @@
 // The tile map and the region map.
-import { $, $$, D, L, W, attr, clamp, data, emit, escapeHtml as esc, fill, flag, html, icon, isApple, setup } from "./core.js";
+import { $, $$, D, L, W, attr, clamp, data, emit, escapeHtml as esc, fill, flag, formatNumber, html, icon, isApple, setup } from "./core.js";
 
 /* ---------- Web Mercator. Positions are [longitude, latitude], as in GeoJSON ---------- */
 
@@ -164,7 +164,7 @@ function pointsLayer(map, layer) {
         const i = nearest(e);
         if (i < 0) return;
         point(i);
-        if (layer.press) emit(map.el, "point", { index: i, label: items[i][2] ?? null, position: [items[i][0], items[i][1]] });
+        if (layer.press) emit(map.el, "point", { index: i, label: items[i][2] ?? null, position: [items[i][0], items[i][1]], layer: layer.id ?? null });
       });
     }
   return {
@@ -203,6 +203,7 @@ function linesLayer(map, layer) {
 /** Circles sized by a number. Larger ones are drawn first, so small ones stay on top and reachable. */
 function bubblesLayer(map, layer) {
   const items = layer.items;
+  if (!items.length) return null;
   const top = layer.max ?? items.reduce((m, b) => Math.max(m, b.v), 0);
   const order = items.map((_, i) => i).sort((a, b) => items[b].v - items[a].v);
   let label = null;
@@ -232,7 +233,7 @@ function bubblesLayer(map, layer) {
     if (layer.press) {
       el.addEventListener("focus", () => over(true));
       el.addEventListener("blur", () => over(false));
-      el.addEventListener("click", () => emit(map.el, "bubble", { index: i, label: b.label ?? null, value: b.v }));
+      el.addEventListener("click", () => emit(map.el, "bubble", { index: i, label: b.label ?? null, value: b.v, layer: layer.id ?? null }));
     }
     return { el, b };
   });
@@ -248,6 +249,78 @@ function bubblesLayer(map, layer) {
     },
   };
 }
+
+/** Shapes such as provinces, each one path. Without tiles they are the map's base. */
+function areasLayer(map, layer) {
+  const first = layer.items.find((a) => a.r.some((ring) => ring.length >= 2));
+  if (!first) return null;
+  const start = first.r.find((ring) => ring.length >= 2);
+  const base = project([start[0], start[1]], 0);
+  const live = !!layer.press || layer.items.some((a) => a.label);
+  const paths = layer.items.map((a, i) => {
+    const d = a.r
+      .map((ring) => {
+        let out = "";
+        for (let k = 0; k + 1 < ring.length; k += 2) {
+          const [x, y] = project([ring[k], ring[k + 1]], 0);
+          out += `${k ? "L" : "M"}${((x - base[0]) * REF).toFixed(1)} ${((y - base[1]) * REF).toFixed(1)}`;
+        }
+        return out ? `${out}Z` : "";
+      })
+      .join("");
+    const c = a.color ?? layer.color;
+    return `<path class="lg-map__area" d="${d}" data-i="${i}"${live ? ' data-live=""' : ""}${c || layer.press ? ` style="${c ? `--_c:${esc(c)}` : ""}${c && layer.press ? ";" : ""}${layer.press ? "cursor:pointer" : ""}"` : ""}/>`;
+  });
+  const svg = html(`<svg class="lg-map__svg" width="1" height="1" aria-hidden="true" focusable="false"><g${layer.opacity == null ? "" : ` style="opacity:${layer.opacity}"`}>${paths.join("")}</g></svg>`);
+  const group = svg.firstElementChild;
+  let active = null;
+  let label = null;
+  const show = (path, e) => {
+    if (active !== path) {
+      active?.removeAttribute("data-active");
+      active = path;
+      if (path) path.setAttribute("data-active", "true");
+    }
+    label?.remove();
+    label = null;
+    const text = path && layer.items[Number(path.getAttribute("data-i"))].label;
+    if (!text) return;
+    const o = svg.getBoundingClientRect();
+    label = tip(text);
+    Object.assign(label.style, { left: px(e.clientX - o.left), top: px(e.clientY - o.top - 10) });
+    svg.after(label);
+  };
+  if (live) {
+    group.addEventListener("pointermove", (e) => e.pointerType !== "touch" && show(e.target.closest(".lg-map__area"), e));
+    group.addEventListener("pointerleave", () => show(null));
+    if (layer.press)
+      group.addEventListener("click", (e) => {
+        const path = e.target.closest(".lg-map__area");
+        if (!path) return;
+        show(path, e);
+        const index = Number(path.getAttribute("data-i"));
+        emit(map.el, "area", { index, label: layer.items[index].label ?? null, layer: layer.id ?? null });
+      });
+  }
+  return {
+    nodes: [svg],
+    place(zoom, ox, oy) {
+      move(group, placed(base, zoom, ox, oy));
+      show(null);
+    },
+  };
+}
+
+/** Builds one layer from its configuration. Empty layers give null and take no room. */
+const build = (map, layer, i) =>
+  layer.kind === "marker" ? markerLayer(map, layer.m, i) : layer.kind === "points" ? pointsLayer(map, layer) : layer.kind === "lines" ? linesLayer(map, layer) : layer.kind === "areas" ? areasLayer(map, layer) : bubblesLayer(map, layer);
+
+/** Items as `setLayer` takes them, the same shapes as the React components' props, in the form the layers read. */
+const ITEMS = {
+  points: (p) => (Array.isArray(p) ? p : [p.position[0], p.position[1], p.label ?? null, ...(p.color ? [p.color] : [])]),
+  bubbles: (b) => ("p" in b ? b : { p: b.position, v: b.value, text: b.text ?? formatNumber(b.value), label: b.label, color: b.color }),
+  lines: (l) => l,
+};
 
 /* ---------- The map ---------- */
 
@@ -375,7 +448,7 @@ function create(el) {
     /* Tiles: the level nearest the zoom, over its parent level so zooming never shows a blank map. */
     const tz = clamp(Math.round(view.zoom), 0, 19);
     const wanted = new Map();
-    if (ready)
+    if (ready && cfg.tiles !== false)
       for (const z of tz > 0 ? [tz - 1, tz] : [tz]) {
         const s = 2 ** (view.zoom - z);
         const n = 2 ** z;
@@ -424,12 +497,13 @@ function create(el) {
     layerEl.style.transform = `translate3d(${Math.round(width / 2 - (cx - ox))}px, ${Math.round(height / 2 - (cy - oy))}px, 0)`;
     if (ready) {
       if (!layers) {
-        layers = cfg.layers.map((layer, i) => (layer.kind === "marker" ? markerLayer(map, layer.m, i) : layer.kind === "points" ? pointsLayer(map, layer) : layer.kind === "lines" ? linesLayer(map, layer) : bubblesLayer(map, layer))).filter(Boolean);
-        for (const layer of layers) layerEl.append(...layer.nodes);
+        // One slot per configured layer, empty ones included, so `setLayer` can fill them in place.
+        layers = cfg.layers.map((layer, i) => build(map, layer, i));
+        for (const layer of layers) if (layer) layerEl.append(...layer.nodes);
       }
       if (!at || at[0] !== view.zoom || at[1] !== ox || at[2] !== oy) {
         at = [view.zoom, ox, oy];
-        for (const layer of layers) layer.place(view.zoom, ox, oy);
+        for (const layer of layers) layer?.place(view.zoom, ox, oy);
       }
     }
     if (buttons.length) {
@@ -604,16 +678,38 @@ function create(el) {
         const focused = D.activeElement?.closest?.(".lg-map__marker");
         const label = focused && el.contains(focused) ? focused.getAttribute("aria-label") : null;
         map.show(null);
-        cfg.layers = [...cfg.layers.filter((layer) => layer.kind !== "marker"), ...list.map((m) => ({ kind: "marker", m: { ...m, p: m.p ?? m.position } }))];
+        const before = cfg.layers;
+        cfg.layers = [...before.filter((layer) => layer.kind !== "marker"), ...list.map((m) => ({ kind: "marker", m: { ...m, p: m.p ?? m.position } }))];
         if (!layers) return;
         // Other layers stay as they are; only the markers are made again.
-        for (const layer of layers) if (layer.marker) for (const node of layer.nodes) node.remove();
-        const kept = layers.filter((layer) => !layer.marker);
-        layers = [...kept, ...cfg.layers.filter((layer) => layer.kind === "marker").map((layer, i) => markerLayer(map, layer.m, i))];
+        for (const layer of layers) if (layer?.marker) for (const node of layer.nodes) node.remove();
+        const kept = layers.filter((_, i) => before[i].kind !== "marker");
+        layers = [...kept, ...cfg.layers.slice(kept.length).map((layer, i) => markerLayer(map, layer.m, i))];
         for (const layer of layers.slice(kept.length)) layerEl.append(...layer.nodes);
         at = null;
         apply(target, true);
         if (label) $$(".lg-map__marker", el).find((b) => b.getAttribute("aria-label") === label)?.focus({ preventScroll: true });
+      },
+      /**
+       * Replaces the items of a layer named with `id` in Rust: `setLayer("events", points)`. Items take the shapes of
+       * the React props: points `{ position, label, color }`, bubbles `{ position, value, label, color, text }`,
+       * lines `{ path, color, dashed }`. `options` changes the layer's own settings too, such as `{ max: 400 }` for
+       * bubbles that keep one scale while the data changes. An empty list hides the layer.
+       */
+      setLayer(id, items, options) {
+        const i = cfg.layers.findIndex((layer) => layer.id === id);
+        if (i < 0) throw new Error(`No map layer named ${id}`);
+        const layer = (cfg.layers[i] = { ...cfg.layers[i], ...options, items: Array.from(items, ITEMS[cfg.layers[i].kind] ?? ((x) => x)) });
+        if (!layers) return;
+        for (const node of layers[i]?.nodes ?? []) node.remove();
+        $$(":scope > .lg-map__tip", layerEl).forEach((t) => t.remove());
+        layers[i] = build(map, layer, i);
+        if (layers[i]) {
+          // In its place among the others: before the first node of the next layer that has one.
+          const next = layers.slice(i + 1).find((l) => l?.nodes.length && !l.marker)?.nodes[0];
+          for (const node of layers[i].nodes) layerEl.insertBefore(node, next ?? layerEl.querySelector(":scope > .lg-map__marker") ?? null);
+          if (at) layers[i].place(...at);
+        }
       },
     },
   });
