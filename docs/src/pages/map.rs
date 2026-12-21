@@ -1,19 +1,22 @@
 use crate::site::*;
 use crate::sample::{PLACES, RECORDS};
+use logosid_ui::geo::parse_geojson;
 use logosid_ui::prelude::*;
 
 pub fn page() -> Page {
     Page::new("Map", "A pannable, zoomable map with markers, popups, bulk points and lines, at a fraction of the weight of a map library.")
-        .components(&["Map", "MapMarker", "MapPoints", "MapPoint", "MapBubbles", "MapBubble", "MapLines", "MapLine"])
+        .components(&["Map", "MapMarker", "MapPoints", "MapPoint", "MapBubbles", "MapBubble", "MapLines", "MapLine", "MapAreas", "MapArea"])
         .demo("markers", "Markers with popups", "Each marker is a button. Its popup takes focus, closes with Escape, and the map slides so it is fully in view.", markers)
         .demo("points", "Hundreds of points", "MapPoints draws all dots as a few SVG paths, so thousands stay smooth. Hover for a label, click to select.", points)
         .demo("bubbles", "Circles sized by a number", "MapBubbles scales each circle's area to its value and draws the large ones first, so small ones stay on top. Pair it with the same figures as a list.", bubbles)
         .demo("lines", "Lines and dot markers", "Curved lines suit connections between places; straight ones suit routes.", lines)
+        .demo("areas", "Outlines instead of tiles", "With `no_tiles` the map loads nothing from outside: MapAreas draws the land from your own GeoJSON, and the layers sit on top. A layer named with `id` can be refilled from script with `setLayer`.", areas)
         .demo("controlled", "Moving the map from outside", "`LogosUI.map(element)` gives `flyTo`, `fitBounds`, `getView` and `setMarkers` to your own script.", controlled)
         .usage(&[
             "By default the map does not steal the page scroll: zooming needs Ctrl or ⌘ with the wheel, or two fingers on touch screens, and a hint says so. Use `MapGestures::Greedy` only when the map fills the screen.",
             "Give the same records as a list or table next to the map. A map is a poor way to find one item, and bulk points cannot be reached from the keyboard.",
             "Markers pile up when zoomed out. Past a few dozen places, switch to MapPoints or group them by region.",
+            "With `no_tiles` and MapAreas the map needs no tile provider, works offline and passes a strict Content-Security-Policy. Simplify the shapes first; a regional map rarely needs more than a few thousand points.",
             "On dark themes the tiles are inverted and muted with a CSS filter, so the data stays the brightest thing on the map.",
         ])
         .a11y(&[
@@ -105,6 +108,22 @@ fn lines() -> Markup {
         .markers(others.iter().map(|p| MapMarker::new(p.position.0, p.position.1, p.name).variant(MapMarkerVariant::Dot).color("var(--lg-chart-2)")))
         .marker(MapMarker::new(hub.position.0, hub.position.1, hub.name))
         .render()
+}
+
+fn areas() -> Markup {
+    let countries = parse_geojson(include_str!("../../data/southeast-asia.json")).expect("the sample shapes are GeoJSON");
+    // A press on a country sends `lg:area`; the page's own script prints its name.
+    col((
+        Map::new("Sample records over country outlines, no tiles")
+            .bounds(95.0, -11.0, 141.0, 6.0)
+            .height(380)
+            .no_tiles(true)
+            .max_zoom(9)
+            .areas(MapAreas::from_features(&countries).clickable(true))
+            .points(MapPoints::new(cloud()).radius(3).opacity(0.85).id("records")),
+        Text::new("Click a country").tag("span").size(TextSize::Sm).tone(TextTone::Muted).attr("role", "status"),
+    ))
+    .render()
 }
 
 fn controlled() -> Markup {
