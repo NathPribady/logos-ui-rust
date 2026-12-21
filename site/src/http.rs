@@ -168,7 +168,7 @@ pub fn device(ua: &str) -> (&'static str, &'static str, &'static str) {
 /// The content policy of every page: the site's own scripts, styles, images and requests only.
 /// `wasm-unsafe-eval` lets PDF.js decode scanned images; inline `style` attributes are allowed because the
 /// reader sizes pages with them.
-pub const CSP: &str = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; form-action 'self'; frame-ancestors 'self'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests";
+pub const CSP: &str = "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; style-src-attr 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self'; font-src 'self'; connect-src 'self'; worker-src 'self' blob:; frame-src 'self'; manifest-src 'self'; form-action 'self' https://langka.logosid.app; frame-ancestors 'self'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests";
 
 /// A looser policy for a self-contained page with inline scripts and map tiles (a museum, a map).
 pub const STANDALONE_CSP: &str = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org; media-src 'self'; font-src 'self' data:; connect-src 'self'; frame-ancestors 'self'; base-uri 'none'; object-src 'none'; form-action 'none'";

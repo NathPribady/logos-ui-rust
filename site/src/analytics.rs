@@ -14,6 +14,7 @@ pub const PAGE_EVENTS: &[&str] = &[
     "PDF Opened",
     "PDF Page Viewed",
     "PDF Error",
+    "Document Locked",
     "PDF Zoom",
     "PDF Fullscreen",
     "Page Link Copied",
