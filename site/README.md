@@ -48,7 +48,8 @@ let html = MY_SITE.render(Page { title: "Arsip", path: "/arsip", active: "/arsip
 //   /assets/<v>/<name> and /site/<v>/<name>  → assets::serve(path), cached for good
 //   /favicon.ico, /apple-touch-icon.png      → assets::favicon(), assets::touch_icon()
 //   /robots.txt                              → robots::robots_txt(origin, &["/admin", …])
-// Before routing: refuse robots::refused_request(user_agent, sec_fetch_site) with 403, except /robots.txt.
+// Before routing: refuse robots::refused_request(user_agent, sec_fetch_site) with 403, except /robots.txt,
+//   and robots::refused_network(asn, user_agent) with the network number Cloudflare gives.
 // Every answer: http::security_headers(is_html).
 ```
 
