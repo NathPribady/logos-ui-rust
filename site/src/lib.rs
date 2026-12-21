@@ -10,14 +10,21 @@
 //! - [`shell`]: the page around a body: head, header, phone menu and footer.
 //! - [`reader`]: the document reader's frame and toolbar.
 //! - [`http`]: query strings, signed document addresses, security headers, reading the user agent.
+//! - [`door`]: the rules for opening documents: the reader only, a limit per day.
+//! - [`analytics`]: the reading statistics pages may send, with the same names on every site.
+//! - `og`: share images (feature `og`).
 //! - [`robots`]: who may crawl, and `robots.txt`.
 //! - [`text`]: escaping and shortening text.
 //!
 //! The crate reads no clock, file or network: the site passes in what it needs.
 
+pub mod analytics;
 pub mod assets;
+pub mod door;
 pub mod http;
 pub mod network;
+#[cfg(feature = "og")]
+pub mod og;
 pub mod reader;
 pub mod robots;
 pub mod shell;

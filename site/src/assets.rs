@@ -25,6 +25,9 @@ pub const CSS: &str = include_str!("../assets/logos-site.css");
 /// The document reader, an ES module.
 pub const READER_JS: &str = include_str!("../assets/logos-reader.js");
 
+/// Reading statistics, an ES module.
+pub const TRACK_JS: &str = include_str!("../assets/logos-track.js");
+
 const FONT: &str = "font/woff2";
 const PNG: &str = "image/png";
 
@@ -32,6 +35,7 @@ const PNG: &str = "image/png";
 pub const ALL: &[Asset] = &[
     Asset { name: "logos-site.css", content_type: "text/css; charset=utf-8", body: CSS.as_bytes() },
     Asset { name: "logos-reader.js", content_type: "text/javascript; charset=utf-8", body: READER_JS.as_bytes() },
+    Asset { name: "logos-track.js", content_type: "text/javascript; charset=utf-8", body: TRACK_JS.as_bytes() },
     Asset { name: "fonts/inter-latin-wght-normal.woff2", content_type: FONT, body: include_bytes!("../assets/fonts/inter-latin-wght-normal.woff2") },
     Asset { name: "fonts/newsreader-latin-wght-normal.woff2", content_type: FONT, body: include_bytes!("../assets/fonts/newsreader-latin-wght-normal.woff2") },
     Asset { name: "fonts/newsreader-latin-wght-italic.woff2", content_type: FONT, body: include_bytes!("../assets/fonts/newsreader-latin-wght-italic.woff2") },
