@@ -63,8 +63,10 @@ pub struct Site {
     pub explore: &'static [Link],
     /// Links in the footer's "Tentang" column, before "Dukung kami" and the contact address.
     pub about: &'static [Link],
-    /// Where readers support Logos ID.
+    /// Where readers support the site: the network's donation page, or the site's own page (a path).
     pub donate: &'static str,
+    /// The support link's name in the phone menu.
+    pub donate_label: &'static str,
     /// A line at the bottom of the footer, before the copyright. Empty: none.
     pub footer_note: &'static str,
     /// The share image of pages that have none of their own: address and size.
@@ -88,11 +90,21 @@ impl Site {
         explore: &[],
         about: &[Link::new("/tentang", "Tentang kami")],
         donate: network::DONATE,
+        donate_label: "Dukung Logos ID",
         footer_note: "",
         share_image: "",
         share_size: (1200, 630),
         pdfjs: "/pdfjs/",
     };
+
+    /// `target` and `rel` of the support links: a page elsewhere opens in a new tab, the site's own in the same.
+    fn donate_target(&self) -> (Option<&'static str>, Option<&'static str>) {
+        if self.donate.starts_with('/') {
+            (None, None)
+        } else {
+            (Some("_blank"), Some("noopener"))
+        }
+    }
 
     /// The full address of a path on this site.
     pub fn url(&self, path: &str) -> String {
@@ -165,11 +177,12 @@ impl Site {
         if let Some((href, label)) = account {
             items.push(NavLink::new(href.clone(), label.as_str()).class("ls-phone").render());
         }
-        items.push(NavLink::new(self.donate, "Dukung Logos ID").class("ls-phone ls-nav-dukung").attr("target", "_blank").attr("rel", "noopener").render());
+        let (target, rel) = self.donate_target();
+        items.push(NavLink::new(self.donate, self.donate_label).class("ls-phone ls-nav-dukung").attr("target", target).attr("rel", rel).render());
 
         let end = (
             account.map(|(href, label)| Button::new(label.as_str()).href(href.as_str()).variant(ButtonVariant::Ghost).size(ButtonSize::Sm).class("ls-desk")),
-            Button::new("Dukung").href(self.donate).size(ButtonSize::Sm).class("ls-desk").attr("target", "_blank").attr("rel", "noopener"),
+            Button::new("Dukung").href(self.donate).size(ButtonSize::Sm).class("ls-desk").attr("target", target).attr("rel", rel),
         );
         Navbar::new(fragment(items))
             .brand(
@@ -187,6 +200,7 @@ impl Site {
     /// The footer: the site, its sections, the network and the contact address.
     pub fn footer(&self) -> Markup {
         let dir = assets::dir();
+        let (target, rel) = self.donate_target();
         let explore = if self.explore.is_empty() { self.nav } else { self.explore };
         Footer::new((
             FooterColumn::new(self.explore_title, fragment(explore.iter().map(|l| FooterLink::new(l.href, l.label)))),
@@ -196,7 +210,7 @@ impl Site {
         .brand((
             el("p").class("ls-foot-name").child((el("img").attr("src", format!("{dir}/brand/icon-180.png")).attr("alt", "Logos ID").attr("width", "36").attr("height", "36"), self.name)),
             Text::new(self.tagline).size(TextSize::Sm).tone(TextTone::Muted),
-            Button::new("Dukung").href(self.donate).size(ButtonSize::Sm).attr("target", "_blank").attr("rel", "noopener"),
+            Button::new("Dukung").href(self.donate).size(ButtonSize::Sm).attr("target", target).attr("rel", rel),
         ))
         .bottom(el("span").child(if self.footer_note.is_empty() { format!("© {} Logos ID", network::YEAR) } else { format!("{} © {} Logos ID", self.footer_note, network::YEAR) }))
         .render()
@@ -302,6 +316,17 @@ mod tests {
         assert!(html.contains("class=\"ls-main\""));
         assert!(html.contains("langka@logosid.app"));
         assert!(html.contains("Masuk"));
+    }
+
+    #[test]
+    fn own_support_page() {
+        let html = Site { donate: "/dukung", donate_label: "Dukung Pustaka", ..S }.render(Page::default(), "");
+        assert!(html.contains("Dukung Pustaka"));
+        assert!(html.contains("href=\"/dukung\""));
+        assert!(!html.contains("target=\"_blank\" href=\"/dukung\"") && !html.contains("href=\"/dukung\" target"));
+        let network = S.render(Page::default(), "");
+        assert!(network.contains("target=\"_blank\""));
+        assert!(network.contains("Dukung Logos ID"));
     }
 
     #[test]
