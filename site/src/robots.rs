@@ -2,7 +2,8 @@
 //!
 //! The rule is an allow-list. Search engines and link previews are named; every other client is refused
 //! when it does not present itself as a browser, or names itself an automated client. `robots.txt` lets
-//! the same search engines and previews in and asks every other crawler to stay out.
+//! the same search engines and previews in and asks every other crawler to stay out. A script that borrows a
+//! recent browser's name is told apart by the headers such a browser always sends (`refused_request`).
 
 /// Search engines, which may index the public pages.
 pub const SEARCH_ENGINES: &[&str] = &["Googlebot", "Bingbot", "Applebot", "DuckDuckBot"];
@@ -69,6 +70,40 @@ pub fn refused(user_agent: &str) -> bool {
     !u.starts_with("mozilla/") || AUTOMATED.iter().any(|w| u.contains(w))
 }
 
+/// The major version after `name/` in a user agent.
+fn version(lower: &str, name: &str) -> Option<u32> {
+    let rest = &lower[lower.find(name)? + name.len()..];
+    let digits: String = rest.chars().take_while(|c| c.is_ascii_digit()).collect();
+    digits.parse().ok()
+}
+
+/// A client that calls itself a recent browser but leaves out `Sec-Fetch-Site`, which those browsers send with
+/// every request to a secure site: a script wearing a browser's name. Only versions that surely send it are
+/// judged (Chrome and its family from 90, Firefox from 95, Safari from 17), so older browsers and the views
+/// inside other apps are let through.
+pub fn pretends(user_agent: &str, sec_fetch_site: &str) -> bool {
+    if !sec_fetch_site.is_empty() {
+        return false;
+    }
+    let u = user_agent.to_ascii_lowercase();
+    if allowed_by_name(&u) {
+        return false;
+    }
+    version(&u, "chrome/").is_some_and(|v| v >= 90) || version(&u, "firefox/").is_some_and(|v| v >= 95) || (u.contains("safari/") && version(&u, "version/").is_some_and(|v| v >= 17))
+}
+
+/// The whole rule for a request: its user agent, and its `Sec-Fetch-Site` header ("" when it sent none).
+///
+/// ```
+/// use logosid_site::robots::refused_request;
+/// let chrome = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+/// assert!(!refused_request(chrome, "none"));
+/// assert!(refused_request(chrome, ""));
+/// ```
+pub fn refused_request(user_agent: &str, sec_fetch_site: &str) -> bool {
+    refused(user_agent) || pretends(user_agent, sec_fetch_site)
+}
+
 /// `robots.txt`: the search engines and previews may read everything but `disallow`; everyone else nothing.
 /// `origin` is the site's address, for the sitemap line.
 pub fn robots_txt(origin: &str, disallow: &[&str]) -> String {
@@ -108,6 +143,25 @@ mod tests {
         assert!(refused("Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/120.0 Safari/537.36"));
         assert!(refused("curl/8.4.0"));
         assert!(refused("Googlebot-Extended"));
+    }
+
+    #[test]
+    fn scripts_in_browser_clothes() {
+        let chrome = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36";
+        let safari = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15";
+        let old_safari = "Mozilla/5.0 (iPhone; CPU iPhone OS 15_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/15.6 Mobile/15E148 Safari/604.1";
+        let in_app = "Mozilla/5.0 (iPhone; CPU iPhone OS 17_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 309.0";
+        let old_chrome = "Mozilla/5.0 (Linux; Android 7.0; SM-G930) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/75.0.3770.101 Mobile Safari/537.36";
+        for b in [chrome, safari] {
+            assert!(refused_request(b, ""), "{b}");
+            assert!(!refused_request(b, "none") && !refused_request(b, "cross-site"), "{b}");
+        }
+        for b in [old_safari, in_app, old_chrome] {
+            assert!(!refused_request(b, ""), "{b}");
+        }
+        // Search engines and previews that carry a browser's name are known by their own.
+        assert!(!refused_request("Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; Googlebot/2.1; +http://www.google.com/bot.html) Chrome/131.0.0.0 Safari/537.36", ""));
+        assert!(!refused_request("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/601.2.4 (KHTML, like Gecko) Version/9.0.1 Safari/601.2.4 facebookexternalhit/1.1 Facebot Twitterbot/1.0", ""));
     }
 
     #[test]
