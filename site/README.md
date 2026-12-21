@@ -1,16 +1,19 @@
 # logosid-site
 
-The shared parts of the Logos ID sites (Ensiklopedia Gerwani, Pendidikan, Perempuan and those to come), on top of
+The shared parts of the Logos ID sites (Pustaka Langka, Ensiklopedia Gerwani, Pendidikan and Perempuan, Arsip Papua, and those to come), on top of
 [logosid-ui](../README.md). A change made here reaches every site at its next build, so the sites look and work alike.
 
 | Module | What it holds |
 | --- | --- |
-| `assets` | `logos-site.css` (brand, header, footer, home, document page, reader), `logos-reader.js`, the fonts and the icons, served from `/site/<version>/` |
+| `assets` | `logos-site.css` (brand, header, footer, home, lists, document page, reader), `logos-reader.js`, `logos-track.js`, the fonts and the icons, served from `/site/<version>/` |
 | `network` | the Logos ID sites, the donation link and the contact address |
 | `shell` | the page around a body: head, header, phone menu and footer, from one `Site` description |
 | `reader` | the document reader's frame and toolbar |
 | `http` | query strings, signed document addresses (per visitor network), security headers, user agents |
 | `robots` | who may crawl (search engines and link previews) and `robots.txt` |
+| `door` | the rules for handing out documents: who is asking, the daily limit, and what a signature covers |
+| `analytics` | the statistics a page may send, under the same names on every site |
+| `og` | the 1200 × 630 picture shown when a page is shared (feature `og`) |
 | `text` | escaping and shortening |
 
 ## Using it in a site
@@ -55,6 +58,42 @@ shared pieces use `ls-`. It may set `--ls-print-note` to the notice shown when a
 The reader expects the site to answer documents only with the reader's header (`x-ls-reader: 1`, or the site's
 own name given with `Reader::header`). With a door (`Reader::door("/izin/<id>")`) the door answers JSON: `{src}`
 for a PDF at its signed address, or `{pages, sizes, base, t}` for page images.
+
+## Documents
+
+`door` keeps every site to the same rules: the way to a document answers only the reader (`door::from_reader`), each
+document counts once a day against the visitor's limit (`door::may_open` with the statements `COUNT` and `ADD` on the
+table in `door::SCHEMA`), and the address is signed for that document and that network (`door::subject` with
+`http::sign`). No page carries the address of a file, and nothing offers one to save.
+
+## Statistics
+
+Add `assets/…/logos-track.js` to a page's scripts and route `POST /e` through `analytics::page_event`, which lets in
+only the names in `PAGE_EVENTS`. The site sends the event on to its own Mixpanel project from the server. Readers who
+ask not to be tracked send nothing. The names are the same everywhere, so a board made for one site can be copied to
+another.
+
+## Share pictures
+
+```rust
+use logosid_site::og::{render, Art, Card};
+let card = Card {
+    site: "Ensiklopedia Contoh",
+    host: "contoh.logosid.app",
+    kicker: "Koran · 1912".into(),
+    title: "Soenting Melajoe".into(),
+    art: Art::Paper { name: "Soenting Melajoe".into(), date: "10 Juli 1912".into() },
+};
+let jpeg = render(&card, &[]);
+```
+
+`Art::Cover` and `Art::Covers` take the names of stored images; read `card.keys()` and pass their bytes. Serve the
+picture with `cross-origin-resource-policy: cross-origin` and keep it at the edge.
+
+## Lists
+
+`ls-list` sets rows in two columns on wide screens (`data-cols="1"` keeps one), `ls-cards` sets small cards in as many
+columns as fit, and `ls-covers ls-covers--sm` does so for covers. Use these before writing a list of your own.
 
 ## Updating every site
 
