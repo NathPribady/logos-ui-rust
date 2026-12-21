@@ -99,6 +99,10 @@ impl Render for Reader {
         if let Some(c) = &self.cover {
             frame = frame.attr("data-cover", c.as_str());
         }
+        // A document counts against the reader's day, so it opens when asked for, not when its page is.
+        if matches!(self.source, Source::Door(_)) {
+            frame = frame.attr("data-ask", if self.tall { "false" } else { "true" });
+        }
         if let Some(h) = &self.header {
             frame = frame.attr("data-header", h.as_str());
         }
@@ -118,7 +122,12 @@ impl Render for Reader {
             None => el("p").class("ls-pdf__note").child(self.note.clone().unwrap_or_else(|| "Dokumen sedang dimuat.".into())).render(),
         };
         let pages = el("div").class("ls-pdf__pages").attr("tabindex", "0").attr("aria-label", "Halaman dokumen").child((first, raw("<noscript><p class=\"ls-pdf__note\">Aktifkan JavaScript untuk membaca dokumen ini.</p></noscript>")));
+        let door = matches!(self.source, Source::Door(_));
         frame.child((bar, pages)).render_to(out);
+        // Why reading is limited, below every document that is counted.
+        if door {
+            el("p").class("ls-why").child((crate::akun::NOTICE, " ", crate::akun::TERMS)).render_to(out);
+        }
     }
 }
 
@@ -132,10 +141,10 @@ mod tests {
         assert!(f.contains("data-door=\"false\""));
         let i = Reader::images(vec!["/m/a.jpg".into(), "/m/b\".jpg".into()], "K-1").without_link().render().into_string();
         assert!(i.contains("data-images="));
-        assert!(!i.contains("Salin tautan"));
+        assert!(!i.contains("Salin tautan") && !i.contains("ls-why"));
         let d = Reader::door("/izin/GA-1", "GA-1").header("x-gw-reader").render().into_string();
         assert!(d.contains("data-header=\"x-gw-reader\""));
-        assert!(d.contains("data-act=\"full\""));
+        assert!(d.contains("data-act=\"full\"") && d.contains("data-ask=\"true\"") && d.contains(crate::akun::NOTICE));
         let c = Reader::door("/izin/GA-1", "GA-1").cover("/c.jpg").tall().render().into_string();
         assert!(c.contains("ls-pdf--tall"));
         assert!(c.contains("ls-pdf__cover\"><img src=\"/c.jpg\""));

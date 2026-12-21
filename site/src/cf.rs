@@ -11,7 +11,7 @@
 //! In the fetch handler, after the crawler rules and rate limits: `if let Some(r) = cf::route(...).await? { return
 //! Ok(r) }`, and `cf::viewer(...)` where a page or a document depends on who is reading.
 
-use crate::akun::{self, Viewer};
+use crate::akun::{self, Lock, Opened, Viewer};
 use crate::http::security_headers;
 use serde_json::{json, Value};
 use worker::{console_error, wasm_bindgen::JsValue, Env, Headers, Method, Request, RequestInit, Response, Result};
@@ -50,6 +50,24 @@ pub async fn viewer(req: &Request, env: &Env, site: &str) -> Option<Viewer> {
         Err(e) => {
             console_error!("account question failed: {e}");
             None
+        }
+    }
+}
+
+/// Opens a document for the signed-in reader: Langka counts it against the day's limit, which holds for all
+/// sites together. Ask only when everything else about the answer is right, for this uses up a document.
+/// A document opened before on the same day does not count again. Without an answer the document stays closed.
+pub async fn open(req: &Request, env: &Env, site: &str, doc: &str) -> std::result::Result<Opened, Lock> {
+    let Some(token) = session(req) else { return Err(Lock::SignIn) };
+    match ask(env, "buka", json!({ "token": token, "situs": site, "doc": doc })).await {
+        Ok(Some(v)) => {
+            let o = Opened::from_json(&v).ok_or(Lock::SignIn)?;
+            o.lock().map_or(Ok(o), Err)
+        }
+        Ok(None) => Err(Lock::SignIn),
+        Err(e) => {
+            console_error!("opening a document: {e}");
+            Err(Lock::SignIn)
         }
     }
 }

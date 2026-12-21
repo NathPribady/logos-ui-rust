@@ -25,6 +25,13 @@ pub const COOKIE: &str = "__Host-ls";
 pub const STATE_COOKIE: &str = "__Host-ls-m";
 /// How long a session lasts, in seconds (Langka decides when it really ends).
 pub const SESSION_SECONDS: i64 = 30 * 86_400;
+/// Different PDFs one account may open in a day, on all sites together: any signed-in reader, and a supporter.
+pub const DAILY_FREE: i64 = 2;
+pub const DAILY_SUPPORT: i64 = 20;
+/// Why reading is limited, shown wherever a PDF is.
+pub const NOTICE: &str = "Akses untuk membaca PDF dibatasi untuk semua pengguna karena banyaknya AI scraper menyerang website Logos yang mengakibatkan tagihan server membengkak.";
+/// What the limit is, shown after [`NOTICE`].
+pub const TERMS: &str = "Pengguna yang masuk bisa membaca 2 PDF per hari. Dengan dukungan mulai Rp15.000 per bulan, 20 PDF per hari. Berlaku untuk semua situs Logos ID bersama-sama.";
 /// Addresses in this domain are admins, and nobody else is.
 pub const STAFF_DOMAIN: &str = "@logosid.app";
 
@@ -107,7 +114,7 @@ pub struct Viewer {
     pub name: String,
     /// The address is at [`STAFF_DOMAIN`].
     pub admin: bool,
-    /// Their "dukung" is running (or they are admins): documents are open to them.
+    /// Their "dukung" is running (or they are admins).
     pub active: bool,
 }
 
@@ -129,58 +136,113 @@ impl Viewer {
     }
 }
 
+/// The day PDFs are counted by: it changes at midnight in Jakarta.
+pub fn day(now_seconds: i64) -> i64 {
+    (now_seconds + 7 * 3600).div_euclid(86_400)
+}
+
+/// Langka's answer when a reader opens a document.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Opened {
+    pub ok: bool,
+    /// Different documents opened today, this one included when it opened.
+    pub used: i64,
+    /// How many a day; 0: no limit (admins).
+    pub limit: i64,
+    pub active: bool,
+}
+
+impl Opened {
+    pub fn to_json(&self) -> Value {
+        json!({ "ok": self.ok, "used": self.used, "limit": self.limit, "active": self.active })
+    }
+    pub fn from_json(v: &Value) -> Option<Opened> {
+        let n = |k: &str| v.get(k).and_then(Value::as_i64);
+        let b = |k: &str| v.get(k).and_then(Value::as_bool);
+        Some(Opened { ok: b("ok")?, used: n("used")?, limit: n("limit")?, active: b("active")? })
+    }
+    /// Why the document stays closed, if it does.
+    pub fn lock(&self) -> Option<Lock> {
+        match (self.ok, self.active) {
+            (true, _) => None,
+            (_, false) => Some(Lock::Free),
+            (_, true) => Some(Lock::Support),
+        }
+    }
+}
+
+/// The door's JSON answer with how much of the day is used, for the reader to show. Anything else is unchanged.
+pub fn with_quota(body: &str, opened: &Opened) -> String {
+    match serde_json::from_str::<Value>(body) {
+        Ok(Value::Object(mut m)) => {
+            m.insert("jatah".into(), opened.to_json());
+            Value::Object(m).to_string()
+        }
+        _ => body.to_string(),
+    }
+}
+
 /// Why a document stays closed.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Lock {
     /// Nobody is signed in.
     SignIn,
-    /// Signed in, without running support.
+    /// The day's documents without support are used up.
+    Free,
+    /// The day's documents of a supporter are used up.
     Support,
 }
 
-/// Whether documents are closed to this reader. `None`: open.
-pub fn lock(viewer: Option<&Viewer>) -> Option<Lock> {
-    match viewer {
-        None => Some(Lock::SignIn),
-        Some(v) if v.active || v.admin => None,
-        Some(_) => Some(Lock::Support),
-    }
-}
-
 impl Lock {
-    /// 401 or 402.
+    /// 401 or 429.
     pub fn status(self) -> u16 {
         match self {
             Lock::SignIn => 401,
-            Lock::Support => 402,
+            _ => 429,
         }
     }
     pub fn title(self) -> &'static str {
-        "Dokumen ini terbuka untuk pendukung"
+        match self {
+            Lock::SignIn => "Masuk untuk membaca PDF ini",
+            Lock::Free => "2 PDF Anda hari ini sudah terpakai",
+            Lock::Support => "20 PDF Anda hari ini sudah terpakai",
+        }
     }
     pub fn text(self) -> &'static str {
         match self {
-            Lock::SignIn => "Masuk dan dukung mulai Rp15.000 per bulan. Satu dukungan membuka semua dokumen di Pustaka Langka, Ensiklopedia Perempuan, Pendidikan, dan Gerwani.",
-            Lock::Support => "Anda sudah masuk. Dukung mulai Rp15.000 per bulan untuk membuka semua dokumen di Pustaka Langka, Ensiklopedia Perempuan, Pendidikan, dan Gerwani.",
+            Lock::SignIn => "Akun gratis dan dibuat dengan email. Anda bisa membaca 2 PDF per hari, atau 20 PDF per hari dengan dukungan mulai Rp15.000 per bulan.",
+            Lock::Free => "Dukung mulai Rp15.000 per bulan untuk membaca 20 PDF per hari, atau kembali lagi besok. PDF yang sudah dibuka hari ini tetap bisa dibaca.",
+            Lock::Support => "Terima kasih sudah mendukung. Jatah baru mulai besok pukul 00.00 WIB. PDF yang sudah dibuka hari ini tetap bisa dibaca.",
+        }
+    }
+    /// The word the reader's script and the statistics know it by.
+    pub fn need(self) -> &'static str {
+        match self {
+            Lock::SignIn => "masuk",
+            Lock::Free => "dukung",
+            Lock::Support => "besok",
         }
     }
     /// What the door answers; the reader shows it with the ways to sign in and to support.
     pub fn json(self) -> Value {
-        json!({ "error": self.title(), "kunci": if self == Lock::SignIn { "masuk" } else { "dukung" }, "teks": self.text() })
+        json!({ "error": self.title(), "kunci": self.need(), "teks": self.text() })
     }
     /// The same panel written by the server, for text that is part of a page. `next` is that page.
     pub fn panel(self, next: &str) -> logosid_ui::Markup {
         use logosid_ui::prelude::*;
         let to = enc(local_path(next).unwrap_or("/"));
+        let support = || Button::new("Dukung").href(format!("/dukung?next={to}"));
         el("div")
             .class("ls-lock")
             .child((
                 el("p").class("ls-lock__title").child(self.title()),
                 el("p").child(self.text()),
-                el("p").class("ls-lock__do").child((
-                    Button::new("Dukung").href(format!("/dukung?next={to}")),
-                    (self == Lock::SignIn).then(|| Button::new("Masuk").href(format!("/masuk?next={to}")).variant(ButtonVariant::Outline)),
-                )),
+                match self {
+                    Lock::SignIn => Some(el("p").class("ls-lock__do").child((Button::new("Masuk").href(format!("/masuk?next={to}")), support().variant(ButtonVariant::Outline)))),
+                    Lock::Free => Some(el("p").class("ls-lock__do").child(support())),
+                    Lock::Support => None,
+                },
+                el("p").class("ls-lock__why").child(NOTICE),
             ))
             .render()
     }
@@ -192,11 +254,8 @@ mod tests {
 
     #[test]
     fn who_may_read() {
-        assert_eq!(lock(None), Some(Lock::SignIn));
         let mut v = Viewer { id: 7, email: "a@b.id".into(), ..Default::default() };
-        assert_eq!(lock(Some(&v)), Some(Lock::Support));
         v.active = true;
-        assert_eq!(lock(Some(&v)), None);
         assert_eq!(Viewer::from_json(&v.to_json()), Some(v));
         assert_eq!(Viewer::from_json(&json!({ "error": "x" })), None);
     }
@@ -210,6 +269,19 @@ mod tests {
         assert!(support_address("gerwani", "https://evil.example").contains("next%3D%252F"));
         assert_eq!(return_address("nobody", "t", "s"), None);
         assert!(Lock::SignIn.panel("/item/x").into_string().contains("/masuk?next=%2Fitem%2Fx"));
-        assert!(!Lock::Support.panel("/item/x").into_string().contains("/masuk?"));
+        assert!(!Lock::Free.panel("/item/x").into_string().contains("/masuk?"));
+    }
+
+    #[test]
+    fn a_day_of_reading() {
+        let o = Opened { ok: false, used: 2, limit: DAILY_FREE, active: false };
+        assert_eq!(o.lock(), Some(Lock::Free));
+        assert_eq!(Opened { active: true, ..o }.lock(), Some(Lock::Support));
+        assert_eq!(Opened { ok: true, ..o }.lock(), None);
+        assert_eq!(Opened::from_json(&o.to_json()), Some(o));
+        assert_eq!(Opened::from_json(&json!({})), None);
+        // 16:59 and 17:00 UTC: midnight in Jakarta lies between them.
+        assert_eq!(day(1_797_872_399) + 1, day(1_797_872_400));
+        assert!(Lock::Free.title().contains(&DAILY_FREE.to_string()) && Lock::Support.title().contains(&DAILY_SUPPORT.to_string()) && TERMS.contains(&DAILY_SUPPORT.to_string()));
     }
 }
