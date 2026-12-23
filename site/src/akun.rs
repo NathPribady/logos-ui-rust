@@ -37,7 +37,7 @@ pub const STAFF_DOMAIN: &str = "@logosid.app";
 
 /// The sites that sign in through Langka: the name each uses in questions, and its address.
 pub const SISTERS: &[(&str, &str)] =
-    &[("perempuan", "https://perempuan.logosid.app"), ("pendidikan", "https://pendidikan.logosid.app"), ("gerwani", "https://gerwani.logosid.app"), ("papua", "https://papua.logosid.app")];
+    &[("perempuan", "https://perempuan.logosid.app"), ("pendidikan", "https://pendidikan.logosid.app"), ("gerwani", "https://gerwani.logosid.app"), ("papua", "https://papua.logosid.app"), ("mei98", "https://1998.logosid.app")];
 
 /// The address of a sister site by its name.
 pub fn origin_of(site: &str) -> Option<&'static str> {

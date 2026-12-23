@@ -8,7 +8,7 @@
 //! service = "langka"
 //! ```
 //!
-//! In the fetch handler, after the crawler rules and rate limits: `if let Some(r) = cf::route(...).await? { return
+//! In the fetch handler, `cf::refused(...)` first (403). After it and the rate limits: `if let Some(r) = cf::route(...).await? { return
 //! Ok(r) }`, and `cf::viewer(...)` where a page or a document depends on who is reading.
 
 use crate::akun::{self, Lock, Opened, Viewer};
@@ -18,6 +18,13 @@ use worker::{console_error, wasm_bindgen::JsValue, Env, Headers, Method, Request
 
 fn header(req: &Request, name: &str) -> String {
     req.headers().get(name).ok().flatten().unwrap_or_default()
+}
+
+/// Whether to answer 403: the client is neither a reader's browser nor a search engine or link preview
+/// ([`crate::robots::Visit`]). Ask it of everything but `robots.txt`.
+pub fn refused(req: &Request) -> bool {
+    let h = |name| header(req, name);
+    crate::robots::Visit { user_agent: &h("user-agent"), sec_fetch_site: &h("sec-fetch-site"), accept: &h("accept"), accept_language: &h("accept-language"), asn: req.cf().and_then(|c| c.asn()).unwrap_or(0) }.refused()
 }
 
 fn cookie(req: &Request, name: &str) -> Option<String> {
