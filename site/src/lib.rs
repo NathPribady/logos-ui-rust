@@ -14,6 +14,7 @@
 //! - [`analytics`]: the reading statistics pages may send, with the same names on every site.
 //! - `og`: share images (feature `og`).
 //! - [`robots`]: who may crawl, and `robots.txt`.
+//! - [`maze`]: decoy pages for robots that ignore it.
 //! - [`text`]: escaping and shortening text.
 //!
 //! The crate reads no clock, file or network: the site passes in what it needs.
@@ -25,6 +26,7 @@ pub mod assets;
 pub mod cf;
 pub mod door;
 pub mod http;
+pub mod maze;
 pub mod network;
 #[cfg(feature = "og")]
 pub mod og;

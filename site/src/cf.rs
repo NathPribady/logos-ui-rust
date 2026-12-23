@@ -13,8 +13,9 @@
 
 use crate::akun::{self, Lock, Opened, Viewer};
 use crate::http::security_headers;
+use crate::maze;
 use serde_json::{json, Value};
-use worker::{console_error, wasm_bindgen::JsValue, Env, Headers, Method, Request, RequestInit, Response, Result};
+use worker::{console_error, wasm_bindgen::JsValue, Delay, Env, Headers, Method, Request, RequestInit, Response, Result};
 
 fn header(req: &Request, name: &str) -> String {
     req.headers().get(name).ok().flatten().unwrap_or_default()
@@ -102,7 +103,21 @@ fn token() -> String {
     b.iter().map(|x| format!("{x:02x}")).collect()
 }
 
-/// The addresses every site has for its readers' accounts: `/masuk`, `/daftar`, `/masuk/selesai`, `/keluar`,
+/// A page of the maze, after a while: a robot that waits here takes nothing elsewhere.
+async fn decoy(url: &worker::Url) -> Result<Response> {
+    Delay::from(std::time::Duration::from_millis(maze::pause(url.path()))).await;
+    let h = Headers::new();
+    for (n, v) in security_headers(true) {
+        h.set(n, v)?;
+    }
+    h.set("content-type", "text/html; charset=utf-8")?;
+    h.set("cache-control", "no-store")?;
+    h.set("x-robots-tag", "noindex, nofollow")?;
+    let origin = url.origin().ascii_serialization();
+    Ok(Response::from_bytes(maze::page(&origin, url.path()).into_bytes())?.with_headers(h))
+}
+
+/// The addresses every site has: the decoy pages ([`crate::maze`]), and for its readers' accounts `/masuk`, `/daftar`, `/masuk/selesai`, `/keluar`,
 /// `/dukung`, and `/akun` unless the site has an account page of its own (`own_account_page`).
 /// `None`: the address is not one of them.
 pub async fn route(req: &Request, env: &Env, site: &str, own_account_page: bool) -> Result<Option<Response>> {
@@ -113,6 +128,9 @@ pub async fn route(req: &Request, env: &Env, site: &str, own_account_page: bool)
         akun::local_path(&n).unwrap_or("/").to_string()
     };
     let get = matches!(req.method(), Method::Get | Method::Head);
+    if get && url.path().starts_with(maze::PREFIX) {
+        return decoy(&url).await.map(Some);
+    }
     Ok(Some(match (get, url.path().trim_end_matches('/')) {
         (true, "/masuk" | "/daftar") => {
             if viewer(req, env, site).await.is_some() {

@@ -23,6 +23,7 @@
 //! ```
 
 use crate::assets;
+use crate::maze;
 use crate::network;
 use crate::text::{clip, esc};
 use logosid_ui::locale;
@@ -129,6 +130,8 @@ pub struct Page<'a> {
     pub path: &'a str,
     /// Kept out of search engines (searches, accounts, reading views).
     pub noindex: bool,
+    /// The page is in English (the team's own pages); all others are in Indonesian.
+    pub english: bool,
     /// The share image: a path or an address, with its size and description. None: the site's image.
     pub image: Option<(String, u32, u32)>,
     pub image_alt: &'a str,
@@ -269,8 +272,10 @@ impl Site {
         let meta_desc = clip(description, 160);
         let head = self.head(&p, &title, description);
         let dir = assets::dir();
+        let seed = if p.path.is_empty() { title.as_str() } else { p.path };
+        let words = if p.english { &locale::EN } else { &locale::ID };
         let main_class = if p.main_class.is_empty() { "ls-main" } else { p.main_class };
-        let mut doc = Document::new(title.as_str()).description(meta_desc).theme(Theme::Light).fixed_theme(true).lang("id").assets(assets::ui_dir()).stylesheet(format!("{dir}/logos-site.css"));
+        let mut doc = Document::new(title.as_str()).description(meta_desc).theme(Theme::Light).fixed_theme(true).lang(if p.english { "en" } else { "id" }).assets(assets::ui_dir()).stylesheet(format!("{dir}/logos-site.css"));
         for s in &p.stylesheets {
             doc = doc.stylesheet(s);
         }
@@ -280,8 +285,8 @@ impl Site {
         if p.reader {
             doc = doc.module(format!("{dir}/logos-reader.js"));
         }
-        let doc = doc.head(raw(head)).body((SkipLink::new(), self.header(p.active, p.account.as_ref()), el("main").attr("id", "main").class(main_class).child(body), (!p.bare).then(|| self.footer())));
-        locale::with(&locale::ID, || doc.render().into_string())
+        let doc = doc.head(raw(head)).body((SkipLink::new(), self.header(p.active, p.account.as_ref()), el("main").attr("id", "main").class(main_class).child((body, maze::entrance(self.origin, seed))), (!p.bare).then(|| self.footer())));
+        locale::with(words, || doc.render().into_string())
     }
 }
 
@@ -316,6 +321,7 @@ mod tests {
         assert!(html.contains("class=\"ls-main\""));
         assert!(html.contains("langka@logosid.app"));
         assert!(html.contains("Masuk"));
+        assert_eq!(html.matches("href=\"/rak/").count(), 1, "one door to the decoy pages");
     }
 
     #[test]
@@ -327,6 +333,12 @@ mod tests {
         let network = S.render(Page::default(), "");
         assert!(network.contains("target=\"_blank\""));
         assert!(network.contains("Dukung Logos ID"));
+    }
+
+    #[test]
+    fn languages() {
+        assert!(S.render(Page::default(), "").contains("<html lang=\"id\""));
+        assert!(S.render(Page { english: true, ..Page::default() }, "").contains("<html lang=\"en\""));
     }
 
     #[test]

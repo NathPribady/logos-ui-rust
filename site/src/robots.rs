@@ -112,6 +112,7 @@ const CLOUDS: &[u32] = &[
     396986, 138699, 150436, // ByteDance
     207990, 203020, 204287, // HostRoyale
     400463, 397731, // sellers of rented addresses
+    48090, 208137, 216014, 199457, 197170, 47890, 202412, 215540, // where break-in attempts came from
 ];
 
 /// Whether a request from network `asn` comes from a cloud provider's server without being a search engine or a
@@ -165,7 +166,8 @@ impl Visit<'_> {
     }
 }
 
-/// `robots.txt`: the search engines and previews may read everything but `disallow`; everyone else nothing.
+/// `robots.txt`: the search engines and previews may read everything but `disallow` and the decoy pages
+/// ([`crate::maze`]); everyone else nothing.
 /// `origin` is the site's address, for the sitemap line.
 pub fn robots_txt(origin: &str, disallow: &[&str]) -> String {
     let mut s = String::new();
@@ -175,7 +177,7 @@ pub fn robots_txt(origin: &str, disallow: &[&str]) -> String {
         s.push('\n');
     }
     s.push_str("Allow: /\n");
-    for d in disallow {
+    for d in disallow.iter().chain([&crate::maze::PREFIX]) {
         s.push_str("Disallow: ");
         s.push_str(d);
         s.push('\n');
@@ -236,7 +238,7 @@ mod tests {
     fn robots_file() {
         let r = robots_txt("https://example.logosid.app/", &["/admin"]);
         assert!(r.contains("User-agent: Googlebot\n"));
-        assert!(r.contains("Disallow: /admin\n"));
+        assert!(r.contains("Disallow: /admin\nDisallow: /rak/\n"));
         assert!(r.contains("User-agent: *\nDisallow: /\n"));
         assert!(r.ends_with("Sitemap: https://example.logosid.app/sitemap.xml\n"));
     }
