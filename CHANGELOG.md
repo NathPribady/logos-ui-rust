@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `logosid-site` 0.6.1: `search`, the rules for what readers type into a search box: at most ten words, no single letters, no one- or two-letter word standing for longer ones, patterns no longer than D1 takes. One search made of single letters had kept a database busy for fourteen seconds.
 - `logosid-site` 0.6: `maze`, decoy pages for robots that ignore `robots.txt`. Every page ends with one link that no reader sees, hears or reaches, into addresses that `robots.txt` forbids (`/rak/…`); `cf::route` answers them with invented shelf lists that mean nothing and link to more of the same. Whoever opens them is a program. `robots` refuses eight more networks, where break-in attempts came from. `Page::english` marks a page of the team's as English, for its numbers and its screen readers.
 - `logosid-site` 0.5: `robots::Visit` holds the whole rule about who may read, and `cf::refused` asks it of a request, so sites need no copy of it. New in the rule: Chrome from 80 and Firefox from 90 must say where a request comes from, a browser must name its reader's languages, and nobody who asks for Markdown is a reader. Arsip Mei 1998 joins the network and the shared account.
 - `logosid-site` 0.4: a day of reading. A signed-in reader opens 2 different PDFs a day and a supporter 20, on all sites together (`akun::DAILY_FREE`, `DAILY_SUPPORT`, `cf::open`). The reader opens a PDF on a press, says how much of the day is used, and shows why reading is limited. `door` no longer counts; Pustaka Langka does.
