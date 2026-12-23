@@ -1,6 +1,6 @@
 [package]
 name = "logosid-site"
-version = "0.6.0"
+version = "0.6.1"
 edition = "2021"
 description = "The shared parts of the Logos ID sites: brand, page shell, document reader, signed addresses, security headers and crawler rules, on top of logosid-ui."
 license = "MIT"
