@@ -1,6 +1,6 @@
 # logosid-site
 
-The shared parts of the Logos ID sites (Pustaka Langka, Ensiklopedia Gerwani, Pendidikan and Perempuan, Arsip Papua, and those to come), on top of
+The shared parts of the Logos ID sites (Pustaka Langka, Ensiklopedia Gerwani, Pendidikan and Perempuan, Arsip Papua, Arsip Mei 1998, and those to come), on top of
 [logosid-ui](../README.md). A change made here reaches every site at its next build, so the sites look and work alike.
 
 | Module | What it holds |
@@ -49,8 +49,8 @@ let html = MY_SITE.render(Page { title: "Arsip", path: "/arsip", active: "/arsip
 //   /assets/<v>/<name> and /site/<v>/<name>  → assets::serve(path), cached for good
 //   /favicon.ico, /apple-touch-icon.png      → assets::favicon(), assets::touch_icon()
 //   /robots.txt                              → robots::robots_txt(origin, &["/admin", …])
-// Before routing: refuse robots::refused_request(user_agent, sec_fetch_site) with 403, except /robots.txt,
-//   and robots::refused_network(asn, user_agent) with the network number Cloudflare gives.
+// Before routing, for everything but /robots.txt: answer 403 when cf::refused(&req) says so
+//   (without the feature `cf`: robots::Visit { … }.refused()).
 // Every answer: http::security_headers(is_html).
 ```
 
