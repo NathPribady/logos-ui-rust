@@ -256,3 +256,7 @@ mark { background: #fbe9a6; color: inherit; padding: 0 1px; border-radius: 2px; 
 
 /* Documents are read on the site only. */
 @media print { .ls-pdf { display: none !important; } body::after { content: var(--ls-print-note); } }
+
+/* Decoy pages for robots (maze.rs). A person who strays there reads here what they are; robots do not read styles. */
+.ls-rak { max-width: 44rem; margin: 2rem auto; padding: 0 1rem; font: 1rem/1.6 system-ui, sans-serif; }
+.ls-rak::before { content: "Halaman ini dibuat untuk robot yang mengabaikan aturan situs. Isinya acak dan tidak berarti apa-apa."; display: block; padding: .75rem 1rem; background: #fdf0f4; }
