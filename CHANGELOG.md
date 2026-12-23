@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `logosid-site` 0.5: `robots::Visit` holds the whole rule about who may read, and `cf::refused` asks it of a request, so sites need no copy of it. New in the rule: Chrome from 80 and Firefox from 90 must say where a request comes from, a browser must name its reader's languages, and nobody who asks for Markdown is a reader. Arsip Mei 1998 joins the network and the shared account.
 - `logosid-site` 0.4: a day of reading. A signed-in reader opens 2 different PDFs a day and a supporter 20, on all sites together (`akun::DAILY_FREE`, `DAILY_SUPPORT`, `cf::open`). The reader opens a PDF on a press, says how much of the day is used, and shows why reading is limited. `door` no longer counts; Pustaka Langka does.
 - `logosid-site` 0.3: `akun` and `cf` (feature `cf`), one account and one "dukung" for every site. Pustaka Langka keeps the accounts; the other sites sign readers in through it over a service binding. The reader shows how to support and sign in when a document is closed (`ls-lock`, event "Document Locked").
 - `robots::refused_network` refuses the servers of the large cloud providers, unless they are search engines or link previews.
