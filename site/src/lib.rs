@@ -15,6 +15,7 @@
 //! - `og`: share images (feature `og`).
 //! - [`robots`]: who may crawl, and `robots.txt`.
 //! - [`maze`]: decoy pages for robots that ignore it.
+//! - [`search`]: what readers type into a search box, made fit for the database.
 //! - [`text`]: escaping and shortening text.
 //!
 //! The crate reads no clock, file or network: the site passes in what it needs.
@@ -32,6 +33,7 @@ pub mod network;
 pub mod og;
 pub mod reader;
 pub mod robots;
+pub mod search;
 pub mod shell;
 pub mod text;
 
