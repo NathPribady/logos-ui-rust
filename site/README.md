@@ -11,6 +11,7 @@ The shared parts of the Logos ID sites (Pustaka Langka, Ensiklopedia Gerwani, Pe
 | `reader` | the document reader's frame and toolbar |
 | `http` | query strings, signed document addresses (per visitor network), security headers, user agents |
 | `robots` | who may crawl (search engines and link previews) and `robots.txt` |
+| `maze` | decoy pages under `/rak/` for robots that ignore it: the shell links to them out of readers' sight, `cf::route` answers them |
 | `akun`, `cf` | one account and one support for every site (below) |
 | `door` | the rules for handing out documents: who is asking, and what a signature covers |
 | `analytics` | the statistics a page may send, under the same names on every site |
