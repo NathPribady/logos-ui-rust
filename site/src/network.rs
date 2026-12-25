@@ -20,6 +20,7 @@ pub const SITES: &[Member] = &[
     Member { url: "https://gerwani.logosid.app", name: "Ensiklopedia Gerwani" },
     Member { url: "https://papua.logosid.app", name: "Arsip Papua" },
     Member { url: "https://1998.logosid.app", name: "Arsip Mei 1998" },
+    Member { url: "https://buku.logosid.app", name: "Toko Buku Logos" },
 ];
 
 /// The network without the site at `origin`.
