@@ -1,6 +1,6 @@
 # logosid-site
 
-The shared parts of the Logos ID sites (Pustaka Langka, Ensiklopedia Gerwani, Pendidikan and Perempuan, Arsip Papua, Arsip Mei 1998, and those to come), on top of
+The shared parts of the Logos ID sites (Pustaka Langka, Ensiklopedia Gerwani, Pendidikan and Perempuan, Arsip Papua, Arsip Mei 1998, Toko Buku Logos, and those to come), on top of
 [logosid-ui](../README.md). A change made here reaches every site at its next build, so the sites look and work alike.
 
 | Module | What it holds |
