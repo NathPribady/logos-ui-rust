@@ -44,22 +44,23 @@ a { color: var(--ls-ink); }
 .ls-note { color: var(--ls-muted); font-size: .88rem; margin: 10px 0 0; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
-/* ── Header: the site's name beside the logo ─────────────────────────────── */
-.ls-mast { display: flex; align-items: center; gap: 10px; line-height: 1; text-decoration: none; color: var(--ls-ink); min-width: 0; }
-.ls-mast img { width: 40px; height: 40px; border-radius: 8px; flex: none; }
-.ls-mast span { display: grid; min-width: 0; }
-.ls-mast b { font-family: var(--ls-serif); font-size: 1.28rem; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
-.ls-mast small { font-size: .7rem; color: var(--ls-spot); font-weight: 600; margin-top: 3px; letter-spacing: .02em; }
+/* ── Header: the Logos logo and the site's name ──────────────────────────── */
+/* The logo's crown stands above its letters: the picture sits a little higher, so that the letters, the name
+   and the menu share one middle. It is kept small, with white space around it. */
+.ls-mast { display: flex; align-items: center; gap: 12px; line-height: 1; text-decoration: none; color: var(--ls-ink); min-width: 0; }
+.ls-mast img { width: auto; height: 32px; margin-top: -6px; flex: none; }
+.ls-mast b { min-width: 0; padding: 4px 0 4px 12px; border-left: 1px solid #d4d4d8; font-family: var(--ls-serif); font-size: 1.2rem; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
 .lg-navbar__link.ls-nav-dukung { color: var(--ls-spot); font-weight: 600; }
 /* .ls-phone: only in the phone menu; .ls-desk: only in the bar on larger screens. */
 li:has(> .ls-phone) { display: none; }
 .ls-menu-end { display: flex; flex-wrap: wrap; gap: 8px; }
 /* Between the phone menu and a wide screen the network menu steps aside (it is in the footer too). */
 @media (min-width: 1024px) and (max-width: 1199px) { .lg-navbar__nav > .ls-network { display: none; } }
-@media (max-width: 760px) { .ls-mast b { font-size: 1.12rem; } .ls-mast img { width: 34px; height: 34px; } }
-/* Phones: the name stays on one line, the logo says Logos ID, and Dukung moves into the menu. */
-@media (max-width: 479px) { .lg-navbar__end .ls-desk { display: none; } li:has(> .ls-phone) { display: list-item; list-style: none; } .ls-mast small { display: none; } }
-@media (max-width: 359px) { .ls-mast b { font-size: 1rem !important; } }
+/* With the phone menu a long name may take two lines beside the logo; on phones Dukung moves into the menu. */
+@media (max-width: 1023px) { .ls-mast b { white-space: normal; text-wrap: balance; line-height: 1.1; } }
+@media (max-width: 760px) { .ls-mast { gap: 10px; } .ls-mast img { height: 30px; } .ls-mast b { padding-left: 10px; font-size: 1.05rem; } }
+@media (max-width: 479px) { .lg-navbar__end .ls-desk { display: none; } li:has(> .ls-phone) { display: list-item; list-style: none; } }
+@media (max-width: 359px) { .ls-mast { gap: 8px; } .ls-mast img { height: 28px; } .ls-mast b { padding-left: 8px; font-size: 1rem; } }
 
 /* ── Titles and text ─────────────────────────────────────────────────────── */
 .ls-eyebrow { font-size: .78rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--ls-spot); margin: 0 0 14px; }
