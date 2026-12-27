@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `logosid-site` 0.7.2: the header shows the Logos logo (`brand/logos.svg`) and the site's name. The square icon and the small line "Logos ID" are gone from it, and the menu of the other sites is called "Jaringan". The icons of browser tabs and home screens stay as they were. Below 1024 pixels a long name may take two lines.
 - `logosid-site`: Saling Jaga (`darurat.logosid.app`) joins the network and the shared account.
 - `logosid-site` 0.7.1: a page of OCR text says how much of the day is used: it leaves the place with `akun::COUNT`, and `akun::with_count` fills it in after `cf::open` (this takes the place of `with_quota`).
 - `logosid-site` 0.7: **PDFs never reach a browser.** The reader shows pictures of the pages, drawn on the server: a site gives a document's place (`door::Place`), `cf::open_pages` opens it and `cf::page` hands out one picture after another. Pustaka Langka checks and notes each of them for all sites. The pictures travel mixed up (`mix`), are drawn on canvases, are fetched only when a page stays near the screen, and the reader reports which pages were looked at (`POST /lihat`, answered by `cf::route`), so that copying shows. PDF.js, `Reader::file` and `Site::pdfjs` are gone, and pages no longer allow WebAssembly. A document's OCR text is opened by itself (`akun::TEXT` before its id): 20 a day, 200 with support.
