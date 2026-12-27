@@ -186,15 +186,21 @@ impl Opened {
     }
 }
 
-/// The door's JSON answer with how much of the day is used, for the reader to show. Anything else is unchanged.
-pub fn with_quota(body: &str, opened: &Opened) -> String {
-    match serde_json::from_str::<Value>(body) {
-        Ok(Value::Object(mut m)) => {
-            m.insert("jatah".into(), opened.to_json());
-            Value::Object(m).to_string()
-        }
-        _ => body.to_string(),
-    }
+/// Stands in the page of a text where [`with_count`] writes how many of the day's texts are open.
+pub const COUNT: &str = "<!--jatah-->";
+
+/// The page of a text with how much of the day is used, in the place of [`COUNT`]. Admins have no limit: nothing is said.
+///
+/// ```
+/// use logosid_site::akun::{with_count, Opened, COUNT};
+/// let page = format!("<h1>Teks</h1>{COUNT}");
+/// let o = Opened { ok: true, used: 3, limit: 20, active: false, text: true };
+/// assert!(with_count(&page, &o).contains("3 dari 20 teks OCR"));
+/// assert_eq!(with_count(&page, &Opened { limit: 0, ..o }), "<h1>Teks</h1>");
+/// ```
+pub fn with_count(page: &str, opened: &Opened) -> String {
+    let said = if opened.limit > 0 { format!("<p class=\"ls-note\">Hari ini Anda sudah membuka {} dari {} {}.</p>", opened.used, opened.limit, if opened.text { "teks OCR" } else { "PDF" }) } else { String::new() };
+    page.replacen(COUNT, &said, 1)
 }
 
 /// Why a document stays closed.
