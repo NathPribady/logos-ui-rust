@@ -1,23 +1,23 @@
-// The document reader of the Logos ID sites: pages drawn inside a frame, with page buttons, a link to
-// the page being read, zoom and full screen. PDFs are drawn as images (no download, print or text to
-// copy); documents already drawn as page images are shown as images; scans are a list of images.
+// The document reader of the Logos ID sites: pages inside a frame, with page buttons, a link to the page being
+// read, zoom and full screen. Documents come as pictures of their pages, drawn on the server: a PDF never reaches
+// the browser. Scans kept elsewhere are a list of images.
 //
 // The page carries one `.ls-pdf` element (built by `logosid_site::reader`):
-//   data-src     the way to the document. With data-door (the default), a same-origin address that
-//                answers JSON: {src} for a PDF, or {pages, sizes, base, t} for page images. Without a
-//                door (data-door="false"), the PDF's own address.
+//   data-src     the document's door, a same-origin address that answers JSON: {pages, base, b}. A page's picture
+//                is at base + its number; b is the ticket for this reading.
 //   data-images  JSON list of image addresses, one per page (scans).
 //   data-cover   an image shown as page 1 at once, while the document loads.
 //   data-doc     the document's id, for analytics and for "continue reading".
-//   data-header  the header the site requires on document requests (x-ls-reader unless set).
+//   data-header  the header the site requires at the door (x-ls-reader unless set).
 // Analytics: window.lsTrack(event, properties), when the site defines it.
 
-const V = new URL(".", import.meta.url).href;
-const PDFJS = document.querySelector('meta[name="ls-pdfjs"]')?.content || V + "../pdfjs/";
 const track = (e, p) => (window.lsTrack || window.gwTrack)?.(e, p);
 const LIMIT = /^(Batas|Dokumen)/;
+// A page is shown no wider than this before zooming: comfortable to read, and sharp on screens with fine pixels.
+const WIDEST = 960;
 
 async function reader(el) {
+  await shown(el);
   const pages = el.querySelector(".ls-pdf__pages");
   const count = el.querySelector(".ls-pdf__count");
   const doc = el.dataset.doc || "";
@@ -30,15 +30,16 @@ async function reader(el) {
     img.alt = "";
     img.src = cover;
     holder.append(img);
-    holder.style.width = `${Math.min(pages.clientWidth - 24, 1400)}px`;
+    holder.style.width = `${Math.min(pages.clientWidth - 24, WIDEST)}px`;
     pages.append(holder);
   }
 
   if (el.dataset.ask === "true") await pressed(el, pages, count);
+  else if (el.dataset.src && !early.has(el)) begin(el);
 
   let source;
   try {
-    source = el.dataset.images ? await scans(JSON.parse(el.dataset.images)) : await pdf(el, count);
+    source = el.dataset.images ? await scans(JSON.parse(el.dataset.images)) : pictures(el, await early.get(el));
   } catch (err) {
     if (err?.lock) return locked(el, pages, count, err.lock);
     const msg = String(err?.message || "");
@@ -69,24 +70,38 @@ async function reader(el) {
     img.style.objectFit = "cover";
     slots[0].append(img);
   }
-  const width = () => Math.max(200, Math.min(pages.clientWidth - 24, 1400) * zoom);
+  const width = () => Math.max(200, Math.min(pages.clientWidth - 24, WIDEST) * zoom);
   const size = () => slots.forEach((d) => (d.style.width = `${width()}px`));
   size();
 
   const drawn = new Map();
+  let shape = source.scales ? source.ratio : "";
   async function draw(d) {
     const i = Number(d.dataset.n);
     const w = width();
     if (drawn.has(i) && (source.scales || drawn.get(i).w === w)) return;
-    drawn.get(i)?.cancel?.();
+    const before = drawn.get(i);
+    before?.cancel?.();
     const job = source.draw(i, w, d);
     drawn.set(i, { w, cancel: job.cancel, free: job.free });
     try {
       const node = await job.done;
-      if (drawn.get(i)?.cancel === job.cancel) d.replaceChildren(node);
-    } catch (_) {
-      // Cancelled: the page left the screen or the zoom changed.
-      if (drawn.get(i)?.cancel === job.cancel) drawn.delete(i);
+      if (drawn.get(i)?.cancel !== job.cancel) return void job.free?.();
+      d.replaceChildren(node);
+      before?.free?.();
+      if (shape) return;
+      // The first page tells the shape of those not seen yet.
+      shape = d.style.aspectRatio;
+      const here = current;
+      for (const x of slots) if (!drawn.has(Number(x.dataset.n))) x.style.aspectRatio = shape;
+      if (here > 1) go(here);
+    } catch (err) {
+      // Cancelled: the page left the screen or the zoom changed. Anything else is said in its place.
+      if (drawn.get(i)?.cancel !== job.cancel) return;
+      drawn.delete(i);
+      if (err?.name === "AbortError") return;
+      wanted.delete(d);
+      if (!d.querySelector("img, canvas")) d.replaceChildren(make("p", "ls-pdf__note", "Halaman ini belum bisa ditampilkan. Gulir kembali ke sini untuk mencoba lagi."));
     }
   }
   function release(d) {
@@ -98,28 +113,25 @@ async function reader(el) {
     drawn.delete(i);
     d.replaceChildren();
   }
-  // One PDF page drawn at a time, the one nearest the page being read first, so the page on screen
-  // never waits behind the ones below it. Images load side by side, nearest first.
+  // A few pages at a time, the ones nearest the page being read first, so the page on screen never waits
+  // behind the ones below it.
   const wanted = new Set();
-  let busy = false;
-  async function next() {
-    if (busy) return;
-    busy = true;
-    try {
-      for (;;) {
-        const w = width();
-        let pick = null;
-        for (const d of wanted) {
-          const i = Number(d.dataset.n);
-          if (drawn.has(i) && (source.scales || drawn.get(i).w === w)) continue;
-          if (!pick || Math.abs(i - current) < Math.abs(Number(pick.dataset.n) - current)) pick = d;
-        }
-        if (!pick) break;
-        if (source.scales) draw(pick);
-        else await draw(pick);
+  let busy = 0;
+  function next() {
+    while (busy < source.together) {
+      const w = width();
+      let pick = null;
+      for (const d of wanted) {
+        const i = Number(d.dataset.n);
+        if (drawn.has(i) && (source.scales || drawn.get(i).w === w)) continue;
+        if (!pick || Math.abs(i - current) < Math.abs(Number(pick.dataset.n) - current)) pick = d;
       }
-    } finally {
-      busy = false;
+      if (!pick) return;
+      busy++;
+      draw(pick).finally(() => {
+        busy--;
+        next();
+      });
     }
   }
 
@@ -167,37 +179,73 @@ async function reader(el) {
   const read = new Set();
   const show = () => (count.textContent = narrow.matches ? `${current} / ${n}` : `Halaman ${current} dari ${n}`);
   narrow.addEventListener?.("change", show);
+  // Flying past is not reading: once the reader scrolls, a page is fetched when it stays near for a moment.
+  const staying = new Map();
   const near = new IntersectionObserver(
     (es) => {
-      es.forEach((e) => (e.isIntersecting ? wanted.add(e.target) : (wanted.delete(e.target), release(e.target))));
+      es.forEach((e) => {
+        const d = e.target;
+        clearTimeout(staying.get(d));
+        if (!e.isIntersecting) return void (wanted.delete(d), release(d));
+        if (!follow) return void wanted.add(d);
+        staying.set(
+          d,
+          setTimeout(() => (wanted.add(d), next()), 160),
+        );
+      });
       next();
     },
     { root: pages, rootMargin: "1500px 0px" },
   );
-  const visible = new IntersectionObserver(
-    (es) =>
-      es.forEach((e) => {
-        if (!e.isIntersecting) return;
-        current = Number(e.target.dataset.n);
-        if (current > furthest) furthest = current;
-        const i = current;
-        // Counted as read after a moment on screen, once per visit.
-        if (!read.has(i)) setTimeout(() => current === i && !read.has(i) && (read.add(i), track("PDF Page Viewed", { doc_id: doc, page: i, pages: n })), 1500);
-        show();
-        followAddress(current);
-      }),
-    { root: pages, threshold: 0.5 },
+  slots.forEach((d) => near.observe(d));
+  if (source.ticket) watch(pages, slots, source.ticket);
+
+  // The page being read is the one that lies across the upper third of the frame; at the very end, the last.
+  const here = () => {
+    if (pages.scrollTop + pages.clientHeight >= pages.scrollHeight - 4) return n;
+    const line = pages.getBoundingClientRect().top + pages.clientHeight * 0.3;
+    let a = 0;
+    let z = n - 1;
+    while (a < z) {
+      const m = (a + z + 1) >> 1;
+      if (slots[m].getBoundingClientRect().top <= line) a = m;
+      else z = m - 1;
+    }
+    return a + 1;
+  };
+  const at = (i) => {
+    current = i;
+    if (i > furthest) furthest = i;
+    // Counted as read after a moment on screen, once per visit.
+    if (!read.has(i)) setTimeout(() => current === i && !read.has(i) && (read.add(i), track("PDF Page Viewed", { doc_id: doc, page: i, pages: n })), 1500);
+    show();
+    followAddress(i);
+  };
+  // Where a button led to stands, even if the page cannot come up as far as that.
+  let led = 0;
+  let looking = false;
+  pages.addEventListener(
+    "scroll",
+    () => {
+      if (looking) return;
+      looking = true;
+      requestAnimationFrame(() => {
+        looking = false;
+        if (!pages.clientHeight || performance.now() - led < 300) return;
+        const i = here();
+        if (i !== current) at(i);
+      });
+    },
+    { passive: true },
   );
-  slots.forEach((d) => (near.observe(d), visible.observe(d)));
-  show();
+  at(1);
 
   // Moves inside the frame only, so the toolbar and the page around it stay where they are.
   const go = (i) => {
     const k = Math.max(0, Math.min(n - 1, i - 1));
+    led = performance.now();
     pages.scrollTop += slots[k].getBoundingClientRect().top - pages.getBoundingClientRect().top - 12;
-    current = k + 1;
-    show();
-    followAddress(current);
+    at(k + 1);
   };
   if (start > 1) requestAnimationFrame(() => go(start));
   setTimeout(() => (follow = true), 600);
@@ -298,6 +346,16 @@ async function reader(el) {
 
 const make = (tag, cls, text) => Object.assign(document.createElement(tag), { className: cls, textContent: text || "" });
 
+// A reader behind a tab opens its document when it is shown, not before: opening counts against the day.
+const onPage = (el) => el.getClientRects().length > 0;
+const shown = (el) =>
+  onPage(el)
+    ? Promise.resolve()
+    : new Promise((ok) => {
+        const sees = new ResizeObserver(() => onPage(el) && (sees.disconnect(), ok()));
+        sees.observe(el);
+      });
+
 // A document counts against the reader's day (all sites together), so it opens on a press. One that was
 // opened today opens by itself: it does not count again.
 const today = () => `ls-buka:${Math.floor((Date.now() + 7 * 3600e3) / 864e5)}`;
@@ -362,28 +420,19 @@ function locked(el, pages, count, j) {
 }
 
 // ── Fetching ────────────────────────────────────────────────────────────────
-// The start and the end of the file are fetched at once, side by side and while PDF.js itself loads:
-// a PDF is read from its end (the table of its parts) and then its start, so this saves the round
-// trips PDF.js would otherwise make one after another.
-const HEAD = 1 << 21;
-const TAIL = 1 << 19;
 const header = (el) => el.dataset.header || "x-ls-reader";
-const part = (el, url, range) =>
-  fetch(url, { headers: { [header(el)]: "1", range }, credentials: "same-origin", cache: "no-store" }).then((r) => {
-    if (r.status !== 206 && r.status !== 200) throw new Error(`file ${r.status}`);
-    const m = /\/(\d+)$/.exec(r.headers.get("content-range") || "");
-    return r.arrayBuffer().then((b) => ({ bytes: new Uint8Array(b), total: m ? Number(m[1]) : b.byteLength, whole: r.status === 200 }));
+const wait = (ms, signal) =>
+  new Promise((ok, no) => {
+    const t = setTimeout(ok, ms);
+    signal?.addEventListener("abort", () => (clearTimeout(t), no(signal.reason)), { once: true });
   });
-const door = (el) => el.dataset.door !== "false";
-// The door answers with the document's address, signed for this visitor's network, or its page images.
+// The door says how many pages there are and gives a ticket for this reading, or why the document stays closed.
 const ask = (el) =>
-  door(el)
-    ? fetch(el.dataset.src, { headers: { [header(el)]: "1" }, credentials: "same-origin", cache: "no-store" }).then(async (r) => {
-        const j = await r.json().catch(() => ({}));
-        if (!r.ok || !(j.src || j.pages)) throw Object.assign(new Error(j.error || `izin ${r.status}`), { lock: j.kunci ? j : null });
-        return j;
-      })
-    : Promise.resolve({ src: el.dataset.src });
+  fetch(el.dataset.src, { headers: { [header(el)]: "1" }, credentials: "same-origin", cache: "no-store" }).then(async (r) => {
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok || !j.pages) throw Object.assign(new Error(j.error || `izin ${r.status}`), { lock: j.kunci ? j : null });
+    return j;
+  });
 const early = new Map();
 function begin(el) {
   const info = ask(el).then((j) => {
@@ -393,57 +442,166 @@ function begin(el) {
     if (left?.limit && why?.classList.contains("ls-why")) why.prepend(make("b", "", `Hari ini Anda sudah membuka ${left.used} dari ${left.limit} PDF. `));
     return j;
   });
-  const src = info.then((j) => j.src);
-  const whenPdf = (f) => src.then((u) => (u ? f(u) : null));
-  const g = { info, src, head: whenPdf((u) => part(el, u, `bytes=0-${HEAD - 1}`)), tail: whenPdf((u) => part(el, u, `bytes=-${TAIL}`)).catch(() => null) };
-  // Avoids unhandled rejections for parts never awaited (a document drawn as images).
-  g.info.catch(() => {});
-  g.head.catch(() => {});
-  early.set(el, g);
+  info.catch(() => {});
+  early.set(el, info);
 }
-document.querySelectorAll('.ls-pdf[data-src]:not([data-ask="true"])').forEach(begin);
+// The pictures come mixed up (logosid_site::mix); this puts one in order again.
+function unmix(bytes, ticket, page) {
+  let h = 2166136261;
+  for (let i = 0; i < ticket.length; i++) h = Math.imul(h ^ ticket.charCodeAt(i), 16777619);
+  let s = h ^ Math.imul(page, 2654435761) || 1;
+  const step = () => ((s ^= s << 13), (s ^= s >>> 17), (s ^= s << 5));
+  const words = new Uint32Array(bytes, 0, bytes.byteLength >> 2);
+  for (let i = 0; i < words.length; i++) words[i] ^= step();
+  const rest = new Uint8Array(bytes, words.length * 4);
+  if (rest.length) {
+    step();
+    for (let i = 0; i < rest.length; i++) rest[i] ^= s >>> (8 * i);
+  }
+  return bytes;
+}
 
-// A document drawn as page images: each fetched when it comes near the screen.
-function images(el, j, count) {
-  const sizes = String(j.sizes || "")
-    .split(";")
-    .map((p) => p.split(",").map(Number));
-  let t = j.t;
+const ours = new WeakSet();
+async function picture(blob) {
+  if (window.createImageBitmap) return createImageBitmap(blob);
+  const img = new Image();
+  img.src = URL.createObjectURL(blob);
+  await img.decode();
+  URL.revokeObjectURL(img.src);
+  return img;
+}
+
+// A document as pictures of its pages: each fetched when it comes near the screen, drawn on a canvas, and kept
+// for a while, so scrolling back and zooming ask for nothing again.
+const KEEP = 40 << 20;
+function pictures(el, j) {
+  let ticket = j.b;
+  let step = 0;
   let renewing = null;
-  const renew = () =>
-    (renewing ||= ask(el)
-      .then((x) => (t = x.t))
-      .catch((e) => {
-        if (LIMIT.test(String(e?.message || ""))) count.textContent = e.message;
-      })
-      .finally(() => setTimeout(() => (renewing = null), 5000)));
-  const [w1, h1] = sizes[0] || [1000, 1414];
+  let weight = 0;
+  const kept = new Map();
+  // A ticket lasts a day: ask for a new one, once for all the pages that are waiting.
+  const renew = () => (renewing ||= ask(el).then((x) => ((ticket = x.b), (step = 0))).finally(() => setTimeout(() => (renewing = null), 5000)));
+  async function get(i, signal) {
+    if (kept.has(i)) {
+      const b = kept.get(i);
+      kept.delete(i);
+      kept.set(i, b);
+      return b;
+    }
+    let asked = false;
+    for (let tries = 0; tries < 20; tries++) {
+      const mine = ticket;
+      const r = await fetch(j.base + i, { headers: { "x-ls-reader": "1", "x-ls-langkah": `${mine}.${++step}` }, credentials: "same-origin", cache: "no-store", signal });
+      if (r.status === 429 || r.status === 503) {
+        await wait(1000 * Number(r.headers.get("retry-after") || 2), signal);
+        continue;
+      }
+      if ((r.status === 401 || r.status === 403) && !asked) {
+        asked = true;
+        await renew();
+        continue;
+      }
+      if (!r.ok) throw new Error(`hal ${r.status}`);
+      const b = new Blob([unmix(await r.arrayBuffer(), mine, i)], { type: "image/webp" });
+      kept.set(i, b);
+      weight += b.size;
+      for (const [k, old] of kept) {
+        if (weight <= KEEP || k === i) break;
+        kept.delete(k);
+        weight -= old.size;
+      }
+      return b;
+    }
+    throw new Error("hal 429");
+  }
   return {
     pages: j.pages,
-    scales: true, // an image fits any width: zooming needs no new request
-    ratio: `${w1} / ${h1}`,
-    draw(i, _w, slot) {
-      const [w, h] = sizes[i - 1] || [w1, h1];
-      slot.style.aspectRatio = `${w} / ${h}`;
-      const img = new Image();
-      img.alt = "";
-      img.draggable = false;
-      img.decoding = "async";
-      let tried = false;
-      const done = new Promise((ok, fail) => {
-        img.onload = () => ok(img);
-        img.onerror = () => {
-          if (tried) return fail(new Error("page"));
-          tried = true;
-          // Refused: usually a new network. Ask for a new signature once and try again.
-          renew().then(() => (img.src = `${j.base}${i}?t=${encodeURIComponent(t)}`));
-        };
-      });
-      img.src = `${j.base}${i}?t=${encodeURIComponent(t)}`;
-      return { done, cancel: () => {}, free: () => {} };
+    together: 3,
+    ratio: "1000 / 1414",
+    ticket: () => ticket,
+    draw(i, w, slot) {
+      const stop = new AbortController();
+      let canvas = null;
+      const done = (async () => {
+        const pic = await picture(await get(i, stop.signal));
+        stop.signal.throwIfAborted?.();
+        slot.style.aspectRatio = `${pic.width} / ${pic.height}`;
+        canvas = document.createElement("canvas");
+        ours.add(canvas);
+        canvas.width = Math.min(pic.width, Math.ceil(w * Math.min(devicePixelRatio || 1, 2)));
+        canvas.height = Math.round((canvas.width * pic.height) / pic.width);
+        const c = canvas.getContext("2d", { alpha: false });
+        c.imageSmoothingQuality = "high";
+        c.drawImage(pic, 0, 0, canvas.width, canvas.height);
+        pic.close?.();
+        return canvas;
+      })();
+      return { done, cancel: () => stop.abort(), free: () => canvas && (canvas.width = canvas.height = 0) };
     },
   };
 }
+
+// ── What was read ───────────────────────────────────────────────────────────
+// Which pages were on screen, and what was tried with them, for the site's security page: whoever fetches pages
+// with a script of their own fetches pages that were never looked at.
+let strange = () => {};
+function watch(pages, slots, ticket) {
+  const seen = new Set();
+  const fresh = [];
+  const tried = new Set();
+  const send = () => {
+    if (!fresh.length && !tried.size) return;
+    const body = JSON.stringify({ b: ticket(), s: fresh.splice(0), x: [...tried] });
+    tried.clear();
+    if (!navigator.sendBeacon?.("/lihat", body)) fetch("/lihat", { method: "POST", body, keepalive: true, credentials: "same-origin" }).catch(() => {});
+  };
+  strange = (what) => {
+    const first = !tried.size;
+    tried.add(what);
+    if (first) setTimeout(send, 300);
+  };
+  const on = new IntersectionObserver(
+    (es) =>
+      es.forEach((e) => {
+        const i = Number(e.target.dataset.n);
+        // However short: whoever flies through a document has had these pages on screen.
+        if (e.isIntersecting && !seen.has(i)) (seen.add(i), fresh.push(i));
+      }),
+    { root: pages },
+  );
+  slots.forEach((d) => on.observe(d));
+  setInterval(send, 8000);
+  document.addEventListener("visibilitychange", () => document.visibilityState === "hidden" && send());
+  addEventListener("pagehide", send);
+  addEventListener("beforeprint", () => strange("cetak"));
+  if (navigator.webdriver) strange("otomatis");
+}
+// The pages are for reading here: taking a picture out of the reader gives nothing, and is noted.
+(() => {
+  const canvas = HTMLCanvasElement.prototype;
+  const pen = CanvasRenderingContext2D.prototype;
+  const guard = (on, name, empty, source = (self) => self.canvas || self) => {
+    const real = on[name];
+    if (!real) return;
+    on[name] = function (...a) {
+      if (!ours.has(source(this, a)) || ours.has(this?.canvas)) return real.apply(this, a);
+      strange("kanvas");
+      return empty(a);
+    };
+  };
+  guard(canvas, "toDataURL", () => "data:,");
+  guard(canvas, "toBlob", ([done]) => void done?.(null));
+  guard(canvas, "captureStream", () => new MediaStream());
+  guard(pen, "drawImage", () => undefined, (_, [from]) => from);
+  guard(window, "createImageBitmap", () => Promise.reject(new DOMException("", "InvalidStateError")), (_, [from]) => from);
+  const pixels = pen.getImageData;
+  pen.getImageData = function (x, y, w, h, ...more) {
+    if (!ours.has(this.canvas)) return pixels.call(this, x, y, w, h, ...more);
+    strange("kanvas");
+    return new ImageData(Math.max(1, w | 0), Math.max(1, h | 0));
+  };
+})();
 
 // Scans: one image per page, loaded as it comes near.
 async function scans(list) {
@@ -453,7 +611,8 @@ async function scans(list) {
   const ratio = probe.naturalWidth ? `${probe.naturalWidth} / ${probe.naturalHeight}` : "7 / 10";
   return {
     pages: list.length,
-    scales: true,
+    scales: true, // an image fits any width: zooming needs no new request
+    together: 6,
     ratio,
     draw(i, _w, slot) {
       const img = new Image();
@@ -470,85 +629,19 @@ async function scans(list) {
   };
 }
 
-// A PDF from its locked address, read in parts.
-async function pdf(el, count) {
-  const got = early.get(el);
-  const answer = await got.info;
-  if (answer.pages) return images(el, answer, count);
-  const pdfjs = await import(PDFJS + "pdf.min.mjs");
-  pdfjs.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.mjs";
-  const opts = {
-    wasmUrl: PDFJS,
-    standardFontDataUrl: PDFJS + "standard_fonts/",
-    // Only the parts of the file being read are fetched, never the whole file in the background.
-    disableAutoFetch: true,
-    disableStream: true,
-    rangeChunkSize: 1 << 19,
-    enableXfa: false,
-    isEvalSupported: false,
-  };
-  let file = await got.src;
-  const head = await got.head;
-  let task;
-  if (head.whole || head.bytes.byteLength >= head.total) {
-    task = pdfjs.getDocument({ ...opts, data: head.bytes });
-  } else {
-    const total = head.total;
-    const tail = await got.tail;
-    const tailStart = tail && !tail.whole ? total - tail.bytes.byteLength : -1;
-    const transport = new pdfjs.PDFDataRangeTransport(total, head.bytes);
-    transport.requestDataRange = (begin, end) => {
-      if (tailStart >= 0 && begin >= tailStart && end <= total) {
-        const chunk = tail.bytes.slice(begin - tailStart, end - tailStart);
-        queueMicrotask(() => transport.onDataRange(begin, chunk));
-        return;
-      }
-      const get = () => part(el, file, `bytes=${begin}-${end - 1}`).then((r) => transport.onDataRange(begin, r.bytes));
-      // A refusal usually means the network changed or the address expired: ask once more, then try again.
-      get().catch(() =>
-        (door(el) ? ask(el).then((j) => (file = j.src)) : Promise.reject(new Error("file")))
-          .then(get)
-          .catch((e) => (count.textContent = LIMIT.test(String(e?.message || "")) ? e.message : "Sebagian dokumen gagal dimuat. Muat ulang halaman ini.")),
-      );
-    };
-    task = pdfjs.getDocument({ ...opts, range: transport });
-  }
-  let ready = false;
-  task.onProgress = ({ loaded, total }) => {
-    if (total && !ready) count.textContent = `Memuat… ${Math.min(99, Math.round((loaded / total) * 100))}%`;
-  };
-  const doc = await task.promise;
-  ready = true;
-  const first = (await doc.getPage(1)).getViewport({ scale: 1 });
-  return {
-    pages: doc.numPages,
-    ratio: `${first.width} / ${first.height}`,
-    draw(i, w, slot) {
-      let job = null;
-      let canvas = null;
-      let stop = false;
-      const done = (async () => {
-        const page = await doc.getPage(i);
-        if (stop) throw new Error("cancelled");
-        const base = page.getViewport({ scale: 1 });
-        slot.style.aspectRatio = `${base.width} / ${base.height}`;
-        const vp = page.getViewport({ scale: (w / base.width) * Math.min(devicePixelRatio || 1, 2) });
-        canvas = document.createElement("canvas");
-        canvas.width = Math.floor(vp.width);
-        canvas.height = Math.floor(vp.height);
-        job = page.render({ canvas, viewport: vp });
-        await job.promise;
-        return canvas;
-      })();
-      return { done, cancel: () => ((stop = true), job?.cancel()), free: () => canvas && (canvas.width = canvas.height = 0) };
-    },
-  };
-}
-
-document.querySelectorAll(".ls-pdf[data-src], .ls-pdf[data-images]").forEach(reader);
+// Once the page's other scripts have run: one of them may put the reader behind a tab.
+let begun = false;
+const frames = () => {
+  if (!begun) document.querySelectorAll(".ls-pdf[data-src], .ls-pdf[data-images]").forEach(reader);
+  begun = true;
+};
+if (document.readyState === "complete") frames();
+else for (const e of ["DOMContentLoaded", "load"]) addEventListener(e, frames, { once: true });
 
 if (document.querySelector(".ls-pdf")) {
   document.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && (e.key === "s" || e.key === "p")) e.preventDefault();
+    if (!(e.ctrlKey || e.metaKey) || (e.key !== "s" && e.key !== "p")) return;
+    e.preventDefault();
+    strange(e.key === "s" ? "simpan" : "cetak");
   });
 }
