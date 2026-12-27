@@ -45,7 +45,7 @@ impl Link {
 /// What a site says about itself. Write it once as a `const`.
 #[derive(Clone, Copy, Debug)]
 pub struct Site {
-    /// The site's name, for example `Ensiklopedia Gerwani`.
+    /// The site's name, for example `Ensiklopedia Gerwani`. It stands beside the logo in the header.
     pub name: &'static str,
     /// Its address, for example `https://gerwani.logosid.app` (no trailing slash).
     pub origin: &'static str,
@@ -165,14 +165,14 @@ impl Site {
         }
     }
 
-    /// The header: the site's name beside the logo, the menu, the network, the account and Dukung.
+    /// The header: the Logos logo and the site's name, the menu, the network, the account and Dukung.
     pub fn header(&self, active: &str, account: Option<&(String, String)>) -> Markup {
         let dir = assets::dir();
         let mut items: Vec<Markup> = self.nav.iter().map(|l| NavLink::new(l.href, l.label).active(active == l.href).render()).collect();
         if !self.more.is_empty() {
             items.push(NavDropdown::new("Lainnya", fragment(self.more.iter().map(|l| NavDropdownLink::new(l.href, l.label)))).active(self.more.iter().any(|l| l.href == active)).render());
         }
-        items.push(NavDropdown::new("Jaringan Logos ID", fragment(network::others(self.origin).map(|m| NavDropdownLink::new(m.url, m.name).attr("target", "_blank").attr("rel", "noopener")))).class("ls-network").render());
+        items.push(NavDropdown::new("Jaringan", fragment(network::others(self.origin).map(|m| NavDropdownLink::new(m.url, m.name).attr("target", "_blank").attr("rel", "noopener")))).class("ls-network").render());
         // On phones the account and Dukung move from the bar into the menu.
         if let Some((href, label)) = account {
             items.push(NavLink::new(href.clone(), label.as_str()).class("ls-phone").render());
@@ -189,8 +189,8 @@ impl Site {
                 el("a")
                     .attr("href", "/")
                     .class("ls-mast")
-                    .attr("aria-label", format!("{}, beranda", self.name))
-                    .child((el("img").attr("src", format!("{dir}/brand/icon-180.png")).attr("alt", "").attr("width", "40").attr("height", "40"), el("span").child((el("b").child(self.name), el("small").child("Logos ID"))))),
+                    .attr("aria-label", format!("{}, Logos ID, beranda", self.name))
+                    .child((el("img").attr("src", format!("{dir}/brand/logos.svg")).attr("alt", "").attr("width", "73").attr("height", "32"), el("b").child(self.name))),
             )
             .end(end)
             .label("Utama")
@@ -319,6 +319,22 @@ mod tests {
         assert!(html.contains("langka@logosid.app"));
         assert!(html.contains("Masuk"));
         assert_eq!(html.matches("href=\"/rak/").count(), 1, "one door to the decoy pages");
+    }
+
+    #[test]
+    fn the_header_is_the_logo_and_the_name() {
+        let html = S.render(Page::default(), "");
+        let header = &html[html.find("<header").unwrap()..html.find("</header>").unwrap()];
+        let dir = assets::dir();
+        assert!(header.contains(&format!("src=\"{dir}/brand/logos.svg\"")));
+        assert!(header.contains("<b>Ensiklopedia Gerwani</b>"));
+        assert!(header.contains("aria-label=\"Ensiklopedia Gerwani, Logos ID, beranda\""));
+        assert!(!header.contains("<small>") && !header.contains("Jaringan Logos ID"), "the logo says whose site it is");
+        assert!(assets::find("brand/logos.svg").unwrap().body.starts_with(b"<svg "));
+        // The icons of the browser tab and the home screen are the square ones.
+        assert!(html.contains("<link rel=\"icon\" href=\"/favicon.ico\" sizes=\"any\">"));
+        assert!(html.contains(&format!("sizes=\"32x32\" href=\"{dir}/brand/icon-32.png\"")));
+        assert!(html.contains("<link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\">"));
     }
 
     #[test]

@@ -4,8 +4,8 @@
 //! Worker that renders its pages on the server. What they have in common lives here, so a change made
 //! once reaches every site at its next build:
 //!
-//! - [`assets`]: the brand stylesheet, the document reader, the fonts and the icons, served from one
-//!   directory whose address changes when they do.
+//! - [`assets`]: the brand stylesheet, the document reader, the fonts, the logo and the icons, served from
+//!   one directory whose address changes when they do.
 //! - [`network`]: the Logos ID sites, the donation link and the contact address.
 //! - [`shell`]: the page around a body: head, header, phone menu and footer.
 //! - [`reader`]: the document reader's frame and toolbar.

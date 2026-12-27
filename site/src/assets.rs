@@ -1,4 +1,4 @@
-//! The files every site serves from one directory: the brand stylesheet, the reader, fonts and icons.
+//! The files every site serves from one directory: the brand stylesheet, the reader, fonts, the logo and icons.
 //!
 //! Serve them at `/site/<VERSION>/<name>` (see [`dir`]) with a long cache: [`VERSION`] changes whenever any
 //! of them does. The library's own files (`logos-ui.css`, `logos-ui.js`) come from [`logosid_ui::assets`].
@@ -30,6 +30,7 @@ pub const TRACK_JS: &str = include_str!("../assets/logos-track.js");
 
 const FONT: &str = "font/woff2";
 const PNG: &str = "image/png";
+const SVG: &str = "image/svg+xml";
 
 /// Every embedded file.
 pub const ALL: &[Asset] = &[
@@ -43,6 +44,7 @@ pub const ALL: &[Asset] = &[
     Asset { name: "brand/icon-32.png", content_type: PNG, body: include_bytes!("../assets/brand/icon-32.png") },
     Asset { name: "brand/icon-180.png", content_type: PNG, body: include_bytes!("../assets/brand/icon-180.png") },
     Asset { name: "brand/icon-512.png", content_type: PNG, body: include_bytes!("../assets/brand/icon-512.png") },
+    Asset { name: "brand/logos.svg", content_type: SVG, body: include_bytes!("../assets/brand/logos.svg") },
 ];
 
 /// The embedded file with this name, if there is one.
