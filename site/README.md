@@ -58,8 +58,8 @@ let html = MY_SITE.render(Page { title: "Arsip", path: "/arsip", active: "/arsip
 
 The header of every site is the Logos logo (`brand/logos.svg`, 32 pixels high, 30 on phones) and the site's `name`, with
 nothing else beside them. A name of up to 24 letters stays on one line on a computer, and a long one takes two lines on
-a small phone. Browser tabs and the footer have the square icon with the logo's head and crown, large enough to see at
-16 pixels (`favicon.ico`, `icon-32.png`, `icon-96.png`); home screens and share pictures have the one that also says
+a small phone. Browser tabs, and only they, have a square icon with the logo's head and crown, large enough to see at 16
+pixels (`favicon.ico`, `icon-32.png`). The footer, home screens and share pictures have the square icon that also says
 LOGOS (`icon-180.png`, `icon-512.png`).
 
 A site keeps its own stylesheet only for what is its own, with its own class prefix (`gw-`, `tp-`, `ep-`); the
