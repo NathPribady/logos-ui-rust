@@ -5,7 +5,7 @@ The shared parts of the Logos ID sites (Pustaka Langka, Ensiklopedia Gerwani, Pe
 
 | Module | What it holds |
 | --- | --- |
-| `assets` | `logos-site.css` (brand, header, footer, home, lists, document page, reader), `logos-reader.js`, `logos-track.js`, the fonts and the icons, served from `/site/<version>/` |
+| `assets` | `logos-site.css` (brand, header, footer, home, lists, document page, reader), `logos-reader.js`, `logos-track.js`, the fonts, the logo and the icons, served from `/site/<version>/` |
 | `network` | the Logos ID sites, the donation link and the contact address |
 | `shell` | the page around a body: head, header, phone menu and footer, from one `Site` description |
 | `reader` | the document reader's frame and toolbar |
@@ -55,6 +55,10 @@ let html = MY_SITE.render(Page { title: "Arsip", path: "/arsip", active: "/arsip
 //   (without the feature `cf`: robots::Visit { … }.refused()).
 // Every answer: http::security_headers(is_html).
 ```
+
+The header of every site is the Logos logo (`brand/logos.svg`, 32 pixels high, 30 on phones) and the site's `name`, with
+nothing else beside them; browser tabs and home screens keep the square icons (`brand/icon-*.png`, `favicon.ico`). A
+name of up to 24 letters stays on one line on a computer, and a long one takes two lines on a small phone.
 
 A site keeps its own stylesheet only for what is its own, with its own class prefix (`gw-`, `tp-`, `ep-`); the
 shared pieces use `ls-`. It may set `--ls-print-note` to the line that stands for the document when a page is printed.
