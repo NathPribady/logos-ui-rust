@@ -42,6 +42,7 @@ pub const ALL: &[Asset] = &[
     Asset { name: "fonts/newsreader-latin-wght-italic.woff2", content_type: FONT, body: include_bytes!("../assets/fonts/newsreader-latin-wght-italic.woff2") },
     Asset { name: "brand/favicon.ico", content_type: "image/x-icon", body: include_bytes!("../assets/brand/favicon.ico") },
     Asset { name: "brand/icon-32.png", content_type: PNG, body: include_bytes!("../assets/brand/icon-32.png") },
+    Asset { name: "brand/icon-96.png", content_type: PNG, body: include_bytes!("../assets/brand/icon-96.png") },
     Asset { name: "brand/icon-180.png", content_type: PNG, body: include_bytes!("../assets/brand/icon-180.png") },
     Asset { name: "brand/icon-512.png", content_type: PNG, body: include_bytes!("../assets/brand/icon-512.png") },
     Asset { name: "brand/logos.svg", content_type: SVG, body: include_bytes!("../assets/brand/logos.svg") },
