@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- `logosid-site` 0.7.3: the icon of browser tabs and of the footer shows the logo's head and crown twice as large, without the word LOGOS, which could not be read there. Drawing and colours are the same. Home screens and share pictures keep the icon with the word.
+- `logosid-site` 0.7.4: the icon of browser tabs shows the logo's head and crown twice as large, without the word LOGOS, which could not be read there. Drawing and colours are the same. The footer, home screens and share pictures keep the icon with the word (0.7.3 had changed the footer too).
 - `logosid-site` 0.7.2: the header shows the Logos logo (`brand/logos.svg`) and the site's name. The square icon and the small line "Logos ID" are gone from it, and the menu of the other sites is called "Jaringan". The icons of browser tabs and home screens stay as they were. Below 1024 pixels a long name may take two lines.
 - `logosid-site`: Saling Jaga (`darurat.logosid.app`) joins the network and the shared account.
 - `logosid-site` 0.7.1: a page of OCR text says how much of the day is used: it leaves the place with `akun::COUNT`, and `akun::with_count` fills it in after `cf::open` (this takes the place of `with_quota`).
