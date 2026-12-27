@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `logosid-site`: Saling Jaga (`darurat.logosid.app`) joins the network and the shared account.
 - `logosid-site` 0.7.1: a page of OCR text says how much of the day is used: it leaves the place with `akun::COUNT`, and `akun::with_count` fills it in after `cf::open` (this takes the place of `with_quota`).
 - `logosid-site` 0.7: **PDFs never reach a browser.** The reader shows pictures of the pages, drawn on the server: a site gives a document's place (`door::Place`), `cf::open_pages` opens it and `cf::page` hands out one picture after another. Pustaka Langka checks and notes each of them for all sites. The pictures travel mixed up (`mix`), are drawn on canvases, are fetched only when a page stays near the screen, and the reader reports which pages were looked at (`POST /lihat`, answered by `cf::route`), so that copying shows. PDF.js, `Reader::file` and `Site::pdfjs` are gone, and pages no longer allow WebAssembly. A document's OCR text is opened by itself (`akun::TEXT` before its id): 20 a day, 200 with support.
 - `logosid-site` 0.7: the reader's page number follows the scrolling on wide screens too, a page is at most 960 pixels wide before zooming, and a reader behind a tab opens its document when it is shown.
