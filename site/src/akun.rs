@@ -48,6 +48,7 @@ pub const SISTERS: &[(&str, &str)] = &[
     ("papua", "https://papua.logosid.app"),
     ("mei98", "https://1998.logosid.app"),
     ("buku", "https://buku.logosid.app"),
+    ("darurat", "https://darurat.logosid.app"),
 ];
 
 /// The address of a sister site by its name.
