@@ -208,7 +208,7 @@ impl Site {
             FooterColumn::new("Tentang", (fragment(self.about.iter().map(|l| FooterLink::new(l.href, l.label))), FooterLink::new(self.donate, "Dukung kami"), FooterLink::new(format!("mailto:{}", network::EMAIL), network::EMAIL))),
         ))
         .brand((
-            el("p").class("ls-foot-name").child((el("img").attr("src", format!("{dir}/brand/icon-96.png")).attr("alt", "Logos ID").attr("width", "36").attr("height", "36"), self.name)),
+            el("p").class("ls-foot-name").child((el("img").attr("src", format!("{dir}/brand/icon-180.png")).attr("alt", "Logos ID").attr("width", "36").attr("height", "36"), self.name)),
             Text::new(self.tagline).size(TextSize::Sm).tone(TextTone::Muted),
             Button::new("Dukung").href(self.donate).size(ButtonSize::Sm).attr("target", target).attr("rel", rel),
         ))
@@ -331,7 +331,7 @@ mod tests {
         assert!(header.contains("aria-label=\"Ensiklopedia Gerwani, Logos ID, beranda\""));
         assert!(!header.contains("<small>") && !header.contains("Jaringan Logos ID"), "the logo says whose site it is");
         assert!(assets::find("brand/logos.svg").unwrap().body.starts_with(b"<svg "));
-        assert!(html.contains(&format!("src=\"{dir}/brand/icon-96.png\" alt=\"Logos ID\"")), "the footer has the small icon");
+        assert!(html.contains(&format!("src=\"{dir}/brand/icon-180.png\" alt=\"Logos ID\"")), "the footer has the icon with the word");
         // The icons of the browser tab and the home screen are the square ones.
         assert!(html.contains("<link rel=\"icon\" href=\"/favicon.ico\" sizes=\"any\">"));
         assert!(html.contains(&format!("sizes=\"32x32\" href=\"{dir}/brand/icon-32.png\"")));
