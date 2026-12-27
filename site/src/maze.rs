@@ -191,7 +191,9 @@ mod tests {
         let mut marked = 0;
         for n in 0..200 {
             let html = page(HERE, &format!("/rak/{n}"));
-            let words: Vec<&str> = html.split(|c: char| !c.is_ascii_digit()).filter(|w| w.len() == 4).collect();
+            // What a reader would read: the addresses of the files carry a fingerprint, which may look like a year.
+            let text: String = html.split('<').filter_map(|part| part.split_once('>')).map(|(_, text)| format!("{text} ")).collect();
+            let words: Vec<&str> = text.split(|c: char| !c.is_ascii_digit()).filter(|w| w.len() == 4).collect();
             assert!(words.is_empty(), "{words:?}");
             marked += usize::from(marks.iter().any(|m| html.contains(m.as_str())));
         }

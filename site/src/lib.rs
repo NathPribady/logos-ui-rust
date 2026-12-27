@@ -28,6 +28,7 @@ pub mod cf;
 pub mod door;
 pub mod http;
 pub mod maze;
+pub mod mix;
 pub mod network;
 #[cfg(feature = "og")]
 pub mod og;

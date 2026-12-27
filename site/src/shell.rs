@@ -73,8 +73,6 @@ pub struct Site {
     /// The share image of pages that have none of their own: address and size.
     pub share_image: &'static str,
     pub share_size: (u32, u32),
-    /// Where the site serves PDF.js (a directory, with a trailing slash), for pages with the reader.
-    pub pdfjs: &'static str,
 }
 
 impl Site {
@@ -95,7 +93,6 @@ impl Site {
         footer_note: "",
         share_image: "",
         share_size: (1200, 630),
-        pdfjs: "/pdfjs/",
     };
 
     /// `target` and `rel` of the support links: a page elsewhere opens in a new tab, the site's own in the same.
@@ -141,7 +138,7 @@ pub struct Page<'a> {
     pub json_ld: Option<String>,
     /// The account link at the end of the header (sign in, or the reader's name). None: no accounts.
     pub account: Option<(String, String)>,
-    /// The page has the document reader: its script and PDF.js are fetched early.
+    /// The page has the document reader: its script is fetched early.
     pub reader: bool,
     /// The site's own stylesheets and module scripts.
     pub stylesheets: Vec<String>,
@@ -256,7 +253,7 @@ impl Site {
         }
         h.push_str(&format!("<meta name=\"twitter:card\" content=\"summary_large_image\"><meta name=\"twitter:title\" content=\"{}\"><meta name=\"twitter:description\" content=\"{}\">", esc(title), esc(&share_desc)));
         if p.reader {
-            h.push_str(&format!("<meta name=\"ls-pdfjs\" content=\"{pj}\"><link rel=\"modulepreload\" href=\"{dir}/logos-reader.js\"><link rel=\"modulepreload\" href=\"{pj}pdf.min.mjs\">", pj = esc(self.pdfjs)));
+            h.push_str(&format!("<link rel=\"modulepreload\" href=\"{dir}/logos-reader.js\">"));
         }
         if let Some(ld) = &p.json_ld {
             h.push_str(&format!("<script type=\"application/ld+json\">{}</script>", ld.replace("</", "<\\/")));

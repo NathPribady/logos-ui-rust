@@ -14,10 +14,8 @@ use logosid_ui::prelude::*;
 /// Where the reader gets the pages from.
 #[derive(Clone, Debug)]
 enum Source {
-    /// A door on the site that answers with the document's signed address or its page images.
+    /// A door on the site that answers with a ticket for the pictures of the document's pages.
     Door(String),
-    /// The PDF's own (signed) address.
-    File(String),
     /// Scans: one image address per page.
     Images(Vec<String>),
 }
@@ -38,10 +36,6 @@ impl Reader {
     /// A document reached through the site's door (`/izin/<id>`), the way every site should serve documents.
     pub fn door(src: impl Into<String>, doc: impl Into<String>) -> Self {
         Reader::new(Source::Door(src.into()), doc.into())
-    }
-    /// A PDF at its own signed address.
-    pub fn file(src: impl Into<String>, doc: impl Into<String>) -> Self {
-        Reader::new(Source::File(src.into()), doc.into())
     }
     /// Scans, one image per page.
     pub fn images(list: Vec<String>, doc: impl Into<String>) -> Self {
@@ -90,7 +84,6 @@ impl Render for Reader {
         let mut frame = el("section").class(if self.tall { "ls-pdf ls-pdf--tall" } else { "ls-pdf" }).attr("aria-label", "Pembaca dokumen").attr("data-doc", self.doc.as_str());
         frame = match &self.source {
             Source::Door(s) => frame.attr("data-src", s.as_str()),
-            Source::File(s) => frame.attr("data-src", s.as_str()).attr("data-door", "false"),
             Source::Images(list) => {
                 let json = format!("[{}]", list.iter().map(|u| format!("\"{}\"", u.replace('\\', "\\\\").replace('"', "\\\""))).collect::<Vec<_>>().join(","));
                 frame.attr("data-images", json)
@@ -137,8 +130,6 @@ mod tests {
 
     #[test]
     fn sources() {
-        let f = Reader::file("/f/x.pdf?t=1.ab", "TSE-1").render().into_string();
-        assert!(f.contains("data-door=\"false\""));
         let i = Reader::images(vec!["/m/a.jpg".into(), "/m/b\".jpg".into()], "K-1").without_link().render().into_string();
         assert!(i.contains("data-images="));
         assert!(!i.contains("Salin tautan") && !i.contains("ls-why"));
