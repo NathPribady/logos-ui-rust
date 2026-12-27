@@ -14,7 +14,8 @@ The shared parts of the Logos ID sites (Pustaka Langka, Ensiklopedia Gerwani, Pe
 | `maze` | decoy pages under `/rak/` for robots that ignore it: the shell links to them out of readers' sight, `cf::route` answers them |
 | `search` | what readers type into a search box, made fit for the database: a few words, no single letters, patterns that D1 takes |
 | `akun`, `cf` | one account and one support for every site (below) |
-| `door` | the rules for handing out documents: who is asking, and what a signature covers |
+| `door` | the rules for handing out documents: who is asking, where a PDF lies, and what a signature covers |
+| `mix` | mixes page pictures up on their way to the reader |
 | `analytics` | the statistics a page may send, under the same names on every site |
 | `og` | the 1200 × 630 picture shown when a page is shared (feature `og`) |
 | `text` | escaping and shortening |
@@ -40,7 +41,6 @@ pub const MY_SITE: Site = Site {
     tagline: "… Gratis untuk semua.",
     nav: &[Link::new("/arsip", "Arsip"), Link::new("/tentang", "Tentang")],
     share_image: "/og/situs.png",
-    pdfjs: "/static/pdfjs/",
     ..Site::DEFAULT
 };
 
@@ -57,17 +57,27 @@ let html = MY_SITE.render(Page { title: "Arsip", path: "/arsip", active: "/arsip
 ```
 
 A site keeps its own stylesheet only for what is its own, with its own class prefix (`gw-`, `tp-`, `ep-`); the
-shared pieces use `ls-`. It may set `--ls-print-note` to the notice shown when a page is printed.
+shared pieces use `ls-`. It may set `--ls-print-note` to the line that stands for the document when a page is printed.
 
-The reader expects the site to answer documents only with the reader's header (`x-ls-reader: 1`, or the site's
-own name given with `Reader::header`). With a door (`Reader::door("/izin/<id>")`) the door answers JSON: `{src}`
-for a PDF at its signed address, or `{pages, sizes, base, t}` for page images.
+The reader expects the site to answer its door only with the reader's header (`x-ls-reader: 1`, or the site's own name
+given with `Reader::header`).
 
 ## Documents
 
-`door` keeps every site to the same rules: the way to a document answers only the reader (`door::from_reader`), and
-the address is signed for that document and that network (`door::subject` with `http::sign`). How many documents a
-reader may open in a day is counted for all sites together, see "Accounts and support".
+A PDF never reaches a browser. `Reader::door("/izin/<id>")` asks the site's door, and the site answers with
+
+- `/izin/<id>`: after `door::from_reader`, `cf::open_pages(req, env, site, id, &Place::new(store, key))`. It counts the
+  document against the reader's day and gives the reader a ticket and the number of pages;
+- `/hal/<id>/<page>`: `cf::page(req, env, site, id, &place, n)`, the picture of one page;
+- the PDF's old address, if there was one: 410, and `cf::file_wanted`, because no page of the site asks for it.
+
+`store` is the name the drawing service (`halaman/` in langka-site) knows the site's bucket by. Langka checks every
+page against the reader's ticket, notes it, and shows on its security page who reads in a way no reader does.
+
+A document's OCR text is opened with `cf::open(…, &format!("{}{id}", akun::TEXT))`; texts have a daily limit of their
+own. Text shown outside its own page (excerpts, passages in search results) is for signed-in readers only.
+
+Photos, sound and film have addresses signed for one document and one network (`door::subject` with `http::sign`).
 
 ## Statistics
 
@@ -111,10 +121,10 @@ Pustaka Langka keeps the accounts and the payments of every site. Another site t
 2. In `Cargo.toml`: the feature `cf`. In `wrangler.toml`: `[[services]]`, `binding = "AKUN"`, `service = "langka"`.
 3. In the fetch handler, after the crawler rules and rate limits: `cf::route(&req, &env, "<name>", false)` answers
    `/masuk`, `/keluar`, `/dukung` and `/akun`.
-4. Where a PDF or its full text is given out: refuse visitors without a session (`cf::session`, `Lock::SignIn`), and once
-   everything else about the answer is right, `cf::open(&req, &env, "<name>", "<id>")`. Langka counts the document
-   against the reader's day; on `Err(lock)` answer `lock.json()` with `lock.status()`, or `lock.panel(path)` in a page.
-   On `Ok` add the count to the door's JSON with `akun::with_quota`. The limits and the notice are constants in `akun`.
+4. Where a PDF or its text is given out: refuse visitors without a session (`cf::session`, `Lock::sign_in`), and once
+   everything else about the answer is right, `cf::open_pages` for a PDF or `cf::open` for a text (see "Documents").
+   Langka counts the document against the reader's day; on `Err(lock)` answer `lock.json()` with `lock.status()`, or
+   `lock.panel(path)` in a page. The limits and the notice are constants in `akun`.
 5. Admin pages: `viewer.admin`, true only for addresses at `@logosid.app`.
 6. `Site { donate: "/dukung", .. }`.
 
