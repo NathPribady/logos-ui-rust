@@ -223,9 +223,10 @@ impl Site {
         for f in ["inter-latin-wght-normal", "newsreader-latin-wght-normal"] {
             h.push_str(&format!("<link rel=\"preload\" href=\"{dir}/fonts/{f}.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>"));
         }
-        h.push_str("<link rel=\"icon\" href=\"/favicon.ico\" sizes=\"any\">");
+        let icons = assets::icon_version();
+        h.push_str(&format!("<link rel=\"icon\" href=\"/favicon.ico?v={icons}\" sizes=\"any\">"));
         h.push_str(&format!("<link rel=\"icon\" type=\"image/png\" sizes=\"32x32\" href=\"{dir}/brand/icon-32.png\">"));
-        h.push_str("<link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\">");
+        h.push_str(&format!("<link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png?v={icons}\">"));
         h.push_str("<meta name=\"theme-color\" content=\"#ed166b\"><meta name=\"author\" content=\"Logos ID\">");
         if !p.path.is_empty() {
             let c = esc(&self.url(p.path));
@@ -287,6 +288,22 @@ impl Site {
     }
 }
 
+/// What the page of an address that does not exist says, in the same words on every site: the head, the site's search
+/// box (`search` is its address and the hint in it) and a few ways on. Put it into the site's container and answer 404.
+pub fn lost(search: Option<(&str, &str)>, ways: &[Link]) -> Markup {
+    let head = el("header").class("ls-pagehead").child((el("h1").child("Halaman tidak ditemukan"), el("p").child("Alamatnya mungkin salah ketik, atau halamannya sudah dipindahkan.")));
+    let form = search.map(|(action, hint)| {
+        el("form")
+            .class("ls-search")
+            .attr("role", "search")
+            .attr("action", action)
+            .attr("method", "get")
+            .child((SearchInput::new().name("q").placeholder(hint).aria_label(hint).size(ControlSize::Lg), Button::new("Cari").kind(ButtonType::Submit).size(ButtonSize::Lg)))
+    });
+    let ways = (!ways.is_empty()).then(|| el("p").class("ls-hero__links").child(fragment(ways.iter().map(|l| el("a").attr("href", l.href).child(l.label)))));
+    (head, form, ways).render()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -333,9 +350,21 @@ mod tests {
         assert!(assets::find("brand/logos.svg").unwrap().body.starts_with(b"<svg "));
         assert!(html.contains(&format!("src=\"{dir}/brand/icon-180.png\" alt=\"Logos ID\"")), "the footer has the icon with the word");
         // The icons of the browser tab and the home screen are the square ones.
-        assert!(html.contains("<link rel=\"icon\" href=\"/favicon.ico\" sizes=\"any\">"));
+        // Their addresses change with them: a browser that keeps the old one asks for the new one at the next page.
+        let icons = assets::icon_version();
+        assert!(html.contains(&format!("<link rel=\"icon\" href=\"/favicon.ico?v={icons}\" sizes=\"any\">")));
         assert!(html.contains(&format!("sizes=\"32x32\" href=\"{dir}/brand/icon-32.png\"")));
-        assert!(html.contains("<link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png\">"));
+        assert!(html.contains(&format!("<link rel=\"apple-touch-icon\" href=\"/apple-touch-icon.png?v={icons}\">")));
+    }
+
+    #[test]
+    fn an_address_that_does_not_exist() {
+        let html = lost(Some(("/cari", "Cari judul")), &[Link::new("/", "Beranda"), Link::new("/teks", "Teks")]).into_string();
+        assert!(html.contains("<header class=\"ls-pagehead\"><h1>Halaman tidak ditemukan</h1>"));
+        assert!(html.contains("action=\"/cari\"") && html.contains("placeholder=\"Cari judul\""));
+        assert!(html.contains("<p class=\"ls-hero__links\"><a href=\"/\">Beranda</a><a href=\"/teks\">Teks</a></p>"));
+        let bare = lost(None, &[]).into_string();
+        assert!(!bare.contains("<form") && !bare.contains("ls-hero__links"));
     }
 
     #[test]

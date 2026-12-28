@@ -38,4 +38,4 @@ pub mod search;
 pub mod shell;
 pub mod text;
 
-pub use shell::{Link, Page, Site};
+pub use shell::{lost, Link, Page, Site};

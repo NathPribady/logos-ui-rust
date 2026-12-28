@@ -28,6 +28,9 @@ pub const READER_JS: &str = include_str!("../assets/logos-reader.js");
 /// Reading statistics, an ES module.
 pub const TRACK_JS: &str = include_str!("../assets/logos-track.js");
 
+/// Compares a live site with what all sites share, an ES module. No page loads it; see the README, "After every change".
+pub const CHECK_JS: &str = include_str!("../assets/logos-periksa.js");
+
 const FONT: &str = "font/woff2";
 const PNG: &str = "image/png";
 const SVG: &str = "image/svg+xml";
@@ -37,6 +40,7 @@ pub const ALL: &[Asset] = &[
     Asset { name: "logos-site.css", content_type: "text/css; charset=utf-8", body: CSS.as_bytes() },
     Asset { name: "logos-reader.js", content_type: "text/javascript; charset=utf-8", body: READER_JS.as_bytes() },
     Asset { name: "logos-track.js", content_type: "text/javascript; charset=utf-8", body: TRACK_JS.as_bytes() },
+    Asset { name: "logos-periksa.js", content_type: "text/javascript; charset=utf-8", body: CHECK_JS.as_bytes() },
     Asset { name: "fonts/inter-latin-wght-normal.woff2", content_type: FONT, body: include_bytes!("../assets/fonts/inter-latin-wght-normal.woff2") },
     Asset { name: "fonts/newsreader-latin-wght-normal.woff2", content_type: FONT, body: include_bytes!("../assets/fonts/newsreader-latin-wght-normal.woff2") },
     Asset { name: "fonts/newsreader-latin-wght-italic.woff2", content_type: FONT, body: include_bytes!("../assets/fonts/newsreader-latin-wght-italic.woff2") },
@@ -52,7 +56,7 @@ pub fn find(name: &str) -> Option<&'static Asset> {
     ALL.iter().find(|a| a.name == name)
 }
 
-/// The site favicon, for `/favicon.ico`.
+/// The site favicon, for `/favicon.ico`. Pages ask for it with [`icon_version`], so a new one shows at once.
 pub fn favicon() -> &'static Asset {
     find("brand/favicon.ico").expect("embedded")
 }
@@ -70,6 +74,18 @@ const fn fnv(bytes: &[u8], mut h: u64) -> u64 {
         i += 1;
     }
     h
+}
+
+const fn hash_icons() -> u64 {
+    let mut h = 0xcbf29ce484222325;
+    h = fnv(include_bytes!("../assets/brand/favicon.ico"), h);
+    fnv(include_bytes!("../assets/brand/icon-180.png"), h)
+}
+
+/// The version of the icons, for the end of their addresses (`/favicon.ico?v=…`). Browsers keep an icon for days, and
+/// one that kept its address would stay the old one on the screens of everybody who has been here before.
+pub fn icon_version() -> String {
+    format!("{:08x}", hash_icons() as u32)
 }
 
 const fn hash_all() -> u64 {
