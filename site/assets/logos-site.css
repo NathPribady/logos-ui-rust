@@ -79,9 +79,14 @@ li:has(> .ls-phone) { display: none; }
 /* ── Home: hero, search, cover wall, coloured band ───────────────────────── */
 .ls-hero { padding: clamp(32px, 6vw, 80px) 0 clamp(28px, 4vw, 52px); border-bottom: 4px solid var(--ls-brand); background-color: var(--ls-paper); background-image: radial-gradient(circle at 92% 8%, rgba(101, 204, 221, .22), transparent 32%), radial-gradient(circle at 70% 100%, rgba(237, 22, 107, .08), transparent 40%); }
 .ls-hero__grid { display: grid; gap: clamp(28px, 4vw, 56px); grid-template-columns: minmax(0, 1fr); align-items: center; }
-@media (min-width: 980px) { .ls-hero__grid { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); } }
-.ls-hero h1 { font-size: clamp(2.9rem, 7.2vw, 5.2rem); line-height: .92; letter-spacing: -0.035em; margin: 0 0 22px; font-weight: 700; }
-.ls-hero h1 span { display: block; color: var(--ls-spot); font-style: italic; font-weight: 500; }
+@media (min-width: 980px) { .ls-hero__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+/* The name of the site: one line, upright, and the word that carries it in red. `--ls-h1-em` is how wide the name is
+   in its own letters; 7 is about fourteen of them. A site with a longer name sets it, and the name still fits one line
+   of its column and of a phone. A name that cannot breaks into even lines. */
+.ls-hero > .lg-container, .ls-hero__grid > :first-child { container-type: inline-size; }
+.ls-hero h1 { font-size: clamp(1.9rem, 6.4vw, 5.2rem); line-height: 1; letter-spacing: -0.035em; margin: 0 0 22px; font-weight: 700; text-wrap: balance; }
+@supports (font-size: 1cqi) { .ls-hero h1 { font-size: clamp(1.6rem, calc(100cqi / var(--ls-h1-em, 7)), 5.2rem); } }
+.ls-hero h1 span { color: var(--ls-spot); }
 .ls-hero .ls-lead { margin-bottom: 26px; }
 .ls-search { display: flex; gap: 8px; max-width: 36rem; }
 .ls-search .lg-search { flex: 1; min-width: 0; }
