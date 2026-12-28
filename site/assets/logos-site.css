@@ -21,6 +21,7 @@
   --ls-paper: #ffffff;
   --ls-page-bg: #f4f4f5;
   --ls-serif: "Newsreader", "Iowan Old Style", Georgia, serif;
+  --ls-h2: clamp(1.6rem, 3vw, 2.1rem); /* the heading of each part of a home page, one size on every site */
   --ls-print-note: "Baca di situs Logos ID.";
   --lg-font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --lg-primary: var(--ls-spot);
@@ -70,7 +71,7 @@ li:has(> .ls-phone) { display: none; }
 .ls-pagehead p { margin: 0; color: var(--ls-muted); }
 .ls-pagehead .ls-eyebrow { margin: 0 0 8px; color: var(--ls-spot); }
 .lg-breadcrumb + .ls-pagehead { padding-top: 8px; }
-.ls-section-title { font-size: clamp(1.6rem, 3vw, 2.1rem); margin: clamp(32px, 5vw, 64px) 0 6px; }
+.ls-section-title { font-size: var(--ls-h2); margin: clamp(32px, 5vw, 64px) 0 6px; }
 .ls-prose { font-family: var(--ls-serif); font-size: 1.12rem; line-height: 1.7; max-width: 42rem; }
 .ls-prose p { margin: 0 0 1.1em; }
 .ls-prose h2 { font-size: 1.6rem; margin: 1.8em 0 .5em; }
