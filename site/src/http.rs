@@ -5,6 +5,10 @@ use sha2::{Digest, Sha256};
 
 // ── Query strings ───────────────────────────────────────────────────────────
 
+/// `cache-control` of a page that everybody sees alike: browsers ask for it each time, so that a new version of a site
+/// shows at once; the edge may keep it for five minutes. Pages that differ between readers are `private, no-store`.
+pub const PUBLIC_PAGE: &str = "public, max-age=0, s-maxage=300";
+
 /// Decodes `%XX` escapes and `+` (a space in a query). Bytes that are not UTF-8 become U+FFFD.
 pub fn decode(s: &str) -> String {
     let b = s.as_bytes();
