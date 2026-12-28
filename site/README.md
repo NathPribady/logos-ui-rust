@@ -79,8 +79,8 @@ The heading of each part of a home page has the size `--ls-h2` (`ls-section-titl
 **An address that does not exist:** `logosid_site::lost(Some(("/cari", "Cari judul atau nama")), &[Link::new("/", "Beranda")])`
 in the site's container, answered with 404 and `noindex`.
 
-**Keeping pages:** browsers must ask for a page each time (`no-cache`, or `public, max-age=0, s-maxage=300` where the edge
-keeps it under the build's name). Otherwise readers see the old page for a while after every release.
+**Keeping pages:** browsers must ask for a page each time: `http::PUBLIC_PAGE` where the edge keeps it under the build's
+name, `no-cache` elsewhere. Otherwise readers see the old page for a while after every release.
 
 ## After every change
 
