@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `logosid-site` 0.7.6: a new icon shows at once. The addresses of the icons of browser tabs and home screens carry their version (`assets::icon_version`); before, a browser that had been on a site kept the old icon for days. `shell::lost` is what the page of an address that does not exist says, the same on every site, and `--ls-h2` is the one size of the headings of a home page. `logos-periksa.js` compares a live site with what all sites share (README, "After every change"); no page loads it.
 - `logosid-site` 0.7.5: the name at the top of a home page stands on one line, upright, with the word that carries it in red (it was two lines, the second in italics). It is as large as its column allows, on phones too; a site with a name of more than about fourteen letters says how wide it is with `--ls-h1-em`. The words and the pictures of a home page share the width 7 to 5.
 - `logosid-site` 0.7.4: the icon of browser tabs shows the logo's head and crown twice as large, without the word LOGOS, which could not be read there. Drawing and colours are the same. The footer, home screens and share pictures keep the icon with the word (0.7.3 had changed the footer too).
 - `logosid-site` 0.7.2: the header shows the Logos logo (`brand/logos.svg`) and the site's name. The square icon and the small line "Logos ID" are gone from it, and the menu of the other sites is called "Jaringan". The icons of browser tabs and home screens stay as they were. Below 1024 pixels a long name may take two lines.
