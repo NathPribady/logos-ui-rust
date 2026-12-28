@@ -5,7 +5,7 @@ The shared parts of the Logos ID sites (Pustaka Langka, Ensiklopedia Gerwani, Pe
 
 | Module | What it holds |
 | --- | --- |
-| `assets` | `logos-site.css` (brand, header, footer, home, lists, document page, reader), `logos-reader.js`, `logos-track.js`, the fonts, the logo and the icons, served from `/site/<version>/` |
+| `assets` | `logos-site.css` (brand, header, footer, home, lists, document page, reader), `logos-reader.js`, `logos-track.js`, the fonts, the logo and the icons, and a check of the site (`logos-periksa.js`), served from `/site/<version>/` |
 | `network` | the Logos ID sites, the donation link and the contact address |
 | `shell` | the page around a body: head, header, phone menu and footer, from one `Site` description |
 | `reader` | the document reader's frame and toolbar |
@@ -60,7 +60,8 @@ The header of every site is the Logos logo (`brand/logos.svg`, 32 pixels high, 3
 nothing else beside them. A name of up to 24 letters stays on one line on a computer, and a long one takes two lines on
 a small phone. Browser tabs, and only they, have a square icon with the logo's head and crown, large enough to see at 16
 pixels (`favicon.ico`, `icon-32.png`). The footer, home screens and share pictures have the square icon that also says
-LOGOS (`icon-180.png`, `icon-512.png`).
+LOGOS (`icon-180.png`, `icon-512.png`). Pages ask for the first and the third with their version at the end
+(`/favicon.ico?v=…`), so that a new icon shows at once, also to somebody whose browser has kept the old one.
 
 A site keeps its own stylesheet only for what is its own, with its own class prefix (`gw-`, `tp-`, `ep-`); the
 shared pieces use `ls-`. It may set `--ls-print-note` to the line that stands for the document when a page is printed.
@@ -72,6 +73,28 @@ given with `Reader::header`).
 and an `ls-lead`. The name stands on one line, upright; the word in the `<span>` is red (leave the space between the two
 words outside or inside it, but do write it). The name grows to the width of its column, up to 83 pixels. A name of more
 than about fourteen letters needs its width in the site's own stylesheet, in ems: `.ls-hero h1 { --ls-h1-em: 10.8; }`.
+
+The heading of each part of a home page has the size `--ls-h2` (`ls-section-title` uses it).
+
+**An address that does not exist:** `logosid_site::lost(Some(("/cari", "Cari judul atau nama")), &[Link::new("/", "Beranda")])`
+in the site's container, answered with 404 and `noindex`.
+
+**Keeping pages:** browsers must ask for a page each time (`no-cache`, or `public, max-age=0, s-maxage=300` where the edge
+keeps it under the build's name). Otherwise readers see the old page for a while after every release.
+
+## After every change
+
+Every site serves a check of itself, `logos-periksa.js`, which no page loads. Run it on **all** the sites, not only on the one that
+changed; on any page of a site, in the browser's console:
+
+```js
+const at = document.querySelector('link[href*="/site/"]').getAttribute("href").split("/").slice(0, 3).join("/");
+await (await import(at + "/logos-periksa.js")).default()
+```
+
+It opens the home page, the pages of the menu and one page deeper at six widths. `wrong` must be empty. `same` must read
+alike on every site: the kit's version, the icons, the header, the footer, the search box, the headings. `own` is what a site
+may have for itself. The first sign of a site left behind is another `kit`.
 
 ## Documents
 
