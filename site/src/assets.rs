@@ -156,6 +156,13 @@ mod tests {
         assert_eq!(on_disk, embedded);
     }
 
+    /// Emphasis in a heading is a colour, never italics: only the font file itself is called italic.
+    #[test]
+    fn headings_stand_upright() {
+        assert_eq!(CSS.matches("font-style: italic").count(), 1);
+        assert!(CSS.contains(".ls-hero h1 span { color: var(--ls-spot); }"));
+    }
+
     #[test]
     fn serving() {
         assert!(serve(&format!("{}/logos-site.css", dir())).is_some());
