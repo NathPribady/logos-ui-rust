@@ -68,6 +68,11 @@ shared pieces use `ls-`. It may set `--ls-print-note` to the line that stands fo
 The reader expects the site to answer its door only with the reader's header (`x-ls-reader: 1`, or the site's own name
 given with `Reader::header`).
 
+**The top of a home page:** `<section class="ls-hero">` with an `ls-eyebrow`, an `<h1>Ensiklopedia <span>Perempuan</span></h1>`
+and an `ls-lead`. The name stands on one line, upright; the word in the `<span>` is red (leave the space between the two
+words outside or inside it, but do write it). The name grows to the width of its column, up to 83 pixels. A name of more
+than about fourteen letters needs its width in the site's own stylesheet, in ems: `.ls-hero h1 { --ls-h1-em: 10.8; }`.
+
 ## Documents
 
 A PDF never reaches a browser. `Reader::door("/izin/<id>")` asks the site's door, and the site answers with
