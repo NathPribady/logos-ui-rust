@@ -39,5 +39,6 @@ pub mod robots;
 pub mod search;
 pub mod shell;
 pub mod text;
+pub mod today;
 
 pub use shell::{lost, Link, Page, Site};
