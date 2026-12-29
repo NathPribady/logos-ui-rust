@@ -127,11 +127,10 @@ fn shell(current: &str, main: Markup) -> Markup {
         .class("docs-search")
         .attr("aria-keyshortcuts", "Control+K Meta+K")
         .opens("docs-search");
-    let navbar = Navbar::new(()).label("Site").brand((SidebarTrigger::new(), NavBrand::new(nav::href(""), "Logos UI").logo(el("img").attr("src", "./logo.png").attr("width", "28").attr("height", "28").attr("alt", "")))).end((
-        search,
-        el("a").class("lg-btn docs-github").attr("data-variant", "ghost").attr("data-size", "sm").attr("href", REPO).child("GitHub"),
-        ThemeToggle::new(),
-    ));
+    let navbar = Navbar::new(())
+        .label("Site")
+        .brand((SidebarTrigger::new(), NavBrand::new(nav::href(""), "").logo(el("img").class("docs-logo").attr("src", "./logos.svg").attr("width", "55").attr("height", "24").attr("alt", "Logos UI"))))
+        .end((search, el("a").class("lg-btn docs-github").attr("data-variant", "ghost").attr("data-size", "sm").attr("href", REPO).child("GitHub"), ThemeToggle::new()));
     let footer = el("footer")
         .class("docs-footer")
         .child(el("p").child(("Logos UI is open source under the MIT licence. Used for Logos ID websites. ", Link::new(REPO, "Source on GitHub"), ".")))
@@ -149,9 +148,9 @@ fn shell(current: &str, main: Markup) -> Markup {
 
 fn head() -> Markup {
     (
-        el("meta").attr("name", "theme-color").attr("content", "#e92063"),
-        el("link").attr("rel", "icon").attr("href", "./favicon.ico").attr("sizes", "any"),
-        el("link").attr("rel", "icon").attr("type", "image/png").attr("sizes", "32x32").attr("href", "./icon-32.png"),
+        el("meta").attr("name", "theme-color").attr("content", "#ed166b"),
+        el("link").attr("rel", "icon").attr("href", "./favicon.ico?v=2").attr("sizes", "any"),
+        el("link").attr("rel", "icon").attr("type", "image/png").attr("sizes", "32x32").attr("href", "./icon-32.png?v=2"),
         el("link").attr("rel", "apple-touch-icon").attr("href", "./icon-180.png"),
         el("link").attr("rel", "preconnect").attr("href", "https://fonts.googleapis.com"),
         el("link").attr("rel", "preconnect").attr("href", "https://fonts.gstatic.com").attr("crossorigin", true),
