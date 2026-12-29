@@ -37,6 +37,16 @@ Open `docs/dist/index.html` through any static file server.
 8. **Docs.** Add or update the page in `docs/src/pages`. The code of each example is shown to readers as it is written there. Document new events and functions on the “Script and events” page.
 9. **A browser test** in `scripts/e2e` for anything interactive: operate it by mouse, by keyboard and, where it matters, by touch.
 
+## Branches
+
+`main` is always releasable: its checks are green and its documentation is live. Nothing is committed to it directly.
+
+1. Start a branch from `main`, named after the change: `fix-…`, `design-…`, `docs-…`.
+2. Commit all of the change there, then open one pull request. The checks run on it.
+3. Merge when they are green, and delete the branch.
+
+A release is a tag on `main` (`v1.0.0`), see `.github/workflows/release.yml`.
+
 ## Before opening a pull request
 
 ```bash
