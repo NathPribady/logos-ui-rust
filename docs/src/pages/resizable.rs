@@ -9,7 +9,7 @@ pub fn page() -> Page {
         .demo("vertical", "Stacked", "", vertical)
         .a11y(&[
             "The divider is a focusable separator (the WAI-ARIA window splitter): it exposes its position as a percentage and has a name.",
-            "Its visible line is thin, but the grab area is 17 pixels wide, with a grip that shows on hover and focus.",
+            "Its visible line is thin, but the grab area is 24 pixels wide, with a grip that shows on hover and focus.", "Nothing has to be dragged: a press moves the divider by 10%, and turns around at the limits (WCAG 2.5.7).",
         ])
         .keyboard(&[("← / → (↑ / ↓ when stacked)", "Moves the divider by 2%"), ("Shift + arrow", "Moves it by 10%"), ("Home / End", "Moves it to its minimum or maximum")])
 }
