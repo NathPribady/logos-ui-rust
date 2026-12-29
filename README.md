@@ -174,6 +174,17 @@ let html = locale::with(&locale::ID, || Document::new("Arsip").assets("/assets")
 
 The script finds components by their class names, also in markup that arrives after the page has loaded, so there is nothing to call. Components report what happens with events such as `lg:change`, `lg:select` and `lg:page`, and `window.LogosUI` offers the few functions a page needs: `open`, `close`, `toast`, `setTheme`, `map`, `lightbox` and others. [Script and events](https://nathpribady.github.io/logos-ui-rust/scripting.html) lists them all.
 
+## Names
+
+The same idea has the same name in every component, and in the [React library](https://github.com/NathPribady/logos-ui-react) (`value_format` here is `valueFormat` there):
+
+- `tone` is the meaning of a colour (success, warning, danger), `variant` the way a component is drawn, `size` its size in steps.
+- `actions` holds buttons and links, `title_level` sets the heading level, `title_hidden`, `label_hidden` and `legend_hidden` keep a text for screen readers only.
+- What is on by default is switched off with `no_…` (a part left out: `no_dots`) or `not_…` (a quality: `not_sticky`).
+- In a script, `LogosUI.set…` changes something on the page: `setTheme`, `setPage`, `setLoading`.
+
+From 1.0 on these stay as they are until the next major version: component and method names, the `lg:…` events, `LogosUI`, the `data-lg-…` attributes in the documentation, the `--lg-*` variables, and the class of each component (`.lg-card`). The parts inside a component (`.lg-card__title`) and its markup may change in a minor version. The [changelog](CHANGELOG.md) lists what changed on the way to 1.0.
+
 ## Development
 
 The crate needs only Rust. The scripts that build its embedded files and check the documentation in a browser need Node 22 and Chrome.
