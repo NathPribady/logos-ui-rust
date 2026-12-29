@@ -176,6 +176,44 @@ li:has(> .ls-phone) { display: none; }
 .ls-names a:hover { color: var(--ls-spot); text-decoration: underline; text-underline-offset: 3px; }
 .ls-names span { flex: none; color: var(--ls-muted); font-size: var(--lg-text-sm); font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) { .ls-names { columns: 2; column-gap: var(--lg-space-6); font-size: var(--lg-text-sm); } .ls-names a { gap: var(--lg-space-2); padding: var(--lg-space-3) 0; overflow-wrap: anywhere; } }
+/* A few words under a map, a chart or numbers. */
+.ls-part > .ls-note { max-width: 46rem; margin: var(--lg-space-5) 0 0; }
+/* A few large numbers in a row (`home::figures`). */
+.ls-figures { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--lg-space-6) var(--ls-space-column); grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+.ls-figures strong { display: block; font-family: var(--ls-serif); font-size: var(--ls-h2); font-weight: 600; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.ls-figures[data-n="5"] { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.ls-figures[data-n="5"] strong { font-size: var(--lg-text-xl); }
+.ls-figures span { display: block; margin-top: var(--lg-space-1); color: var(--ls-muted); line-height: 1.5; }
+.ls-figures a { display: block; color: inherit; text-decoration: none; }
+.ls-figures a:hover strong { color: var(--ls-spot); }
+.ls-figures a:hover span { text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 979px) { .ls-figures[data-n="5"] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .ls-figures, .ls-figures[data-n] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--lg-space-5); } .ls-figures strong { font-size: var(--lg-text-xl); } .ls-figures[data-n="5"] strong { font-size: var(--lg-text-lg); } }
+/* How much there is of each period (`home::columns`): columns, rows on phones. */
+.ls-columns { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--lg-space-3); }
+.ls-columns li > * { display: grid; grid-template-rows: auto 1fr auto; height: 220px; color: inherit; text-align: center; text-decoration: none; }
+.ls-columns b { order: 1; align-self: end; font-weight: 500; font-size: var(--lg-text-sm); font-variant-numeric: tabular-nums; }
+.ls-columns i { order: 2; align-self: end; justify-self: center; width: min(100%, 72px); height: var(--part); min-height: 2px; margin-top: var(--lg-space-1); border-radius: var(--lg-radius-sm) var(--lg-radius-sm) 0 0; background: var(--ls-spot); }
+.ls-columns .ls-columns__name { order: 3; padding-top: var(--lg-space-2); border-top: 1px solid var(--ls-rule); color: var(--ls-muted); font-size: var(--lg-text-sm); line-height: 1.35; }
+.ls-columns a:hover .ls-columns__name { color: var(--ls-spot); text-decoration: underline; text-underline-offset: 3px; }
+.ls-columns a:hover i { background: var(--ls-spot-hover); }
+@media (max-width: 760px) {
+  .ls-columns { grid-auto-flow: row; gap: 0; }
+  .ls-columns li > * { grid-template: none / minmax(7.5rem, 38%) minmax(0, 1fr) 3rem; gap: var(--lg-space-3); align-items: center; height: auto; min-height: 44px; padding-block: var(--lg-space-1); text-align: left; }
+  .ls-columns .ls-columns__name { order: 1; padding: 0; border: 0; color: inherit; }
+  .ls-columns i { align-self: center; justify-self: start; width: var(--part); min-width: 2px; height: 12px; min-height: 0; margin: 0; border-radius: var(--lg-radius-sm); }
+  .ls-columns b { order: 3; align-self: center; text-align: right; }
+}
+/* Dates that carry a story (`home::dates`): along a line, down it on phones. */
+.ls-dates { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--lg-space-8) 0; grid-template-columns: repeat(auto-fit, minmax(max(210px, 23%), 1fr)); }
+.ls-dates li { position: relative; padding: var(--lg-space-5) var(--ls-space-column) 0 0; border-top: 1px solid var(--ls-rule); }
+.ls-dates li::before { content: ""; position: absolute; top: -6px; left: 0; width: 11px; height: 11px; border-radius: var(--lg-radius-full); background: var(--ls-spot); }
+.ls-dates a { display: flex; flex-direction: column; gap: var(--lg-space-1); color: inherit; text-decoration: none; }
+.ls-dates small { color: var(--ls-muted); font-size: var(--lg-text-sm); font-variant-numeric: tabular-nums; }
+.ls-dates strong { font-family: var(--ls-serif); font-size: var(--lg-text-xl); font-weight: 600; line-height: 1.3; }
+.ls-dates span { color: var(--ls-muted); line-height: 1.55; }
+.ls-dates a:hover strong { color: var(--ls-spot); }
+@media (max-width: 760px) { .ls-dates { grid-template-columns: minmax(0, 1fr); gap: 0; } .ls-dates li { padding: 0 0 var(--lg-space-6) var(--lg-space-6); border-top: 0; border-left: 1px solid var(--ls-rule); } .ls-dates li::before { top: 5px; left: -6px; } .ls-dates li:last-child { padding-bottom: 0; } }
 /* Page numbers under a long list, and which entries are shown. */
 .ls-pages { display: flex; flex-direction: column; align-items: center; gap: var(--lg-space-2); margin-top: var(--lg-space-8); }
 .ls-pages p { margin: 0; color: var(--ls-muted); font-size: var(--lg-text-sm); font-variant-numeric: tabular-nums; }
