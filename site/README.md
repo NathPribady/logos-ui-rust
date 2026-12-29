@@ -147,6 +147,10 @@ let jpeg = render(&card, &[]);
 `Art::Cover` and `Art::Covers` take the names of stored images; read `card.keys()` and pass their bytes. Serve the
 picture with `cross-origin-resource-policy: cross-origin` and keep it at the edge.
 
+## Long lists
+
+Every list that can grow comes in numbered pages: `pages::Pages::new(req.q("hal"), total, per)`, its `range()` and its `nav("/daftar?hal={page}")`. 20 rows with a summary, 24 covers or cards, 60 bare names. No "load more", and nothing that loads while somebody scrolls: a reader wants to see how much there is, come back to the same place, and reach the foot of the page.
+
 ## Home pages
 
 A home page answers two questions: what is this, and where do I begin? Every site answers them in the same order, so that a reader who knows one site knows them all:
