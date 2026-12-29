@@ -59,6 +59,10 @@ a { color: var(--ls-ink); }
 .ls-main { min-height: 60vh; padding-block: clamp(20px, 3vw, 32px) var(--ls-space-part); }
 /* A coloured band at the end meets the footer. */
 .ls-main:has(> .ls-band:last-child) { padding-bottom: 0; }
+/* A long address breaks instead of pushing the page sideways. */
+main { overflow-wrap: break-word; }
+/* 12 px is the smallest text, also in a small badge. */
+.lg-badge[data-size="sm"] { font-size: var(--lg-text-xs); }
 .ls-muted { color: var(--ls-muted); }
 .ls-note { color: var(--ls-muted); font-size: var(--lg-text-sm); margin: var(--lg-space-2) 0 0; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
@@ -72,6 +76,8 @@ a { color: var(--ls-ink); }
 .lg-navbar__link.ls-nav-dukung { color: var(--ls-spot); font-weight: 600; }
 /* .ls-phone: only in the phone menu; .ls-desk: only in the bar on larger screens. */
 li:has(> .ls-phone) { display: none; }
+.lg-navbar__end .ls-account { width: 40px; min-width: 40px; height: 40px; }
+.lg-navbar__end .ls-account > svg { width: 22px; height: 22px; }
 .ls-menu-end { display: flex; flex-wrap: wrap; gap: 8px; }
 /* Between the phone menu and a wide screen the network menu steps aside (it is in the footer too). */
 @media (min-width: 1024px) and (max-width: 1199px) { .lg-navbar__nav > .ls-network { display: none; } }
@@ -213,11 +219,25 @@ mark { background: #fbe9a6; color: inherit; padding: 0 1px; border-radius: var(-
 .ls-item__by { margin: 0; color: var(--ls-muted); }
 .ls-item__head .ls-lead { margin-top: var(--lg-space-3); }
 .ls-badges { display: flex; flex-wrap: wrap; gap: var(--lg-space-2); }
+/* Two columns: the document in the article, what is known about it in the aside, both from the same height.
+   A video, a picture or a short text goes into the article, so that the facts stand beside it and nothing stays empty;
+   only the frame of the reader, which needs the whole width, stands above. */
 .ls-item { display: grid; gap: var(--ls-space-column); grid-template-columns: minmax(0, 1fr); margin-top: var(--lg-space-2); }
 @media (min-width: 1040px) { .ls-item { grid-template-columns: minmax(0, 1fr) 360px; } }
 .ls-aside-title { font-size: var(--lg-text-xl); margin: 0 0 var(--lg-space-2); }
 .ls-item aside { display: grid; gap: var(--lg-space-5); align-content: start; }
-.ls-item aside .lg-dl { overflow-wrap: anywhere; font-size: var(--lg-text-sm); }
+.ls-item aside > .ls-aside-title { margin: 0 0 calc(-1 * var(--lg-space-2)); }
+.ls-item article { min-width: 0; }
+.ls-item article > :last-child { margin-bottom: 0; }
+/* The facts are compact: each name beside its value. */
+.ls-item aside .lg-dl { overflow-wrap: anywhere; font-size: var(--lg-text-sm); gap: var(--lg-space-2); }
+.ls-item aside .lg-dl__row { display: grid; grid-template-columns: 6.5rem minmax(0, 1fr); gap: 0 var(--lg-space-3); align-items: baseline; }
+/* A line that opens to say more. */
+.ls-fold > summary { display: inline-flex; align-items: center; gap: var(--lg-space-2); min-height: 24px; list-style: none; cursor: pointer; font-size: var(--lg-text-sm); color: var(--ls-spot); }
+.ls-fold > summary::-webkit-details-marker { display: none; }
+.ls-fold > summary::before { content: ""; flex: none; width: 6px; height: 6px; margin: 0 3px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); }
+.ls-fold[open] > summary::before { transform: rotate(45deg); }
+.ls-fold > summary:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ls-find { display: block; margin: 0 0 var(--lg-space-6); }
 .ls-find__row { display: flex; gap: var(--lg-space-2); margin-top: var(--lg-space-2); max-width: 36rem; }
 .ls-find__row .lg-input { flex: 1; min-width: 0; }
