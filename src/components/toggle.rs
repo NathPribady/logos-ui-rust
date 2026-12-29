@@ -48,7 +48,7 @@ impl Render for Toggle {
     fn render_to(&self, out: &mut String) {
         el("button")
             .attr("type", "button")
-            .tf("aria-pressed", self.pressed)
+            .state("aria-pressed", self.pressed)
             .class("lg-toggle")
             .attr("data-variant", self.variant)
             .attr("data-size", self.size)
@@ -159,7 +159,7 @@ impl Render for SegmentedControl {
                 el("button")
                     .attr("type", "button")
                     .attr("role", "radio")
-                    .tf("aria-checked", on)
+                    .state("aria-checked", on)
                     .attr("aria-label", o.aria_label.as_deref())
                     .attr("tabindex", if on { "0" } else { "-1" })
                     .attr("disabled", o.disabled)
@@ -219,7 +219,7 @@ impl Render for ToggleGroup {
                 let on = self.value.contains(&o.value);
                 el("button")
                     .attr("type", "button")
-                    .tf("aria-pressed", on)
+                    .state("aria-pressed", on)
                     .attr("aria-label", o.aria_label.as_deref())
                     .attr("disabled", o.disabled)
                     .attr("data-lg-value", o.value.as_str())
@@ -295,7 +295,7 @@ impl Render for Chip {
             return shared(el("a").attr("href", href)).child(inner).render_to(out);
         }
         if let Some(selected) = self.selected {
-            return shared(el("button").attr("type", "button").tf("aria-pressed", selected).attr("disabled", self.disabled))
+            return shared(el("button").attr("type", "button").state("aria-pressed", selected).attr("disabled", self.disabled))
                 .child(inner)
                 .child(self.name.as_deref().map(|name| form_value(name, self.value.as_deref().unwrap_or("on"), selected)))
                 .render_to(out);

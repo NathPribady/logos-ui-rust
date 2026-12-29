@@ -186,7 +186,7 @@ component! {
         /// Side of the element the tooltip opens on. It flips when there is no room.
         side: Side = Side::Top,
         /// Delay before showing on hover, in milliseconds.
-        delay: u32 = 300,
+        open_delay: u32 = 300,
     }
 }
 
@@ -208,7 +208,7 @@ impl Render for Tooltip {
             .attr("hidden", true)
             .attr("data-lg-layer", "tooltip")
             .attr("data-lg-side", self.side)
-            .attr("data-lg-delay", (self.delay != 300).then_some(self.delay))
+            .attr("data-lg-delay", (self.open_delay != 300).then_some(self.open_delay))
             .attrs(&self.attrs)
             .child(&self.content);
         unpacked(tip).render_to(out);

@@ -18,7 +18,7 @@ component! {
         /// Page-level actions: share, save, edit.
         actions: Markup,
         /// Heading level of the title: 1 or 2.
-        level: u8 = 1,
+        title_level: u8 = 1,
     }
 }
 
@@ -39,7 +39,7 @@ impl Render for PageHeader {
                 el("div")
                     .class("lg-pagehead__main")
                     .child((!self.eyebrow.is_empty()).then(|| el("p").class("lg-pagehead__eyebrow").child(&self.eyebrow)))
-                    .child(el(heading_tag(self.level, 1, 2)).class("lg-heading").attr("data-size", "lg").child(&self.title))
+                    .child(el(heading_tag(self.title_level, 1, 2)).class("lg-heading").attr("data-size", "lg").child(&self.title))
                     .child((!self.lead.is_empty()).then(|| el("p").class("lg-pagehead__lead").child(&self.lead))),
             )
             .child((!self.meta.is_empty()).then(|| el("div").class("lg-pagehead__meta").child(&self.meta)))
@@ -57,9 +57,9 @@ component! {
         /// A sentence under the heading.
         description: Markup,
         /// A link or button at the trailing edge, typically "See all".
-        action: Markup,
+        actions: Markup,
         /// Heading level of the title, 2 to 4, to fit the page outline.
-        level: u8 = 2,
+        title_level: u8 = 2,
         /// Id for the heading, to label the section with `aria-labelledby`.
         heading_id: Option<String>,
     }
@@ -74,7 +74,7 @@ impl SectionHeader {
 
 impl Render for SectionHeader {
     fn render_to(&self, out: &mut String) {
-        let level = self.level.clamp(2, 4);
+        let level = self.title_level.clamp(2, 4);
         el("div")
             .class("lg-sechead")
             .attrs(&self.attrs)
@@ -84,7 +84,7 @@ impl Render for SectionHeader {
                     .child(el(heading_tag(level, 2, 4)).attr("id", self.heading_id.as_deref()).class("lg-heading").attr("data-size", if level == 2 { "md" } else { "sm" }).child(&self.title))
                     .child((!self.description.is_empty()).then(|| el("p").class("lg-sechead__desc").child(&self.description))),
             )
-            .child((!self.action.is_empty()).then(|| el("div").class("lg-sechead__action").child(&self.action)))
+            .child((!self.actions.is_empty()).then(|| el("div").class("lg-sechead__action").child(&self.actions)))
             .render_to(out);
     }
 }

@@ -188,7 +188,7 @@ impl Render for AudioPlayer {
 #[derive(Clone, Debug)]
 pub struct GalleryImage {
     src: String,
-    thumb: Option<String>,
+    thumbnail: Option<String>,
     alt: String,
     caption: Markup,
 }
@@ -197,11 +197,11 @@ impl GalleryImage {
     /// A picture: the address of the full-size image, and a description of what is in it. The description
     /// is required: a caption rarely says what the picture shows.
     pub fn new(src: impl Into<String>, alt: impl Into<String>) -> Self {
-        GalleryImage { src: src.into(), thumb: None, alt: alt.into(), caption: Markup::default() }
+        GalleryImage { src: src.into(), thumbnail: None, alt: alt.into(), caption: Markup::default() }
     }
     /// A smaller file for the grid.
-    pub fn thumb(mut self, thumb: impl Into<String>) -> Self {
-        self.thumb = Some(thumb.into());
+    pub fn thumbnail(mut self, thumbnail: impl Into<String>) -> Self {
+        self.thumbnail = Some(thumbnail.into());
         self
     }
     /// Shown with the image in the viewer.
@@ -253,7 +253,7 @@ impl Render for Gallery {
                         .attr("data-lg-src", image.src.as_str())
                         .attr("data-lg-alt", image.alt.as_str())
                         .attr("data-lg-caption", (!image.caption.is_empty()).then(|| image.caption.as_str()))
-                        .child(el("img").attr("src", image.thumb.as_deref().unwrap_or(&image.src)).attr("alt", "").attr("loading", "lazy").attr("decoding", "async")),
+                        .child(el("img").attr("src", image.thumbnail.as_deref().unwrap_or(&image.src)).attr("alt", "").attr("loading", "lazy").attr("decoding", "async")),
                 )
             }))
             .render_to(out);

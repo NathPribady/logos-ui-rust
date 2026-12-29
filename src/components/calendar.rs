@@ -141,7 +141,7 @@ impl View<'_> {
         };
         let initial = anchor.unwrap_or(self.today).clamp_to(o.min, o.max);
         let first = self.month.unwrap_or(initial).start_of_month();
-        let in_view = |d: Date| (0..count).any(|i| first.add_months(i as i32).same_month(d));
+        let in_view = |d: Date| (0..count).any(|i| first.add_months(i as i32).is_same_month(d));
         // The tab stop must be a day that is on screen.
         let tab_stop = if in_view(initial) { initial } else { first };
         let dropdown = o.caption.unwrap_or(CaptionLayout::Dropdown) == CaptionLayout::Dropdown;
@@ -187,7 +187,7 @@ impl View<'_> {
                 let head = el("thead").child(el("tr").children((0..7).map(|i| el("th").attr("scope", "col").attr("abbr", l.weekdays[weekday(i)]).child(l.weekdays_short[weekday(i)]))));
                 let body = el("tbody").children(month.month_grid(week_start).into_iter().map(|week| {
                     el("tr").children(week.into_iter().map(|day| {
-                        let outside = !day.same_month(month);
+                        let outside = !day.is_same_month(month);
                         if outside && count > 1 {
                             return el("td").attr("role", "gridcell").attr("aria-hidden", "true");
                         }
@@ -267,7 +267,7 @@ component! {
         /// The month shown first. Defaults to the month the range starts in, or today's.
         month: Option<Date>,
         /// Months shown side by side: 1 or 2. Two collapse to one on narrow screens.
-        months: u32 = 1,
+        number_of_months: u32 = 1,
         [today: Option<Date> = None],
         [names: Option<(String, String)> = None],
         [options: CalendarOptions = CalendarOptions::default()],
@@ -292,7 +292,7 @@ impl Render for RangeCalendar {
         let range = self.value.unwrap_or_default();
         let today = self.today.or(range.from).unwrap_or(Date::from_days(0));
         let names = [self.names.as_ref().map(|n| n.0.as_str()), self.names.as_ref().map(|n| n.1.as_str())];
-        View { today, month: self.month, months: self.months, options: &self.options, chosen: Chosen::Range(range), names, attrs: &self.attrs }.render_to(out);
+        View { today, month: self.month, months: self.number_of_months, options: &self.options, chosen: Chosen::Range(range), names, attrs: &self.attrs }.render_to(out);
     }
 }
 

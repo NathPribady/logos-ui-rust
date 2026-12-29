@@ -1,5 +1,5 @@
 use super::button::ButtonType;
-use super::checkbox::Choice;
+use super::checkbox::ChoiceOption;
 use super::popover::{trigger_attrs, FloatAlign, Side};
 use super::toggle::form_value;
 use crate::html::{el, El, Markup, Render};
@@ -75,7 +75,7 @@ component! {
         icon: Markup,
         /// A keyboard shortcut shown at the trailing edge (display only).
         shortcut: Option<String>,
-        /// For destructive actions.
+        /// For danger actions.
         danger: bool,
         /// Renders the item as a link.
         href: Option<String>,
@@ -149,7 +149,7 @@ impl Render for MenuCheckboxItem {
         el("button")
             .attr("type", "button")
             .attr("role", "menuitemcheckbox")
-            .tf("aria-checked", self.checked)
+            .state("aria-checked", self.checked)
             .flag("aria-disabled", self.disabled)
             .attr("tabindex", "-1")
             .class("lg-menu__item")
@@ -171,7 +171,7 @@ component! {
         /// Value of the chosen item.
         value: String,
         /// The choices. `(value, label)` pairs work.
-        options: Vec<Choice>,
+        options: Vec<ChoiceOption>,
         /// Name sent with the form, with the chosen value.
         name: Option<String>,
     }
@@ -182,7 +182,7 @@ impl MenuRadioGroup {
     pub fn new<I>(value: impl Into<String>, options: I) -> Self
     where
         I: IntoIterator,
-        I::Item: Into<Choice>,
+        I::Item: Into<ChoiceOption>,
     {
         MenuRadioGroup::default().value(value).options(options)
     }
@@ -200,7 +200,7 @@ impl Render for MenuRadioGroup {
                 el("button")
                     .attr("type", "button")
                     .attr("role", "menuitemradio")
-                    .tf("aria-checked", checked)
+                    .state("aria-checked", checked)
                     .flag("aria-disabled", o.disabled)
                     .attr("tabindex", "-1")
                     .class("lg-menu__item")

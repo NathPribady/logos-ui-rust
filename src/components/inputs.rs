@@ -300,7 +300,7 @@ component! {
         /// Number of stars.
         max: u32 = 5,
         /// Shows the value without letting it be changed.
-        read_only: bool,
+        readonly: bool,
         /// Size of the stars.
         size: RatingSize = RatingSize::Md,
         /// Field name for form posts.
@@ -324,7 +324,7 @@ impl Render for Rating {
             RatingSize::Lg => 28,
         };
         let star = |on: bool| Icon::STAR.size(px).class("lg-rating__star").attr("data-on", on.then_some("true"));
-        if self.read_only {
+        if self.readonly {
             let text = fill(m.rating, &[("value", &num(self.value)), ("max", &self.max.to_string())]);
             // Half-way values round up, as in the React library.
             let filled = (self.value + 0.5).floor();

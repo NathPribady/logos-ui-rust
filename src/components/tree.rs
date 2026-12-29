@@ -100,7 +100,7 @@ impl Tree {
                     .attr("aria-posinset", (i + 1).to_string())
                     .attr("aria-setsize", nodes.len().to_string())
                     .attr("aria-expanded", branch.then_some(if open { "true" } else { "false" }))
-                    .tf("aria-selected", self.selected.as_deref() == Some(node.id.as_str()))
+                    .state("aria-selected", self.selected.as_deref() == Some(node.id.as_str()))
                     .attr("aria-disabled", node.disabled.then_some("true"))
                     .class("lg-tree__item")
                     .child(row)

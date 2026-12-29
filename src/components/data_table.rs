@@ -26,7 +26,7 @@ fn plain_text(markup: &Markup) -> String {
 
 /// One column of a [`DataTable`].
 #[derive(Clone, Debug)]
-pub struct Column {
+pub struct DataTableColumn {
     key: String,
     header: String,
     sortable: bool,
@@ -35,10 +35,10 @@ pub struct Column {
     searchable: bool,
 }
 
-impl Column {
+impl DataTableColumn {
     /// A column with a key that is unique in the table, and its heading.
     pub fn new(key: impl Into<String>, header: impl Into<String>) -> Self {
-        Column { key: key.into(), header: header.into(), sortable: false, numeric: false, width: None, searchable: true }
+        DataTableColumn { key: key.into(), header: header.into(), sortable: false, numeric: false, width: None, searchable: true }
     }
     /// Lets people sort by this column.
     pub fn sortable(mut self, sortable: bool) -> Self {
@@ -50,7 +50,7 @@ impl Column {
         self.numeric = numeric;
         self
     }
-    /// Column width: a number of pixels or any CSS length.
+    /// DataTableColumn width: a number of pixels or any CSS length.
     pub fn width(mut self, width: impl Into<Length>) -> Self {
         self.width = Some(width.into());
         self
@@ -72,18 +72,18 @@ enum SortValue {
 /// One cell of a [`DataTable`]: what it shows, and the value it is sorted and filtered by.
 ///
 /// Text, numbers and dates convert into cells by themselves: numbers and dates are written the way the
-/// locale writes them and sorted by their value. Use [`Cell::new`] for anything else, such as a badge.
+/// locale writes them and sorted by their value. Use [`DataTableCell::new`] for anything else, such as a badge.
 #[derive(Clone, Debug)]
-pub struct Cell {
+pub struct DataTableCell {
     content: Markup,
     value: Option<SortValue>,
 }
 
-impl Cell {
-    /// A cell with custom content. It is sorted by its text unless [`value`](Cell::value) or
-    /// [`number`](Cell::number) says otherwise.
+impl DataTableCell {
+    /// A cell with custom content. It is sorted by its text unless [`value`](DataTableCell::value) or
+    /// [`number`](DataTableCell::number) says otherwise.
     pub fn new(content: impl Render) -> Self {
-        Cell { content: content.render(), value: None }
+        DataTableCell { content: content.render(), value: None }
     }
     /// The text this cell is sorted and filtered by, when it differs from what the cell shows.
     pub fn value(mut self, value: impl Into<String>) -> Self {
@@ -104,39 +104,39 @@ impl Cell {
     }
 }
 
-impl From<&str> for Cell {
+impl From<&str> for DataTableCell {
     fn from(text: &str) -> Self {
-        Cell::new(text)
+        DataTableCell::new(text)
     }
 }
-impl From<String> for Cell {
+impl From<String> for DataTableCell {
     fn from(text: String) -> Self {
-        Cell::new(text)
+        DataTableCell::new(text)
     }
 }
-impl From<Markup> for Cell {
+impl From<Markup> for DataTableCell {
     fn from(content: Markup) -> Self {
-        Cell { content, value: None }
+        DataTableCell { content, value: None }
     }
 }
-impl From<Date> for Cell {
+impl From<Date> for DataTableCell {
     /// Written as the locale writes short dates, sorted by the date itself.
     fn from(date: Date) -> Self {
-        Cell::new(locale::current().date_input(date)).value(date.to_string())
+        DataTableCell::new(locale::current().date_input(date)).value(date.to_string())
     }
 }
-impl<T: Into<Cell>> From<Option<T>> for Cell {
+impl<T: Into<DataTableCell>> From<Option<T>> for DataTableCell {
     /// `None` is an empty cell; empty cells sort last.
     fn from(value: Option<T>) -> Self {
-        value.map(Into::into).unwrap_or(Cell { content: Markup::default(), value: None })
+        value.map(Into::into).unwrap_or(DataTableCell { content: Markup::default(), value: None })
     }
 }
 macro_rules! number_cells {
     ($($t:ty)*) => {$(
-        impl From<$t> for Cell {
+        impl From<$t> for DataTableCell {
             /// Written with the locale's separators, sorted by the number itself.
             fn from(n: $t) -> Self {
-                Cell::new(locale::current().number(n as f64)).number(n as f64)
+                DataTableCell::new(locale::current().number(n as f64)).number(n as f64)
             }
         }
     )*};
@@ -145,18 +145,18 @@ number_cells!(i32 i64 u32 u64 usize f64);
 
 /// One row of a [`DataTable`].
 #[derive(Clone, Debug)]
-pub struct DataRow {
+pub struct DataTableRow {
     id: String,
-    cells: Vec<Cell>,
+    cells: Vec<DataTableCell>,
 }
 
-impl DataRow {
+impl DataTableRow {
     /// A row with a stable id, used for selection. Add one cell per column, in the order of the columns.
     pub fn new(id: impl Into<String>) -> Self {
-        DataRow { id: id.into(), cells: Vec::new() }
+        DataTableRow { id: id.into(), cells: Vec::new() }
     }
     /// Adds the next cell.
-    pub fn cell(mut self, cell: impl Into<Cell>) -> Self {
+    pub fn cell(mut self, cell: impl Into<DataTableCell>) -> Self {
         self.cells.push(cell.into());
         self
     }
@@ -218,9 +218,9 @@ component! {
         /// Shows the caption above the table instead of keeping it for screen readers only.
         caption_visible: bool,
         /// The columns, in order.
-        columns: Vec<Column>,
+        columns: Vec<DataTableColumn>,
         /// The data, one row per record.
-        rows: Vec<DataRow>,
+        rows: Vec<DataTableRow>,
         /// Key of the column that identifies a row; written as its row header. Defaults to the first column.
         row_header: Option<String>,
         /// Shows a search box that filters rows.
@@ -284,7 +284,7 @@ component! {
 
 impl DataTable {
     /// A table with its caption and columns. Add the rows with [`rows`](DataTable::rows).
-    pub fn new(caption: impl Into<String>, columns: impl IntoIterator<Item = Column>) -> Self {
+    pub fn new(caption: impl Into<String>, columns: impl IntoIterator<Item = DataTableColumn>) -> Self {
         DataTable::default().caption(caption).columns(columns)
     }
     /// The sort to begin with: a column key and a direction.
@@ -301,10 +301,10 @@ impl Render for DataTable {
         let header_at = self.columns.iter().position(|c| Some(c.key.as_str()) == header_key);
         let column_of = |key: &str| self.columns.iter().position(|c| c.key == key);
         // Rows in the order they are shown, each with its place in the data.
-        let mut order: Vec<(usize, &DataRow)> = self.rows.iter().enumerate().collect();
+        let mut order: Vec<(usize, &DataTableRow)> = self.rows.iter().enumerate().collect();
         let sort_at = self.sorted.as_ref().and_then(|(key, _)| column_of(key));
         if let (false, Some(at), Some((_, direction))) = (self.manual, sort_at, &self.sorted) {
-            let value = |row: &DataRow| row.cells.get(at).map(Cell::sort_value).filter(|v| *v != SortValue::Text(String::new()));
+            let value = |row: &DataTableRow| row.cells.get(at).map(DataTableCell::sort_value).filter(|v| *v != SortValue::Text(String::new()));
             order.sort_by(|a, b| match (value(a.1), value(b.1)) {
                 // Empty values go last, either way.
                 (None, None) => Ordering::Equal,
@@ -415,10 +415,10 @@ impl Render for DataTable {
         let body = order.iter().enumerate().map(|(i, (index, row))| {
             let on = self.selected.contains(&row.id);
             let shown = on_page(i);
-            let head_text = header_at.and_then(|at| row.cells.get(at)).map(Cell::text).unwrap_or_else(|| row.id.clone());
+            let head_text = header_at.and_then(|at| row.cells.get(at)).map(DataTableCell::text).unwrap_or_else(|| row.id.clone());
             let mut tr = el("tr").attr("data-lg-row", row.id.as_str()).attr("data-lg-i", (sort_at.is_some() && !self.manual).then_some(*index)).attr("hidden", !shown).attr("data-lg-kept", !shown);
             if self.selectable {
-                tr = tr.tf("aria-selected", on).flag("data-selected", on).child(el("td").class("lg-datatable__check").child({
+                tr = tr.state("aria-selected", on).flag("data-selected", on).child(el("td").class("lg-datatable__check").child({
                     let mut check = Checkbox::new("").attr("aria-label", format!("{}: {}", m.select_row, head_text)).checked(on);
                     if let Some(name) = &self.select_name {
                         check = check.name(name.as_str()).value(row.id.as_str());
@@ -506,7 +506,7 @@ mod tests {
 
     #[test]
     fn a_stacked_table_offers_a_sort_control() {
-        let table = |stack: bool| DataTable::new("Records", [Column::new("title", "Title").sortable(true), Column::new("pages", "Pages")]).rows([DataRow::new("a").cell("A").cell(3)]).sort("title", Sort::Descending).stack(stack);
+        let table = |stack: bool| DataTable::new("Records", [DataTableColumn::new("title", "Title").sortable(true), DataTableColumn::new("pages", "Pages")]).rows([DataTableRow::new("a").cell("A").cell(3)]).sort("title", Sort::Descending).stack(stack);
         let html = table(true).render().into_string();
         assert!(html.contains("<label class=\"lg-datatable__sort\"><span>Sort by</span>"), "{html}");
         assert!(html.contains("<option value=\"title:ascending\">Title, ascending</option><option selected value=\"title:descending\">Title, descending</option>"), "{html}");

@@ -25,7 +25,7 @@ pub(crate) fn format_value(format: &Option<Formatter>, value: f64) -> String {
 
 choices! {
     /// How a sparkline draws its values.
-    pub enum SparkType { Line = "line", Area = "area", Bar = "bar" }
+    pub enum SparklineKind { Line = "line", Area = "area", Bar = "bar" }
 }
 
 component! {
@@ -36,7 +36,7 @@ component! {
         /// A text equivalent, for example "Visitors, last 12 months: rising from 1,200 to 3,400".
         label: String,
         /// A line, a filled area, or one bar per value.
-        kind: SparkType = SparkType::Line,
+        kind: SparklineKind = SparklineKind::Line,
         /// Width in pixels.
         width: f64 = 96.0,
         /// Height in pixels.
@@ -61,7 +61,7 @@ impl Render for Sparkline {
     fn render_to(&self, out: &mut String) {
         let (width, height, pad) = (self.width, self.height, 4.0);
         let data = &self.data;
-        let floor = if self.kind == SparkType::Line { f64::INFINITY } else { 0.0 };
+        let floor = if self.kind == SparklineKind::Line { f64::INFINITY } else { 0.0 };
         let lo = data.iter().copied().fold(floor, f64::min);
         let hi = data.iter().copied().fold(f64::NEG_INFINITY, f64::max);
         let y = scale_linear(lo, if hi == lo { lo + 1.0 } else { hi }, height - pad, pad);
@@ -77,7 +77,7 @@ impl Render for Sparkline {
             .attr("height", num(height))
             .attr("viewBox", format!("0 0 {} {}", num(width), num(height)))
             .attrs(&self.attrs);
-        if self.kind == SparkType::Bar {
+        if self.kind == SparklineKind::Bar {
             let bw = if data.is_empty() { 0.0 } else { (width - (data.len() - 1) as f64 * 2.0) / data.len() as f64 };
             svg = svg.children(data.iter().enumerate().map(|(i, v)| {
                 el("rect")
@@ -90,7 +90,7 @@ impl Render for Sparkline {
             }));
         } else {
             let end = points.last().copied();
-            if let (SparkType::Area, Some((ex, _))) = (self.kind, end) {
+            if let (SparklineKind::Area, Some((ex, _))) = (self.kind, end) {
                 svg = svg.child(el("path").attr("d", format!("{line}L{} {}L{} {}Z", fixed(ex, 1), num(height - pad), num(pad), num(height - pad))).style("fill", color).style("opacity", "0.14"));
             }
             svg = svg.child(el("path").attr("d", line).attr("fill", "none").attr("stroke-width", "2").attr("stroke-linejoin", "round").attr("stroke-linecap", "round").style("stroke", color));
@@ -148,7 +148,7 @@ component! {
         /// The value that fills the whole track. Defaults to the largest value.
         max: Option<f64>,
         /// Keeps the rows in the order given instead of sorting from largest to smallest.
-        unsorted: bool,
+        not_sorted: bool,
         /// Shows this many rows, then a "Show all" button.
         limit: Option<usize>,
         /// Numbers the rows.
@@ -178,7 +178,7 @@ impl BarList {
 impl Render for BarList {
     fn render_to(&self, out: &mut String) {
         let mut list: Vec<&BarListItem> = self.items.iter().collect();
-        if !self.unsorted {
+        if !self.not_sorted {
             list.sort_by(|a, b| b.value.partial_cmp(&a.value).unwrap_or(std::cmp::Ordering::Equal));
         }
         let top = self.max.unwrap_or_else(|| self.items.iter().map(|i| i.value).fold(1.0, f64::max));
@@ -257,9 +257,9 @@ component! {
         /// The parts, in a fixed order.
         segments: Vec<Segment>,
         /// Leaves out each part's share of the total beside its value.
-        hide_percent: bool,
+        no_percent: bool,
         /// Thickness of the bar in pixels.
-        size: u32 = 12,
+        thickness: u32 = 12,
         /// `Vertical` lists the legend one part per line.
         legend_orientation: Orientation = Orientation::Horizontal,
         [format: Option<Formatter> = None],
@@ -292,13 +292,13 @@ impl Render for SegmentedBar {
             .attr("aria-label", self.label.as_str())
             .class("lg-segbar")
             .attrs(&self.attrs)
-            .child(el("div").class("lg-segbar__bar").style("height", format!("{}px", self.size)).attr("aria-hidden", "true").children(
+            .child(el("div").class("lg-segbar__bar").style("height", format!("{}px", self.thickness)).attr("aria-hidden", "true").children(
                 self.segments.iter().enumerate().filter(|(_, s)| s.value > 0.0).map(|(i, s)| el("span").class("lg-segbar__seg").style("flex", format!("{} 0 0", num(s.value))).style("background", color(i, s))),
             ))
             .child(
                 Legend::new(self.segments.iter().enumerate().map(|(i, s)| {
                     let value = format_value(&self.format, s.value);
-                    LegendItem::new(s.label.as_str()).color(color(i, s)).value(if self.hide_percent { value } else { format!("{value} ({})", locale::current().percent(s.value.max(0.0) / total)) })
+                    LegendItem::new(s.label.as_str()).color(color(i, s)).value(if self.no_percent { value } else { format!("{value} ({})", locale::current().percent(s.value.max(0.0) / total)) })
                 }))
                 .orientation(self.legend_orientation),
             )

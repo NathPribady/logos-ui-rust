@@ -281,7 +281,7 @@ component! {
         /// Shown while the field is empty.
         placeholder: Option<String>,
         /// Sending is under way, or the other side is still answering: the send button becomes a stop
-        /// button, which sends `lg:stop`. Change it later with `LogosUI.busy(form, true)`.
+        /// button, which sends `lg:stop`. Change it later with `LogosUI.setBusy(form, true)`.
         busy: bool,
         /// The field cannot be used.
         disabled: bool,

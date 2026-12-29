@@ -86,17 +86,17 @@ impl Render for Checkbox {
 
 /// One option of a [`CheckboxGroup`] or [`RadioGroup`].
 #[derive(Clone, Debug, Default)]
-pub struct Choice {
+pub struct ChoiceOption {
     pub(crate) value: String,
     pub(crate) label: Markup,
     pub(crate) description: Markup,
     pub(crate) disabled: bool,
 }
 
-impl Choice {
+impl ChoiceOption {
     /// An option with the value the group reports and the text shown.
     pub fn new(value: impl Into<String>, label: impl Render) -> Self {
-        Choice { value: value.into(), label: label.render(), ..Choice::default() }
+        ChoiceOption { value: value.into(), label: label.render(), ..ChoiceOption::default() }
     }
     /// A secondary line under the label.
     pub fn description(mut self, description: impl Render) -> Self {
@@ -110,10 +110,10 @@ impl Choice {
     }
 }
 
-impl<V: Into<String>, L: Render> From<(V, L)> for Choice {
+impl<V: Into<String>, L: Render> From<(V, L)> for ChoiceOption {
     /// `(value, label)`.
     fn from((value, label): (V, L)) -> Self {
-        Choice::new(value, label)
+        ChoiceOption::new(value, label)
     }
 }
 
@@ -130,7 +130,7 @@ component! {
         /// The question being asked, rendered as the group's legend.
         label: Markup,
         /// The choices. `(value, label)` pairs work.
-        options: Vec<Choice>,
+        options: Vec<ChoiceOption>,
         /// Values of the boxes that are ticked.
         value: Vec<String>,
         /// Field name for form posts; each ticked box sends its value.
@@ -151,7 +151,7 @@ impl CheckboxGroup {
     pub fn new<I>(label: impl Render, options: I) -> Self
     where
         I: IntoIterator,
-        I::Item: Into<Choice>,
+        I::Item: Into<ChoiceOption>,
     {
         CheckboxGroup::default().label(label).options(options)
     }
@@ -249,7 +249,7 @@ component! {
         /// Shared field name; required for the browser's arrow-key navigation.
         name: String,
         /// The choices. `(value, label)` pairs work.
-        options: Vec<Choice>,
+        options: Vec<ChoiceOption>,
         /// Value of the chosen option.
         value: Option<String>,
         /// `Horizontal` lays the options out in a row that wraps.
@@ -270,7 +270,7 @@ impl RadioGroup {
     pub fn new<I>(label: impl Render, name: impl Into<String>, options: I) -> Self
     where
         I: IntoIterator,
-        I::Item: Into<Choice>,
+        I::Item: Into<ChoiceOption>,
     {
         RadioGroup::default().label(label).name(name).options(options)
     }
