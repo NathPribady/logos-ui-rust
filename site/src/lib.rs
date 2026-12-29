@@ -33,6 +33,7 @@ pub mod mix;
 pub mod network;
 #[cfg(feature = "og")]
 pub mod og;
+pub mod pages;
 pub mod reader;
 pub mod robots;
 pub mod search;
