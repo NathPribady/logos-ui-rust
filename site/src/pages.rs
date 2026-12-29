@@ -46,7 +46,7 @@ impl Pages {
     }
 }
 
-fn thousands(n: usize) -> String {
+pub(crate) fn thousands(n: usize) -> String {
     let digits = n.to_string().into_bytes();
     let groups: Vec<String> = digits.rchunks(3).rev().map(|g| String::from_utf8_lossy(g).into_owned()).collect();
     groups.join(".")
