@@ -38,9 +38,9 @@ fn multiple() -> Markup {
         Some(620),
         Accordion::new()
             .multiple(true)
-            .heading_level(3)
+            .title_level(3)
             .item("a", "Several panels can be open at once", "With multiple, opening one panel leaves the others as they are.")
-            .item("b", "Headings set the outline", "headingLevel chooses the heading element around each button."),
+            .item("b", "Headings set the outline", "titleLevel chooses the heading element around each button."),
     )
     .render()
 }

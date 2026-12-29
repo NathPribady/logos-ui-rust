@@ -4,7 +4,7 @@ use logosid_ui::prelude::*;
 
 pub fn page() -> Page {
     Page::new("Line chart", "Shows change over time. A crosshair reads every series at one position, and missing values leave a gap instead of a guess.")
-        .components(&["LineChart", "Series"])
+        .components(&["LineChart", "ChartSeries"])
         .demo("lines", "Two series", "", lines)
         .demo("area", "Area, with markers", "With twelve points or fewer, every point gets a marker.", area)
         .demo("gaps", "Missing values", "", gaps)
@@ -25,7 +25,7 @@ fn lines() -> Markup {
         "Records and photographs received per year",
         "Year",
         YEARS.iter().map(|y| y.0),
-        [Series::new("Records", YEARS.iter().map(|y| y.1)), Series::new("Photographs", YEARS.iter().map(|y| y.2))],
+        [ChartSeries::new("Records", YEARS.iter().map(|y| y.1)), ChartSeries::new("Photographs", YEARS.iter().map(|y| y.2))],
     )
     .description("Sample data.")
     .render()
@@ -33,14 +33,14 @@ fn lines() -> Markup {
 
 fn area() -> Markup {
     let years = &YEARS[..12];
-    LineChart::new("Records received per year", "Year", years.iter().map(|y| y.0), [Series::new("Records", years.iter().map(|y| y.1))]).area(true).height(220).render()
+    LineChart::new("Records received per year", "Year", years.iter().map(|y| y.0), [ChartSeries::new("Records", years.iter().map(|y| y.1))]).area(true).height(220).render()
 }
 
 fn gaps() -> Markup {
     // `None` where there is no number: the line stops there instead of dropping to zero.
     let years = &YEARS[..20];
     let records = years.iter().enumerate().map(|(i, y)| if (8..=10).contains(&i) { None } else { Some(y.1) });
-    LineChart::new("Records received per year, with missing years", "Year", years.iter().map(|y| y.0), [Series::new("Records", records)])
+    LineChart::new("Records received per year, with missing years", "Year", years.iter().map(|y| y.0), [ChartSeries::new("Records", records)])
         .description("No counts survive for 1958 to 1960, so the line stops and starts again.")
         .height(220)
         .render()

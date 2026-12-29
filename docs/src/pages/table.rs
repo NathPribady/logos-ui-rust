@@ -15,7 +15,7 @@ pub fn page() -> Page {
         ])
         .a11y(&[
             "A wide table scrolls sideways inside its own region rather than the page (WCAG 1.4.10). The region is a named tab stop, so keyboard users can scroll it.",
-            "Column headers have scope set; sort state is exposed with aria-sort and shown with an arrow.",
+            "DataTableColumn headers have scope set; sort state is exposed with aria-sort and shown with an arrow.",
             "Stacked mode repeats each column name next to its value, so nothing depends on the header row, which is hidden there together with its buttons.",
         ])
 }

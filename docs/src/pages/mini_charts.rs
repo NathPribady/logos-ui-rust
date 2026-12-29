@@ -45,7 +45,7 @@ fn sparks() -> Markup {
         el("tr").child((
             TH::row(kind),
             TD::new(locale::EN.number(series.iter().sum())).numeric(true),
-            TD::new(Sparkline::new(label, series).kind(if i == 2 { SparkType::Area } else { SparkType::Line })),
+            TD::new(Sparkline::new(label, series).kind(if i == 2 { SparklineKind::Area } else { SparklineKind::Line })),
         ))
     });
     Table::new((THead::new(el("tr").child((TH::new("Type"), TH::new("Total").numeric(true), TH::new("Trend, 1950 to 1994")))), TBody::new(fragment(rows))))

@@ -48,7 +48,7 @@ fn sizes() -> Markup {
 
 fn states() -> Markup {
     row((
-        // The page's own script calls LogosUI.loading(button, true) for a moment when this is pressed.
+        // The page's own script calls LogosUI.setLoading(button, true) for a moment when this is pressed.
         Button::new("Save changes").attr("data-docs-loading", "1600"),
         Button::new("Disabled").disabled(true),
         Button::new((Icon::DOWNLOAD.size(16), "Download PDF")).variant(ButtonVariant::Outline),

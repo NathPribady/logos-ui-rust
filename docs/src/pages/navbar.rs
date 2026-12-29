@@ -6,7 +6,7 @@ pub fn page() -> Page {
         .components(&["Navbar", "NavBrand", "NavLink", "NavDropdown", "NavDropdownLink", "Footer", "FooterColumn", "FooterLink", "BottomNav", "BottomNavItem"])
         .demo_plain("header", "Navbar", "Narrow the window: below 1024 pixels the links move behind a menu button. `collapse_at` can lower that to 768.", header)
         .demo_plain("sitefooter", "Footer", "", site_footer)
-        .demo("bottom", "Bottom navigation", "Three to five top-level destinations, each with an icon and a label. Shown on phones only unless `always` is set.", bottom)
+        .demo("bottom", "Bottom navigation", "Three to five top-level destinations, each with an icon and a label. Shown on phones only unless `always_visible` is set.", bottom)
         .usage(&[
             "Keep the header to five or six links; the rest belongs in the footer or a dropdown.",
             "Mark the current section with `active`. It adds an underline, not just colour.",
@@ -68,7 +68,7 @@ fn bottom() -> Markup {
                     BottomNavItem::new("Account", Icon::USER, "./navbar.html"),
                 ],
             )
-            .always(true),
+            .always_visible(true),
         )
         .render()
 }

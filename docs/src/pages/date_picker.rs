@@ -74,5 +74,5 @@ fn inline() -> Markup {
 
 fn inline_range() -> Markup {
     let day = |d| Date::new(2026, 8, d).expect("a day in August");
-    RangeCalendar::new(today()).value(DateRange::new(day(10), day(21))).month(day(1)).months(2).caption_layout(CaptionLayout::Label).render()
+    RangeCalendar::new(today()).value(DateRange::new(day(10), day(21))).month(day(1)).number_of_months(2).caption_layout(CaptionLayout::Label).render()
 }

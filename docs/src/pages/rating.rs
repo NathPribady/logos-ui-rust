@@ -28,9 +28,9 @@ fn read_only() -> Markup {
         8,
         None,
         (
-            Rating::new("Average rating").value(4.0).read_only(true).size(RatingSize::Sm),
-            Rating::new("Average rating").value(3.0).read_only(true),
-            Rating::new("Average rating").value(5.0).read_only(true).size(RatingSize::Lg),
+            Rating::new("Average rating").value(4.0).readonly(true).size(RatingSize::Sm),
+            Rating::new("Average rating").value(3.0).readonly(true),
+            Rating::new("Average rating").value(5.0).readonly(true).size(RatingSize::Lg),
         ),
     )
     .render()

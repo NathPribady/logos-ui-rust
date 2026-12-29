@@ -4,7 +4,7 @@ use logosid_ui::prelude::*;
 
 pub fn page() -> Page {
     Page::new("Data table", "A table that sorts, searches, pages and selects by itself. Give it columns and rows; switch to manual mode when your server does the work.")
-        .components(&["DataTable", "Column", "DataRow", "Cell"])
+        .components(&["DataTable", "DataTableColumn", "DataTableRow", "DataTableCell"])
         .demo("full", "Sorting, search, paging and selection", "Click a header to sort (ascending, descending, then back to the original order). The search matches every column, ignoring case and accents.", full)
         .demo("simple", "Just sorting", "", simple)
         .usage(&[
@@ -20,22 +20,22 @@ pub fn page() -> Page {
         ])
 }
 
-fn columns() -> Vec<Column> {
+fn columns() -> Vec<DataTableColumn> {
     vec![
-        Column::new("title", "Title").sortable(true),
-        Column::new("type", "Type").sortable(true),
-        Column::new("place", "Place").sortable(true),
-        Column::new("year", "Year").sortable(true).numeric(true),
-        Column::new("pages", "Pages").sortable(true).numeric(true),
-        Column::new("access", "Access"),
+        DataTableColumn::new("title", "Title").sortable(true),
+        DataTableColumn::new("type", "Type").sortable(true),
+        DataTableColumn::new("place", "Place").sortable(true),
+        DataTableColumn::new("year", "Year").sortable(true).numeric(true),
+        DataTableColumn::new("pages", "Pages").sortable(true).numeric(true),
+        DataTableColumn::new("access", "Access"),
     ]
 }
 
 /// One cell per column. Text and numbers become cells by themselves; a year is printed without separators and
 /// sorted as a number; the badge is sorted and filtered by its text.
-fn row(r: &Record) -> DataRow {
+fn row(r: &Record) -> DataTableRow {
     let access = Badge::new(r.access).size(BadgeSize::Sm).variant(if r.access == "Open" { BadgeVariant::Success } else { BadgeVariant::Neutral });
-    DataRow::new(r.id).cell(r.title).cell(r.kind).cell(r.place).cell(Cell::new(r.year).number(r.year)).cell(r.pages).cell(Cell::new(access))
+    DataTableRow::new(r.id).cell(r.title).cell(r.kind).cell(r.place).cell(DataTableCell::new(r.year).number(r.year)).cell(r.pages).cell(DataTableCell::new(access))
 }
 
 fn full() -> Markup {

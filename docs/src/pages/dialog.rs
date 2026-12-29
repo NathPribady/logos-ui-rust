@@ -28,7 +28,7 @@ fn basic() -> Markup {
         .footer((
             Button::new("Cancel").variant(ButtonVariant::Ghost).closes_layer(true),
             // `data-lg-toast` shows a message when the button is pressed. In a real page this button would submit a form.
-            Button::new("Send correction").closes_layer(true).attr("data-lg-toast", "Correction sent").attr("data-lg-toast-variant", "success"),
+            Button::new("Send correction").closes_layer(true).attr("data-lg-toast", "Correction sent").attr("data-lg-toast-tone", "success"),
         ))
         .child(col((Field::new("What should change?", Textarea::new().rows(3)), Field::new("Your email", Input::new().kind("email").autocomplete("email")).optional(true))))
         .render()
@@ -54,6 +54,6 @@ fn confirm() -> Markup {
     AlertDialog::new("Delete “Harbour workers” and its 24 saved records?", "Delete list", "Keep list")
         .trigger(Button::new("Delete reading list").variant(ButtonVariant::Danger))
         .description("This cannot be undone.")
-        .destructive(true)
+        .danger(true)
         .render()
 }

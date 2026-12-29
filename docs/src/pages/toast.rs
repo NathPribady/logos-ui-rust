@@ -25,9 +25,9 @@ fn variants() -> Markup {
     let demo = |label: &str, title: &str| Button::new(label).variant(ButtonVariant::Outline).attr("data-lg-toast", title.to_string());
     row((
         demo("Plain", "Added to your reading list"),
-        demo("Success", "Changes saved").attr("data-lg-toast-variant", "success").attr("data-lg-toast-description", "The record is now public."),
-        demo("Error", "Could not upload").attr("data-lg-toast-variant", "danger").attr("data-lg-toast-description", "The file is larger than 10 MB."),
-        demo("Warning", "You are offline").attr("data-lg-toast-variant", "warning").attr("data-lg-toast-description", "Changes will be saved when you reconnect."),
+        demo("Success", "Changes saved").attr("data-lg-toast-tone", "success").attr("data-lg-toast-description", "The record is now public."),
+        demo("Error", "Could not upload").attr("data-lg-toast-tone", "danger").attr("data-lg-toast-description", "The file is larger than 10 MB."),
+        demo("Warning", "You are offline").attr("data-lg-toast-tone", "warning").attr("data-lg-toast-description", "Changes will be saved when you reconnect."),
     ))
     .render()
 }

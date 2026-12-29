@@ -74,17 +74,17 @@ fn events() -> Table {
 fn functions() -> Table {
     let rows: &[(&str, &str)] = &[
         ("open(target), close(target)", "Opens or closes a dialog, sheet, drawer, popover or command palette: the element, or its id."),
-        ("toast(text) or toast({ title, description, variant, duration, action })", "Shows a toast and returns its id. Also `toast.success`, `toast.error`, `toast.warning`, `toast.info`, `toast.update(id, ..)`, `toast.dismiss(id)` and `toast.promise(promise, { loading, success, error })`."),
+        ("toast(text) or toast({ title, description, tone, duration, action })", "Shows a toast and returns its id. Also `toast.success`, `toast.error`, `toast.warning`, `toast.info`, `toast.update(id, ..)`, `toast.dismiss(id)` and `toast.promise(promise, { loading, success, error })`."),
         ("setTheme(theme)", "Sets `light`, `dark` or `auto` and remembers it."),
-        ("loading(button, on)", "Shows or removes a button's spinner; a busy button ignores presses."),
-        ("progress(element, value)", "Moves a Progress, ProgressRing or Meter to a value."),
+        ("setLoading(button, on)", "Shows or removes a button's spinner; a busy button ignores presses."),
+        ("setProgress(element, value)", "Moves a Progress, ProgressRing or Meter to a value."),
         ("selectTab(tab), setStep(stepper, index)", "Selects a tab; moves a Stepper to a step."),
         ("setPage(pagination, page, pages)", "Redraws a Pagination of buttons for another page."),
         ("setRange(slider, from, to)", "Sets both ends of a RangeSlider."),
         ("setOptions(combobox, options, { loading, emptyText })", "Replaces a Combobox's suggestions, for search as you type."),
         ("map(element)", "Resolves to a Map's controls: `flyTo`, `fitBounds`, `getView`, `setMarkers`, and `setLayer(id, items, options)` for a layer named with `id`."),
         ("lightbox({ images, index, label })", "Opens the full-screen image viewer."),
-        ("busy(form, on)", "Switches a MessageInput between its send button and its stop button."),
+        ("setBusy(form, on)", "Switches a MessageInput between its send button and its stop button."),
         ("init(root)", "Sets up components in markup the script cannot see arrive. Without an argument it also reads the page's language again."),
     ];
     Table::new((
@@ -109,7 +109,7 @@ fn body() -> Markup {
             p("Much of what looks like scripting is an option of a builder or an attribute:"),
             list(&[
                 "`Button::opens(\"filters\")` opens the dialog, sheet, drawer or popover with that id, and `Button::closes_layer(true)` closes the one the button is in. So does any element with `data-lg-open=\"filters\"` or `data-lg-close`.",
-                "`data-lg-toast=\"Saved\"` on a button or link shows a toast when it is pressed; `data-lg-toast-description` and `data-lg-toast-variant` complete it.",
+                "`data-lg-toast=\"Saved\"` on a button or link shows a toast when it is pressed; `data-lg-toast-description` and `data-lg-toast-tone` complete it.",
                 "A `name` on a Select, Combobox, DatePicker, Slider, Rating or SegmentedControl sends its value with the form around it, like any native field.",
                 "An AlertDialog inside a form submits it when confirmed. A MessageInput or Questionnaire with an `action` posts there.",
                 "`href` options turn pages, filters, sort headings and tree rows into links, which need no script at all.",

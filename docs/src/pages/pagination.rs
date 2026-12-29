@@ -3,7 +3,7 @@ use logosid_ui::prelude::*;
 
 pub fn page() -> Page {
     Page::new("Breadcrumb and pagination", "Where you are in the site, and which page of a long list you are on.")
-        .components(&["Breadcrumb", "Crumb", "Pagination"])
+        .components(&["Breadcrumb", "BreadcrumbItem", "Pagination"])
         .demo("crumbs", "Breadcrumb", "The last item is the current page and is not a link. Long trails wrap.", crumbs)
         .demo("pages", "Pagination", "Fewer page numbers are shown on phones, so the row always fits.", pages)
         .demo("pagelinks", "Pagination with links", "With `href` the pages are real links: they can be opened in a new tab and followed by search engines, and they work without the script.", page_links)
@@ -17,12 +17,12 @@ pub fn page() -> Page {
 fn crumbs() -> Markup {
     col((
         Breadcrumb::new([
-            Crumb::new("Home", "./pagination.html"),
-            Crumb::new("Oral history", "./pagination.html"),
-            Crumb::new("Weavers and dyers", "./pagination.html"),
-            Crumb::current("Interview with a batik workshop owner"),
+            BreadcrumbItem::new("Home", "./pagination.html"),
+            BreadcrumbItem::new("Oral history", "./pagination.html"),
+            BreadcrumbItem::new("Weavers and dyers", "./pagination.html"),
+            BreadcrumbItem::current("Interview with a batik workshop owner"),
         ]),
-        Breadcrumb::new([Crumb::new("Library", "./pagination.html"), Crumb::new("Books", "./pagination.html"), Crumb::current("Reading rooms for every village")]).label("Breadcrumb with a chevron").separator("›"),
+        Breadcrumb::new([BreadcrumbItem::new("Library", "./pagination.html"), BreadcrumbItem::new("Books", "./pagination.html"), BreadcrumbItem::current("Reading rooms for every village")]).label("Breadcrumb with a chevron").separator("›"),
     ))
     .render()
 }

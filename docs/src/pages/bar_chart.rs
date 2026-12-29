@@ -5,7 +5,7 @@ use logosid_ui::prelude::*;
 
 pub fn page() -> Page {
     Page::new("Bar chart", "Compares amounts across categories or years. Bars start at zero, stay thin and are rounded only at the value end.")
-        .components(&["BarChart", "Series"])
+        .components(&["BarChart", "ChartSeries"])
         .demo("single", "One series", "With a single series there is no legend: the title says what the bars are. Hover, tap, or focus the chart and use the arrow keys to read values.", single)
         .demo("grouped", "Several series", "Colours follow the order of series. Keep that order the same in every chart so a colour always means the same thing.", grouped)
         .demo("stacked", "Stacked", "", stacked)
@@ -24,16 +24,16 @@ pub fn page() -> Page {
         .keyboard(&[("← / →", "Moves to the previous or next category and reads its values"), ("Home / End", "Jumps to the first or last category"), ("Escape", "Hides the tooltip")])
 }
 
-fn by_type() -> [Series; 3] {
+fn by_type() -> [ChartSeries; 3] {
     [
-        Series::new("Documents", PERIODS.iter().map(|p| p.1)),
-        Series::new("Photographs", PERIODS.iter().map(|p| p.2)),
-        Series::new("Recordings", PERIODS.iter().map(|p| p.3)),
+        ChartSeries::new("Documents", PERIODS.iter().map(|p| p.1)),
+        ChartSeries::new("Photographs", PERIODS.iter().map(|p| p.2)),
+        ChartSeries::new("Recordings", PERIODS.iter().map(|p| p.3)),
     ]
 }
 
 fn single() -> Markup {
-    BarChart::new("Records received per year", "Year", YEARS.iter().map(|y| y.0), [Series::new("Records", YEARS.iter().map(|y| y.1))])
+    BarChart::new("Records received per year", "Year", YEARS.iter().map(|y| y.0), [ChartSeries::new("Records", YEARS.iter().map(|y| y.1))])
         .description("Sample data, 1950 to 1994.")
         .footer("Source: sample data for this documentation.")
         .render()
