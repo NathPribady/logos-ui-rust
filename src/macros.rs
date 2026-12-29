@@ -219,6 +219,7 @@ macro_rules! choices {
         $(#[$meta])*
         #[allow(missing_docs)]
         #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Hash)]
+        #[non_exhaustive]
         pub enum $name {
             $(#[$fm])*
             #[default]
