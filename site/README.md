@@ -147,6 +147,17 @@ let jpeg = render(&card, &[]);
 `Art::Cover` and `Art::Covers` take the names of stored images; read `card.keys()` and pass their bytes. Serve the
 picture with `cross-origin-resource-policy: cross-origin` and keep it at the edge.
 
+## Home pages
+
+A home page answers two questions: what is this, and where do I begin? Every site answers them in the same order, so that a reader who knows one site knows them all:
+
+1. `ls-hero`: the name, one sentence, one search or button, and one line of facts (`ls-hero__facts`);
+2. `home::part`: three things to begin with, chosen by hand (`ls-three`);
+3. `home::doors`: up to four ways further in;
+4. `home::last_word`: who makes this, and how to help.
+
+The three stand in `Container::new((begin, ways, end)).class("ls-home")`, which sets the space between them. Tables, complete lists, figures and forms belong on the pages behind the doors. Long lists of names with a number are a `ul.ls-names`.
+
 ## Lists
 
 `ls-list` sets rows in two columns on wide screens (`data-cols="1"` keeps one), `ls-cards` sets small cards in as many
