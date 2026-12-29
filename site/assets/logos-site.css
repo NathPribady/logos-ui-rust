@@ -176,6 +176,9 @@ li:has(> .ls-phone) { display: none; }
 .ls-names a:hover { color: var(--ls-spot); text-decoration: underline; text-underline-offset: 3px; }
 .ls-names span { flex: none; color: var(--ls-muted); font-size: var(--lg-text-sm); font-variant-numeric: tabular-nums; }
 @media (max-width: 760px) { .ls-names { columns: 2; column-gap: var(--lg-space-6); font-size: var(--lg-text-sm); } .ls-names a { gap: var(--lg-space-2); padding: var(--lg-space-3) 0; overflow-wrap: anywhere; } }
+/* Page numbers under a long list, and which entries are shown. */
+.ls-pages { display: flex; flex-direction: column; align-items: center; gap: var(--lg-space-2); margin-top: var(--lg-space-8); }
+.ls-pages p { margin: 0; color: var(--ls-muted); font-size: var(--lg-text-sm); font-variant-numeric: tabular-nums; }
 /* What there is, in one quiet line under the search. */
 .ls-hero__facts { margin: var(--lg-space-6) 0 0; color: var(--ls-muted); font-size: var(--lg-text-sm); }
 
