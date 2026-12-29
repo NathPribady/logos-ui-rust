@@ -5,8 +5,11 @@
 //   await (await import(at + "/logos-periksa.js")).default()
 //
 // `wrong` lists what breaks a rule. `same` holds measures that must read alike on all sites: put them side by side.
+// `scale` lists text sizes, corners and pictures that leave the shared scale: a site's own stylesheet to tidy, page by page.
 // `own` is what a site may have for itself. A site that still runs an older kit answers 404 to the import, which says enough.
 
+const SIZES = [12, 14, 16, 18, 20, 26];
+const CORNERS = ["0px", "3px", "4px", "6px", "8px", "9999px", "50%"];
 const WIDTHS = [1280, 1024, 768, 390, 360, 320];
 const HEADERS = ["content-security-policy", "strict-transport-security", "x-content-type-options", "referrer-policy", "permissions-policy", "cross-origin-opener-policy"];
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -15,7 +18,7 @@ const sum = async (b) => [...new Uint8Array(await crypto.subtle.digest("SHA-256"
 const hex = (_, r, g, b) => "#" + [r, g, b].map((n) => (+n).toString(16).padStart(2, "0")).join("");
 
 export default async function check(limit = 12) {
-  const wrong = [], same = {}, own = {};
+  const wrong = [], same = {}, own = {}, scale = [];
   const bad = (what) => wrong.includes(what) || wrong.push(what);
   const get = async (url) => {
     const answer = await fetch(url, { cache: "no-store" });
@@ -115,6 +118,18 @@ export default async function check(limit = 12) {
       if (!deeper) deeper = all("main a[href]").map((a) => new URL(a.getAttribute("href"), location.origin)).find((u) => mine(u) && !paths.includes(u.pathname) && u.pathname.split("/").length > 2)?.pathname || "";
     }
 
+    // Text sizes, corners and pictures, measured against the shared scale. Headings follow the window and are left out.
+    const sizes = new Set(), corners = new Set(), heavy = [];
+    for (const e of all("main *")) {
+      if (!e.getClientRects().length || e.closest("svg, h1, h2, h3, .ls-lead, sup, sub")) continue;
+      const now = win.getComputedStyle(e), size = +parseFloat(now.fontSize).toFixed(1);
+      if ([...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()) && !SIZES.includes(size)) sizes.add(size);
+      if (!CORNERS.includes(now.borderTopLeftRadius)) corners.add(now.borderTopLeftRadius);
+      if (e.tagName === "IMG" && e.naturalWidth > 3 * e.clientWidth && e.naturalWidth - e.clientWidth > 200) heavy.push(`${e.naturalWidth} for ${e.clientWidth}`);
+    }
+    const said = [sizes.size && "sizes " + [...sizes].sort((a, b) => a - b).join(" "), corners.size && "corners " + [...corners].join(" "), heavy.length && `${heavy.length} pictures too large (${heavy[0]})`].filter(Boolean);
+    if (said.length) scale.push(`${path} ${said.join(", ")}`);
+
     // The same page at every width.
     const bars = [], names = [];
     for (const width of WIDTHS) {
@@ -141,5 +156,5 @@ export default async function check(limit = 12) {
   if (deeper) await visit(deeper);
   await visit("/tidak-ada-di-sini");
   frame.remove();
-  return { site: location.host, wrong, same, own };
+  return { site: location.host, wrong, scale, same, own };
 }
