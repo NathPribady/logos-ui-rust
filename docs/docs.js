@@ -15,8 +15,8 @@ document.addEventListener("click", (e) => {
 document.addEventListener("click", (e) => {
   const btn = e.target.closest("[data-docs-loading]");
   if (!btn) return;
-  LogosUI.loading(btn, true);
-  setTimeout(() => LogosUI.loading(btn, false), Number(btn.dataset.docsLoading));
+  LogosUI.setLoading(btn, true);
+  setTimeout(() => LogosUI.setLoading(btn, false), Number(btn.dataset.docsLoading));
 });
 
 // Progress page: each press moves the bar on.
@@ -25,7 +25,7 @@ document.addEventListener("click", (e) => {
   if (!btn) return;
   const bar = btn.closest(".docs-example__preview").querySelector(".lg-progress");
   const now = Number(bar.getAttribute("aria-valuenow") || 0);
-  LogosUI.progress(bar, now >= 100 ? 0 : Math.min(100, now + 15));
+  LogosUI.setProgress(bar, now >= 100 ? 0 : Math.min(100, now + 15));
 });
 
 // Examples that print what a component reports: <output data-docs-echo="#id"> shows the detail of its lg:change events.
@@ -142,9 +142,9 @@ document.addEventListener("lg:confirm", (e) => {
   if (!e.target.closest(".docs-example")) return;
   e.preventDefault();
   const button = e.target.querySelector("[data-lg-confirm]");
-  LogosUI.loading(button, true);
+  LogosUI.setLoading(button, true);
   setTimeout(() => {
-    LogosUI.loading(button, false);
+    LogosUI.setLoading(button, false);
     LogosUI.close(e.target);
     LogosUI.toast("Reading list deleted");
   }, 900);
@@ -240,13 +240,13 @@ document.addEventListener("lg:submit", (e) => {
   const typing = stamp(box, "typing");
   log.append(mine, typing);
   log.parentElement.setAttribute("aria-busy", "true");
-  LogosUI.busy(form, true);
+  LogosUI.setBusy(form, true);
   const done = (reply) => {
     clearTimeout(replyTimer);
     typing.remove();
     if (reply) log.append(stamp(box, "reply"));
     log.parentElement.removeAttribute("aria-busy");
-    LogosUI.busy(form, false);
+    LogosUI.setBusy(form, false);
   };
   replyTimer = setTimeout(() => done(true), 1200);
   form.addEventListener("lg:stop", () => done(false), { once: true });
