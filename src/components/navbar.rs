@@ -347,7 +347,7 @@ component! {
         /// Three to five destinations.
         items: Vec<BottomNavItem>,
         /// Shows the bar on every screen size instead of phones only.
-        always: bool,
+        always_visible: bool,
     }
 }
 
@@ -363,7 +363,7 @@ impl Render for BottomNav {
         el("nav")
             .attr("aria-label", self.label.as_str())
             .class("lg-bottomnav")
-            .flag("data-always", self.always)
+            .flag("data-always", self.always_visible)
             .attrs(&self.attrs)
             .child(el("ul").children(self.items.iter().map(|it| {
                 let item = match it.href.as_deref() {

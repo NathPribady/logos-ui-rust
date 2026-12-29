@@ -22,12 +22,12 @@ pub fn page() -> Page {
 fn alerts() -> Markup {
     col((
         Alert::new("We will email you when the items are ready, usually within two working days.").title("Your request was sent"),
-        Alert::new("Thank you. A receipt is on its way to your inbox.").variant(Tone::Success).title("Payment received"),
+        Alert::new("Thank you. A receipt is on its way to your inbox.").tone(Tone::Success).title("Payment received"),
         Alert::new("Last entry is at 14:00 because of maintenance.")
-            .variant(Tone::Warning)
+            .tone(Tone::Warning)
             .title("The reading room closes early on Friday")
             .actions(Button::new("See opening hours").size(ButtonSize::Sm).variant(ButtonVariant::Outline)),
-        Alert::new("The connection dropped. Your text is still here: try saving again.").variant(Tone::Danger).title("We could not save your changes").dismissible(true),
+        Alert::new("The connection dropped. Your text is still here: try saving again.").tone(Tone::Danger).title("We could not save your changes").dismissible(true),
     ))
     .render()
 }
@@ -47,7 +47,7 @@ fn callouts() -> Markup {
 
 fn banners() -> Markup {
     el("div")
-        .child(Banner::new("Help us digitise 2,000 more photographs this year.").action(Button::new("Donate").size(ButtonSize::Sm).variant(ButtonVariant::Secondary)))
+        .child(Banner::new("Help us digitise 2,000 more photographs this year.").actions(Button::new("Donate").size(ButtonSize::Sm).variant(ButtonVariant::Secondary)))
         .child(Banner::new("The catalogue will be read-only on Sunday from 02:00 to 04:00.").tone(BannerTone::Neutral).dismissible(true).attr("aria-label", "Maintenance notice"))
         .render()
 }

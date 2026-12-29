@@ -58,7 +58,7 @@ export default async (page, t) => {
   await kw.locator("input").first().pressSequentially("archive");
   await page.keyboard.press("Enter");
   await page.waitForTimeout(100);
-  t.eq(await kw.locator(".lg-multiselect__tag, .lg-chip").count(), 3, "creatable adds a new word");
+  t.eq(await kw.locator(".lg-multiselect__tag, .lg-chip").count(), 3, "a multi-select takes a new word");
   await page.keyboard.press("Escape");
 
   await t.visit("rating");

@@ -37,7 +37,7 @@ impl Render for SidebarLayout {
             .attrs(&self.attrs)
             .child(el("div").class("lg-sidebar").child(el("nav").attr("aria-label", self.label.as_str()).class("lg-sidebar__nav").child(&self.sidebar)))
             // On narrow screens the script moves the navigation into this sheet while it is open.
-            .child(Sheet::new(self.label.as_str()).hide_title(true).side(SheetSide::Left).size(self.width + 40).class("lg-sidebar-sheet").child(Markup::raw("<!---->")))
+            .child(Sheet::new(self.label.as_str()).title_hidden(true).side(SheetSide::Left).size(self.width + 40).class("lg-sidebar-sheet").child(Markup::raw("<!---->")))
             .child(el("div").class("lg-sidebar-layout__main").child(&self.children))
             .render_to(out);
     }
@@ -97,7 +97,7 @@ impl Render for SidebarGroup {
         let open = !(self.collapsible && self.closed);
         let label = has_label.then(|| {
             if self.collapsible {
-                el("button").attr("type", "button").class("lg-sidebar__label").tf("aria-expanded", open).attr("aria-controls", id.as_str()).child(&self.label).child(Icon::CHEVRON_DOWN.size(14))
+                el("button").attr("type", "button").class("lg-sidebar__label").state("aria-expanded", open).attr("aria-controls", id.as_str()).child(&self.label).child(Icon::CHEVRON_DOWN.size(14))
             } else {
                 el("div").class("lg-sidebar__label").attr("id", format!("{id}-label")).child(&self.label)
             }

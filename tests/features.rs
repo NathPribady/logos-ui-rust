@@ -12,7 +12,7 @@ mod maud {
             main {
                 h1 { "Hello, " (name) }
                 (Button::new("Save changes"))
-                (Alert::new("Your changes are saved.").variant(Tone::Success))
+                (Alert::new("Your changes are saved.").tone(Tone::Success))
             }
         };
         let html = page.into_string();

@@ -9,9 +9,9 @@ use crate::macros::{choices, component};
 struct Modal<'a> {
     title: &'a Markup,
     description: &'a Markup,
-    hide_title: bool,
+    title_hidden: bool,
     footer: &'a Markup,
-    dismissable: bool,
+    dismissible: bool,
     trigger: &'a Markup,
     open: bool,
     body: &'a Markup,
@@ -34,20 +34,20 @@ impl Modal<'_> {
             .attr("aria-labelledby", format!("{id}-title"))
             .attr("aria-describedby", has_desc.then(|| format!("{id}-desc")))
             .attr("tabindex", "-1")
-            .attr("data-lg-static", !self.dismissable);
+            .attr("data-lg-static", !self.dismissible);
         let dialog = panel(base)
             .attrs(&attrs)
             .child(lead)
             .child(
                 el("div")
                     .class("lg-dialog__header")
-                    .flag("data-hidden", self.hide_title && !has_desc)
-                    .child(el("h2").attr("id", format!("{id}-title")).class(if self.hide_title { "lg-sr-only" } else { "lg-dialog__title" }).child(self.title))
+                    .flag("data-hidden", self.title_hidden && !has_desc)
+                    .child(el("h2").attr("id", format!("{id}-title")).class(if self.title_hidden { "lg-sr-only" } else { "lg-dialog__title" }).child(self.title))
                     .child(has_desc.then(|| el("p").attr("id", format!("{id}-desc")).class("lg-dialog__description").child(self.description))),
             )
             .child((!self.body.is_empty()).then(|| el("div").class("lg-dialog__body").child(self.body)))
             .child((!self.footer.is_empty()).then(|| el("div").class("lg-dialog__footer").child(self.footer)))
-            .child(self.dismissable.then(|| Button::new(Icon::X).variant(ButtonVariant::Ghost).size(ButtonSize::IconSm).class("lg-dialog__close").aria_label(t().close).attr("data-autofocus-skip", "true")));
+            .child(self.dismissible.then(|| Button::new(Icon::X).variant(ButtonVariant::Ghost).size(ButtonSize::IconSm).class("lg-dialog__close").aria_label(t().close).attr("data-autofocus-skip", "true")));
         el("div")
             .class("lg-root lg-portal")
             .attr("hidden", !self.open)
@@ -86,16 +86,16 @@ component! {
     pub struct Dialog(children) {
         /// An element (usually a [`Button`]) that opens the dialog when clicked.
         trigger: Markup,
-        /// The accessible name, shown as the heading unless `hide_title`.
+        /// The accessible name, shown as the heading unless `title_hidden`.
         title: Markup,
         /// A sentence of context under the title.
         description: Markup,
         /// Keeps the title for screen readers only.
-        hide_title: bool,
+        title_hidden: bool,
         /// Actions, right-aligned. Put the main action last.
         footer: Markup,
         /// Takes away closing with Escape, the overlay and the close button. Use it only when a choice is mandatory.
-        not_dismissable: bool,
+        not_dismissible: bool,
         /// Use for confirmations that interrupt: announced as an alert dialog.
         alert: bool,
         /// Widest the dialog gets: 400, 480, 640 or 880 pixels.
@@ -118,7 +118,7 @@ impl Dialog {
 
 impl Render for Dialog {
     fn render_to(&self, out: &mut String) {
-        Modal { title: &self.title, description: &self.description, hide_title: self.hide_title, footer: &self.footer, dismissable: !self.not_dismissable, trigger: &self.trigger, open: self.open, body: &self.children, attrs: &self.attrs }.render(
+        Modal { title: &self.title, description: &self.description, title_hidden: self.title_hidden, footer: &self.footer, dismissible: !self.not_dismissible, trigger: &self.trigger, open: self.open, body: &self.children, attrs: &self.attrs }.render(
             out,
             |e| {
                 e.attr("role", if self.alert { "alertdialog" } else { "dialog" })
@@ -149,8 +149,8 @@ component! {
         confirm_label: Markup,
         /// Text of the button that backs out.
         cancel_label: Markup,
-        /// Styles the confirm button as destructive.
-        destructive: bool,
+        /// Styles the confirm button as danger.
+        danger: bool,
         /// The id of the form the confirm button submits, when the dialog is not inside it.
         form: Option<String>,
         /// Name sent with the form when the confirm button submits it.
@@ -173,7 +173,7 @@ impl AlertDialog {
 
 impl Render for AlertDialog {
     fn render_to(&self, out: &mut String) {
-        let mut confirm = Button::new(&self.confirm_label).variant(if self.destructive { ButtonVariant::Danger } else { ButtonVariant::Primary }).kind(ButtonType::Submit).attr("data-lg-confirm", true).attr("form", self.form.as_deref());
+        let mut confirm = Button::new(&self.confirm_label).variant(if self.danger { ButtonVariant::Danger } else { ButtonVariant::Primary }).kind(ButtonType::Submit).attr("data-lg-confirm", true).attr("form", self.form.as_deref());
         if let Some(name) = &self.name {
             confirm = confirm.name(name.as_str());
         }
@@ -181,7 +181,7 @@ impl Render for AlertDialog {
             confirm = confirm.value(value.as_str());
         }
         let footer = (Button::new(&self.cancel_label).variant(ButtonVariant::Outline).closes_layer(true).attr("data-lg-autofocus", true), confirm).render();
-        Modal { title: &self.title, description: &self.description, hide_title: false, footer: &footer, dismissable: false, trigger: &self.trigger, open: self.open, body: &self.children, attrs: &self.attrs }.render(
+        Modal { title: &self.title, description: &self.description, title_hidden: false, footer: &footer, dismissible: false, trigger: &self.trigger, open: self.open, body: &self.children, attrs: &self.attrs }.render(
             out,
             |e| e.attr("role", "alertdialog").class("lg-dialog").attr("data-size", "sm").style_opt("--lg-dialog-width", self.width.as_ref()),
             None,
@@ -199,16 +199,16 @@ component! {
     pub struct Sheet(children) {
         /// An element (usually a [`Button`]) that opens the sheet when clicked.
         trigger: Markup,
-        /// The accessible name, shown as the heading unless `hide_title`.
+        /// The accessible name, shown as the heading unless `title_hidden`.
         title: Markup,
         /// A sentence of context under the title.
         description: Markup,
         /// Keeps the title for screen readers only.
-        hide_title: bool,
+        title_hidden: bool,
         /// Actions, right-aligned. Put the main action last.
         footer: Markup,
         /// Takes away closing with Escape, the overlay and the close button.
-        not_dismissable: bool,
+        not_dismissible: bool,
         /// Edge the panel slides from.
         side: SheetSide = SheetSide::Right,
         /// Width (left and right) or greatest height (top and bottom).
@@ -227,7 +227,7 @@ impl Sheet {
 
 impl Render for Sheet {
     fn render_to(&self, out: &mut String) {
-        Modal { title: &self.title, description: &self.description, hide_title: self.hide_title, footer: &self.footer, dismissable: !self.not_dismissable, trigger: &self.trigger, open: self.open, body: &self.children, attrs: &self.attrs }.render(
+        Modal { title: &self.title, description: &self.description, title_hidden: self.title_hidden, footer: &self.footer, dismissible: !self.not_dismissible, trigger: &self.trigger, open: self.open, body: &self.children, attrs: &self.attrs }.render(
             out,
             |e| e.attr("role", "dialog").class("lg-sheet").attr("data-side", self.side).style_opt("--lg-sheet-size", self.size.as_ref()),
             None,
@@ -242,16 +242,16 @@ component! {
     pub struct Drawer(children) {
         /// An element (usually a [`Button`]) that opens the drawer when clicked.
         trigger: Markup,
-        /// The accessible name, shown as the heading unless `hide_title`.
+        /// The accessible name, shown as the heading unless `title_hidden`.
         title: Markup,
         /// A sentence of context under the title.
         description: Markup,
         /// Keeps the title for screen readers only.
-        hide_title: bool,
+        title_hidden: bool,
         /// Actions, right-aligned. Put the main action last.
         footer: Markup,
         /// Takes away closing with Escape, the overlay, the close button and dragging.
-        not_dismissable: bool,
+        not_dismissible: bool,
         /// Greatest height of the drawer.
         size: Option<Length>,
         /// Shown when the page loads.
@@ -268,7 +268,7 @@ impl Drawer {
 
 impl Render for Drawer {
     fn render_to(&self, out: &mut String) {
-        Modal { title: &self.title, description: &self.description, hide_title: self.hide_title, footer: &self.footer, dismissable: !self.not_dismissable, trigger: &self.trigger, open: self.open, body: &self.children, attrs: &self.attrs }.render(
+        Modal { title: &self.title, description: &self.description, title_hidden: self.title_hidden, footer: &self.footer, dismissible: !self.not_dismissible, trigger: &self.trigger, open: self.open, body: &self.children, attrs: &self.attrs }.render(
             out,
             |e| e.attr("role", "dialog").class("lg-sheet lg-drawer").attr("data-side", "bottom").style_opt("--lg-sheet-size", self.size.as_ref()),
             Some(el("div").class("lg-drawer__grip").attr("aria-hidden", "true").child(el("span"))),

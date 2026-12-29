@@ -9,7 +9,7 @@ pub fn page() -> Page {
         .demo("wide", "Wider thumbnails", "", wide)
         .usage(&[
             "Open the viewer by itself when your thumbnails are laid out some other way: `LogosUI.lightbox({ images, index, label })`.",
-            "Serve a small `thumb` for the grid and the large `src` only in the viewer.",
+            "Serve a small `thumbnail` for the grid and the large `src` only in the viewer.",
         ])
         .a11y(&[
             "Each thumbnail is a button named “Open image:” followed by the image's alt text, which is required.",
@@ -23,7 +23,7 @@ pub fn page() -> Page {
 fn images() -> impl Iterator<Item = GalleryImage> {
     (0..8).map(|i| {
         GalleryImage::new(picture(i, 1280, 960), format!("Placeholder landscape {}: hills under a pale sun", i + 1))
-            .thumb(picture(i, 320, 320))
+            .thumbnail(picture(i, 320, 320))
             .caption(format!("Generated placeholder {}. In a real gallery this caption gives the photographer, place and year.", i + 1))
     })
 }

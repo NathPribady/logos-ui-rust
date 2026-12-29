@@ -15,7 +15,7 @@ env:
   RUST_VERSION: "1.97.0"
   # The commit of the React library that this crate mirrors: its stylesheet is embedded here, and every example of
   # the documentation is compared with what that commit renders.
-  REACT_REF: b110802e7f356e4450ccb8b5b607e05df783be37
+  REACT_REF: 0459978c038828a0b444749434bc4cb5a4446aa9
 jobs:
   crate:
     name: Format, lints, tests, WebAssembly build
@@ -69,6 +69,7 @@ jobs:
       # These run in the Chrome that ships with the runner; map tiles are stubbed, so no network is needed.
       - run: node scripts/parity.mjs --react logos-ui-react
       - run: npm run check:a11y
+      - run: npm run check:wcag
       - run: npm run check:e2e
       - run: npm run check:visual
       # GitHub Pages needs a public repository on the free plan, so a private repository runs every check and skips publishing.

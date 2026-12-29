@@ -31,7 +31,7 @@ component! {
         disabled: bool,
         /// How the value is announced and, with `show_value`, displayed: a template such as `"{value}%"`.
         /// `{value}` is the plain number, `{number}` the number with the locale's separators.
-        format: Option<String>,
+        value_format: Option<String>,
         /// Shows the current value beside the track.
         show_value: bool,
     }
@@ -56,15 +56,15 @@ impl Slider {
             .attr("value", num(value))
             .attr("name", self.name.as_deref())
             .attr("disabled", self.disabled)
-            .attr("aria-valuetext", self.format.as_deref().map(|f| value_text(Some(f), value)))
-            .attr("data-lg-format", self.format.as_deref())
+            .attr("aria-valuetext", self.value_format.as_deref().map(|f| value_text(Some(f), value)))
+            .attr("data-lg-format", self.value_format.as_deref())
             .style("--lg-slider-ratio", num(ratio))
             .attrs(&rest);
         let input = w.apply(input, false, false);
         if !self.show_value {
             return input.attrs(&frame);
         }
-        el("span").class("lg-slider-wrap").attrs(&frame).child(input).child(el("output").class("lg-slider__value").attr("aria-hidden", "true").child(value_text(self.format.as_deref(), value)))
+        el("span").class("lg-slider-wrap").attrs(&frame).child(input).child(el("output").class("lg-slider__value").attr("aria-hidden", "true").child(value_text(self.value_format.as_deref(), value)))
     }
 }
 control!(Slider);
@@ -86,7 +86,7 @@ component! {
         /// Smallest allowed gap between the two thumbs.
         min_distance: f64 = 0.0,
         /// How values are announced and, with `show_values`, displayed: a template such as `"{value} km"`.
-        format: Option<String>,
+        value_format: Option<String>,
         /// Shows the selected range as text above the track.
         show_values: bool,
         /// Counts per equal-width bucket across the whole track, drawn as bars above it so people can see
@@ -121,7 +121,7 @@ impl Render for RangeSlider {
         let (min, max) = (self.min, self.max);
         let (from, to) = self.range.unwrap_or((min, max));
         let span = if max - min == 0.0 { 1.0 } else { max - min };
-        let text = |v: f64| value_text(self.format.as_deref(), v);
+        let text = |v: f64| value_text(self.value_format.as_deref(), v);
         let peak = self.histogram.iter().copied().fold(1.0, f64::max);
         let buckets = self.histogram.len() as f64;
         let thumb = |value: f64, end: &str, name: Option<&String>| {
@@ -143,7 +143,7 @@ impl Render for RangeSlider {
             .class("lg-range")
             .flag("data-disabled", self.disabled)
             .attr("data-lg-min-distance", (self.min_distance != 0.0).then(|| num(self.min_distance)))
-            .attr("data-lg-format", self.format.as_deref())
+            .attr("data-lg-format", self.value_format.as_deref())
             .attrs(&self.attrs)
             .style("--lg-range-from", num((from - min) / span))
             .style("--lg-range-to", num((to - min) / span))

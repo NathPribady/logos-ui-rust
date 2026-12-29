@@ -33,19 +33,35 @@ setup(".lg-resizable", (root) => {
   root.addEventListener("lg:resize", sync);
   sync();
 });
+// Where a press on a divider began, whether it became a drag, and which way the next press without a drag moves it.
+const press = { x: 0, y: 0, moved: false };
+const ways = new WeakMap();
 on("pointerdown", ".lg-resizable__handle", (e, handle) => {
   e.preventDefault();
   handle.setPointerCapture(e.pointerId);
   handle.focus();
+  Object.assign(press, { x: e.clientX, y: e.clientY, moved: false });
   flag(rootOf(handle), "data-dragging", true);
 });
 on("pointermove", ".lg-resizable__handle", (e, handle) => {
   const root = rootOf(handle);
-  if (root.getAttribute("data-dragging") !== "true") return;
+  if (root.getAttribute("data-dragging") !== "true" || (!press.moved && Math.hypot(e.clientX - press.x, e.clientY - press.y) < 4)) return;
+  press.moved = true;
   const r = root.getBoundingClientRect();
   setSize(root, horizontal(root) ? ((e.clientX - r.left) / r.width) * 100 : ((e.clientY - r.top) / r.height) * 100);
 });
-for (const type of ["pointerup", "pointercancel"]) on(type, ".lg-resizable__handle", (e, handle) => flag(rootOf(handle), "data-dragging", false));
+on("pointercancel", ".lg-resizable__handle", (e, handle) => flag(rootOf(handle), "data-dragging", false));
+// A press without dragging moves the divider by 10%, and turns around at the limits (WCAG 2.5.7).
+on("pointerup", ".lg-resizable__handle", (e, handle) => {
+  const root = rootOf(handle);
+  if (root.getAttribute("data-dragging") !== "true") return;
+  flag(root, "data-dragging", false);
+  if (press.moved) return;
+  const now = Number(handle.getAttribute("aria-valuenow"));
+  if (now >= Number(handle.getAttribute("aria-valuemax"))) ways.set(handle, -1);
+  else if (now <= Number(handle.getAttribute("aria-valuemin"))) ways.set(handle, 1);
+  setSize(root, now + (ways.get(handle) ?? 1) * 10);
+});
 on("keydown", ".lg-resizable__handle", (e, handle) => {
   const root = rootOf(handle);
   const now = Number(handle.getAttribute("aria-valuenow"));
@@ -111,6 +127,23 @@ on("input", ".lg-range__input", (e, input) => {
   else high.value = clamp(Number(high.value), Number(low.value) + gap, Number(high.max));
   syncRange(root);
   emit(root, "change", { value: [Number(low.value), Number(high.value)] });
+});
+
+// A press on the track brings the nearer thumb there, so nobody has to drag (WCAG 2.5.7).
+on("click", ".lg-range__track", (e, track) => {
+  const [low, high] = $$(".lg-range__input", track);
+  if (low.disabled || e.target.matches("input")) return;
+  const box = track.getBoundingClientRect();
+  const thumb = parseFloat(getComputedStyle(track).getPropertyValue("--_t")) || 20;
+  const [min, max, from, to] = [Number(low.min), Number(low.max), Number(low.value), Number(high.value)];
+  // The input itself rounds the value to its step.
+  const probe = low.cloneNode();
+  probe.value = min + clamp((e.clientX - box.left - thumb / 2) / (box.width - thumb), 0, 1) * (max - min);
+  const at = Number(probe.value);
+  const input = Math.abs(at - from) < Math.abs(at - to) || (from === to && at < from) ? low : high;
+  input.focus();
+  input.value = at;
+  input.dispatchEvent(new Event("input", { bubbles: true }));
 });
 
 /* ---------- Tree ---------- */

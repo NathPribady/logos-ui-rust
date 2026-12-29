@@ -75,7 +75,7 @@ impl Render for Tabs {
                 .attr("type", "button")
                 .attr("role", "tab")
                 .attr("id", format!("{id}-tab-{}", tab.value))
-                .tf("aria-selected", on)
+                .state("aria-selected", on)
                 .attr("aria-controls", format!("{id}-panel-{}", tab.value))
                 .attr("tabindex", if on { "0" } else { "-1" })
                 .attr("data-value", tab.value.as_str())
@@ -124,7 +124,7 @@ component! {
         /// The sections that are open to begin with, by value.
         value: Vec<String>,
         /// Heading level of each section title, 2 to 5, to fit the page outline.
-        heading_level: u8 = 3,
+        title_level: u8 = 3,
         [sections: Vec<AccordionSection> = Vec::new()],
     }
 }
@@ -163,12 +163,12 @@ impl Render for Accordion {
                 el("div")
                     .class("lg-accordion__item")
                     .child(
-                        el(heading_tag(self.heading_level, 2, 5)).class("lg-accordion__heading").child(
+                        el(heading_tag(self.title_level, 2, 5)).class("lg-accordion__heading").child(
                             el("button")
                                 .attr("type", "button")
                                 .attr("id", trigger.clone())
                                 .class("lg-accordion__trigger")
-                                .tf("aria-expanded", expanded)
+                                .state("aria-expanded", expanded)
                                 .attr("aria-controls", panel.clone())
                                 .attr("disabled", s.disabled)
                                 .child(el("span").child(&s.title))
@@ -206,7 +206,7 @@ impl Render for Collapsible {
         wiring.set("aria-controls", id.as_str());
         el("div")
             .class("lg-collapsible")
-            .tf("data-open", self.open)
+            .state("data-open", self.open)
             .attrs(&self.attrs)
             .child(self.trigger.with_attrs(&wiring))
             .child(el("div").attr("id", id).class("lg-collapsible__content").attr("hidden", !self.open).child(&self.children))

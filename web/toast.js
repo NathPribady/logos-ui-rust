@@ -39,7 +39,7 @@ const durationOf = (o) => o.duration ?? (o.action ? 10000 : 5000);
 function build(item) {
   const o = item.opts;
   const el = html(
-    `<div role="${o.variant === "danger" ? "alert" : "status"}" class="lg-toast"${o.variant && o.variant !== "default" ? ` data-variant="${escapeHtml(o.variant)}"` : ""}><div class="lg-toast__body"><p class="lg-toast__title"></p></div><button type="button" class="lg-btn lg-toast__close" data-variant="ghost" data-size="icon-sm" aria-label="${escapeHtml(L.dismiss)}">${icon("x")}</button></div>`,
+    `<div role="${o.tone === "danger" ? "alert" : "status"}" class="lg-toast"${o.tone && o.tone !== "default" ? ` data-tone="${escapeHtml(o.tone)}"` : ""}><div class="lg-toast__body"><p class="lg-toast__title"></p></div><button type="button" class="lg-btn lg-toast__close" data-variant="ghost" data-size="icon-sm" aria-label="${escapeHtml(L.dismiss)}">${icon("x")}</button></div>`,
   );
   const body = el.firstElementChild;
   text(body.firstElementChild, o.title);
@@ -75,7 +75,7 @@ function sync() {
   if (list.length) raise(box);
 }
 
-/** Shows a message. `opts` is the text, or `{ title, description?, variant?, duration?, action? }`. */
+/** Shows a message. `opts` is the text, or `{ title, description?, tone?, duration?, action? }`. */
 export function show(id, opts) {
   list.push({ id, opts: normalize(opts) });
   sync();

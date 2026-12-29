@@ -3,7 +3,7 @@ use logosid_ui::prelude::*;
 
 pub fn page() -> Page {
     Page::new("Checkbox, radio, switch", "Real inputs with a custom look. Checkboxes for any number of choices, radios for exactly one, a switch for a setting that applies at once.")
-        .components(&["Checkbox", "CheckboxGroup", "Radio", "RadioGroup", "Choice", "Switch"])
+        .components(&["Checkbox", "CheckboxGroup", "Radio", "RadioGroup", "ChoiceOption", "Switch"])
         .demo("checkboxes", "Checkbox", "With a description, a disabled state, and the indeterminate state of a parent.", checkboxes)
         .demo("checkgroup", "Checkbox group", "", check_group)
         .demo("radios", "Radio group", "", radios)
@@ -47,9 +47,9 @@ fn radios() -> Markup {
         "Delivery",
         "delivery",
         [
-            Choice::new("post", "By post").description("Five to seven working days."),
-            Choice::new("pickup", "Collect at the reading room").description("Ready the next working day."),
-            Choice::new("scan", "Digital copy").disabled(true),
+            ChoiceOption::new("post", "By post").description("Five to seven working days."),
+            ChoiceOption::new("pickup", "Collect at the reading room").description("Ready the next working day."),
+            ChoiceOption::new("scan", "Digital copy").disabled(true),
         ],
     )
     .value("post")
@@ -61,9 +61,9 @@ fn cards() -> Markup {
         "Membership",
         "plan",
         [
-            Choice::new("reader", "Reader").description("Free. Read everything that is open access."),
-            Choice::new("member", "Member").description("Rp 50,000 a month. Members' collections and classes."),
-            Choice::new("patron", "Patron").description("Rp 250,000 a month. Supports digitisation."),
+            ChoiceOption::new("reader", "Reader").description("Free. Read everything that is open access."),
+            ChoiceOption::new("member", "Member").description("Rp 50,000 a month. Members' collections and classes."),
+            ChoiceOption::new("patron", "Patron").description("Rp 250,000 a month. Supports digitisation."),
         ],
     )
     .variant(ChoicesVariant::Cards)

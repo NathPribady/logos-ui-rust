@@ -600,7 +600,7 @@ impl El {
     }
 
     /// Sets the attribute to `"true"` or `"false"`. For ARIA states such as `aria-expanded`.
-    pub fn tf(mut self, name: &'static str, on: bool) -> Self {
+    pub fn state(mut self, name: &'static str, on: bool) -> Self {
         self.attrs.set(name, if on { "true" } else { "false" });
         self
     }
@@ -798,7 +798,7 @@ mod tests {
     fn elements() {
         let e = el("input").attr("type", "checkbox").attr("checked", true).attr("disabled", false).attr("name", Some("a")).attr("value", None::<&str>);
         assert_eq!(e.render().as_str(), "<input type=\"checkbox\" checked name=\"a\">");
-        let e = el("div").class("a").class("b c").style("width", "10px").style("height", 4).flag("data-on", true).flag("data-off", false).tf("aria-expanded", false).child(("x", 1, Some('y'), None::<&str>));
+        let e = el("div").class("a").class("b c").style("width", "10px").style("height", 4).flag("data-on", true).flag("data-off", false).state("aria-expanded", false).child(("x", 1, Some('y'), None::<&str>));
         assert_eq!(e.render().as_str(), "<div class=\"a b c\" data-on=\"true\" aria-expanded=\"false\" style=\"width:10px;height:4\">x1y</div>");
     }
 

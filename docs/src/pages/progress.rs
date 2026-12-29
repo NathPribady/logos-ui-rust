@@ -23,7 +23,7 @@ fn bars() -> Markup {
         (
             Progress::new().value(35).label("Uploading scans"),
             Progress::new().label("Preparing the download"),
-            // The page's own script calls LogosUI.progress(bar, value) when this is pressed.
+            // The page's own script calls LogosUI.setProgress(bar, value) when this is pressed.
             row(Button::new("Advance").size(ButtonSize::Sm).variant(ButtonVariant::Outline).attr("data-docs-advance", true)),
         ),
     )

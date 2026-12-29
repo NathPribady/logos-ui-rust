@@ -2,6 +2,43 @@
 
 ## Unreleased
 
+### From 0.1 to 1.0
+
+The names are settled: from 1.0 on they change only with a new major version. One word stands for one idea, and every name is that of the React library, written the Rust way. The compiler points out every place to change.
+
+| Where | Before | Now |
+| --- | --- | --- |
+| `Dialog`, `Sheet`, `Drawer` | `not_dismissable` | `not_dismissible` |
+| `Dialog`, `Sheet`, `Drawer`, `ChartFrame`, `BarChart`, `LineChart` | `hide_title` | `title_hidden` |
+| `AlertDialog` | `destructive` | `danger` |
+| `Alert` | `variant` | `tone` |
+| `Toast` | `variant`, `ToastVariant` | `tone`, `ToastTone` |
+| `Banner`, `SectionHeader` | `action` | `actions` |
+| `PageHeader`, `SectionHeader` | `level` | `title_level` |
+| `Accordion` | `heading_level` | `title_level` |
+| `Slider`, `RangeSlider` | `format` | `value_format` |
+| `MultiSelect` | `creatable` | `allow_custom_value` |
+| `SegmentedBar` | `size`, `hide_percent` | `thickness`, `no_percent` |
+| `BarChart` | `bar_size` | `max_bar_width` |
+| `BarList` | `unsorted` | `not_sorted` |
+| `BottomNav` | `always` | `always_visible` |
+| `Tooltip` | `delay` | `open_delay` |
+| `Rating` | `read_only` | `readonly` |
+| `RangeCalendar` | `months` | `number_of_months` |
+| `GalleryImage` | `thumb` | `thumbnail` |
+| `Date` | `same_month` | `is_same_month` |
+| `El` | `tf` | `state` |
+| Types | `Crumb`, `Choice`, `Column`, `DataRow`, `Cell` | `BreadcrumbItem`, `ChoiceOption`, `DataTableColumn`, `DataTableRow`, `DataTableCell` |
+| Types | `Series`, `ChartTable`, `SparkType` | `ChartSeries`, `ChartTableData`, `SparklineKind` |
+| Script | `LogosUI.busy`, `.loading`, `.progress` | `.setBusy`, `.setLoading`, `.setProgress` |
+| Script | `variant` in `LogosUI.toast()`, `data-lg-toast-variant` | `tone`, `data-lg-toast-tone` |
+
+In HTML and CSS written by hand, `.lg-alert` and `.lg-toast` take `data-tone` instead of `data-variant`. Images given to `LogosUI.lightbox` are unchanged. Enums of options are `#[non_exhaustive]`, so they can gain a choice without a new major version. `LogosUI.version` is the crate's version.
+
+### Everything else
+
+- **WCAG 2.2, checked criterion by criterion.** What takes focus is no longer hidden behind a sticky `Navbar` or a `BottomNav` (2.4.11). `RangeSlider` and `Resizable` work without dragging: a press on the track moves the nearer thumb, and a press on the divider moves it by 10% (2.5.7). Focus is visible on a chosen day in the dark theme and on `VideoEmbed` over any picture, and in high-contrast mode on the divider, the chosen day, a selected tree row and the search field of `Command` (2.4.7). `npm run check:wcag` tests this on every page.
+- Large fields are 48 px high like large buttons. They were 52 px, so a search field and its button did not line up, on the sites too.
 - **The look of the Logos ID sites is the default**, as in the React library: the pink of the logo, corners of 4, 6, 8 and 12 px, less empty space, no italics, and `Kbd` in the interface typeface. `NavBrand` shows a logo as it is and no longer cuts it to a circle.
 - `logosid-site` 0.9: compact and upright. White space comes from one scale (`--lg-space-*` inside a part of a page, `--ls-space-top`, `--ls-space-part` and `--ls-space-column` around the parts), and pages are about a tenth shorter. Two typefaces, Inter and Newsreader, and no italics: the italic font file is gone, codes and numbers are set in Inter, and `em` is weight. Tests hold all of it, and `logos-periksa.js` lists other typefaces, italics and empty stretches of more than 128 px on a live site.
 - `logosid-site` 0.8: one scale for text and corners. Everything the kit draws uses the library's six text sizes, five heading sizes (`--ls-h1`, `--ls-h1-long`, `--ls-h2`, `--ls-h3`, `--ls-lead`) and four corners; before, there were 36 sizes. A page title has the same size on every site on phones too. A test keeps other values out, and `logos-periksa.js` lists what a live site still has outside the scale (`scale`), pictures much larger than shown among them.

@@ -60,7 +60,7 @@ fn multi() -> Markup {
         Some(460),
         (
             Field::new("Places", MultiSelect::new(cities()).value(["Yogyakarta", "Surabaya"]).placeholder("Add a place")).hint("Backspace removes the last one."),
-            Field::new("Keywords", MultiSelect::new(["labour", "education", "press", "trade", "music"]).creatable(true).value(["labour", "education"])).hint("Type a new word and press Enter to create it."),
+            Field::new("Keywords", MultiSelect::new(["labour", "education", "press", "trade", "music"]).allow_custom_value(true).value(["labour", "education"])).hint("Type a new word and press Enter to create it."),
         ),
     )
     .render()

@@ -5,19 +5,19 @@ use crate::macros::component;
 
 /// One step of a [`Breadcrumb`].
 #[derive(Clone, Debug, Default)]
-pub struct Crumb {
+pub struct BreadcrumbItem {
     pub(crate) label: Markup,
     pub(crate) href: Option<String>,
 }
 
-impl Crumb {
+impl BreadcrumbItem {
     /// A step that links to a page.
     pub fn new(label: impl Render, href: impl Into<String>) -> Self {
-        Crumb { label: label.render(), href: Some(href.into()) }
+        BreadcrumbItem { label: label.render(), href: Some(href.into()) }
     }
     /// The current page: a step without a link.
     pub fn current(label: impl Render) -> Self {
-        Crumb { label: label.render(), href: None }
+        BreadcrumbItem { label: label.render(), href: None }
     }
 }
 
@@ -27,12 +27,12 @@ component! {
     /// ```
     /// use logosid_ui::prelude::*;
     ///
-    /// let trail = Breadcrumb::new([Crumb::new("Home", "/"), Crumb::new("Archive", "/archive"), Crumb::current("Harbour census")]);
+    /// let trail = Breadcrumb::new([BreadcrumbItem::new("Home", "/"), BreadcrumbItem::new("Archive", "/archive"), BreadcrumbItem::current("Harbour census")]);
     /// assert!(trail.render().as_str().contains("aria-current=\"page\""));
     /// ```
     pub struct Breadcrumb() {
         /// The trail, from the home page to the current page. The last item is the current page.
-        items: Vec<Crumb>,
+        items: Vec<BreadcrumbItem>,
         /// The mark between items. A slash unless set.
         separator: Markup,
         /// Accessible name of the navigation. "Breadcrumb" unless set.
@@ -42,7 +42,7 @@ component! {
 
 impl Breadcrumb {
     /// A trail of the given steps.
-    pub fn new(items: impl IntoIterator<Item = Crumb>) -> Self {
+    pub fn new(items: impl IntoIterator<Item = BreadcrumbItem>) -> Self {
         Breadcrumb::default().items(items)
     }
 }

@@ -14,6 +14,7 @@ fn body() -> Markup {
         list(&[
             "**Native elements first.** Buttons are buttons, checkboxes are checkboxes, the slider is a range input. Custom widgets follow the WAI-ARIA Authoring Practices: dialog, menu, tabs, combobox, listbox, tree, calendar grid, toolbar, window splitter.",
             "**Keyboard.** Everything that works with a pointer works with the keyboard, focus is always visible as a 2 pixel ring, overlays trap focus and return it, and Escape closes them. Each page lists its keys.",
+            "**Nothing hidden, nothing to drag.** What takes focus stays clear of a sticky header and a bottom bar (WCAG 2.4.11), and whatever can be dragged also answers a press: sliders, dividers, drawers, carousels and maps (2.5.7).",
             "**Contrast.** Text meets 4.5 to 1 and control borders, focus rings and chart marks meet 3 to 1, in light and dark. Selected and current states never rely on colour alone: they add a bar, an underline, a check mark or a fill.",
             "**Touch.** On touch screens, buttons, links in menus, tabs and form rows grow to 44 pixels (slider thumbs to 28, above the 24 pixel minimum), and inputs use 16 pixel text so iOS does not zoom the page.",
             "**Motion.** Animations are short and stop when the device asks for reduced motion. Nothing moves by itself: the carousel has no autoplay.",
@@ -32,6 +33,6 @@ fn body() -> Markup {
             "Text you pass to a component is escaped. HTML you pass with `raw` is yours to check: never put a visitor's words there.",
         ]),
         h2("tested", "How it is checked"),
-        p("Every page of this documentation is run through axe-core in a real browser, in light and dark themes, as part of the build, and widgets have keyboard tests. The markup of every example is also compared with what the React library renders, so the two stay one design. Automated checks find perhaps a third of real problems, so the patterns were also written against the Authoring Practices and reviewed by hand with a keyboard. No library can promise conformance for your pages: test your own screens with a keyboard and a screen reader."),
+        p("Every page of this documentation is run through axe-core in a real browser, in light and dark themes, as part of the build, and widgets have keyboard tests. A second check covers what axe cannot see: that every control visibly changes when it takes focus, in high-contrast mode too, that none is hidden, that wider text spacing cuts nothing off, and the contrast of borders, focus rings and chart colours. The markup of every example is also compared with what the React library renders, so the two stay one design. Automated checks find perhaps a third of real problems, so the patterns were also written against the Authoring Practices and reviewed by hand with a keyboard. No library can promise conformance for your pages: test your own screens with a keyboard and a screen reader."),
     ))
 }

@@ -31,7 +31,7 @@ const LIBRARIES: [(&str, u32); 10] = [("104", 22), ("116", 31), ("360", 412), ("
 
 fn choropleth() -> Markup {
     let features = features();
-    let mut table = ChartTable::new(["Country", "Libraries"]);
+    let mut table = ChartTableData::new(["Country", "Libraries"]);
     for (id, n) in LIBRARIES {
         let name = features.iter().find(|f| f.id.as_deref() == Some(id)).and_then(|f| f.name.clone()).unwrap_or_default();
         table = table.row(name, [n]);

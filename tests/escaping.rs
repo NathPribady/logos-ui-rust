@@ -39,9 +39,9 @@ fn text_stays_text() {
     check("Tabs", Tabs::new(h).tab(h, h, h).render());
     check("Accordion", Accordion::new().item(h, h, h).render());
     check("Table", Table::new(TBody::new(TR::new((TH::row(h), TD::new(h).label(h))))).caption(h).render());
-    check("DataTable", DataTable::new(h, [Column::new(h, h).sortable(true)]).rows([DataRow::new(h).cell(h)]).searchable(true).render());
+    check("DataTable", DataTable::new(h, [DataTableColumn::new(h, h).sortable(true)]).rows([DataTableRow::new(h).cell(h)]).searchable(true).render());
     check("Pagination", Pagination::new(2, 5).href(h).label(h).render());
-    check("Breadcrumb", Breadcrumb::new([Crumb::new(h, h), Crumb::current(h)]).render());
+    check("Breadcrumb", Breadcrumb::new([BreadcrumbItem::new(h, h), BreadcrumbItem::current(h)]).render());
     check("Dialog", Dialog::new(h).description(h).trigger(Button::new(h)).child(h).render());
     check("Tooltip", Tooltip::new(h, Button::new(h)).render());
     check("Menu", Menu::new(Button::new(h), MenuItem::new(h)).render());
@@ -55,7 +55,7 @@ fn text_stays_text() {
     check("Snippet", Snippet::new(h).prefix(h).render());
     check("Tree", Tree::new(h, [TreeNode::new(h, h).href(h)]).render());
     check("FacetList", FacetGroup::new(h, FacetList::new(h, [FacetOption::new(h, h)]).name(h)).render());
-    check("Slider", Field::new(h, Slider::new().format(h).show_value(true).name(h)).render());
+    check("Slider", Field::new(h, Slider::new().value_format(h).show_value(true).name(h)).render());
     check("DatePicker", DatePicker::new().name(h).placeholder(h).render());
     check("Calendar", Calendar::new(Date::new(2026, 8, 17).expect("a real date")).attr("aria-label", h).render());
     check("Message", MessageList::new(h, Message::new((Bubble::new(h), Attachment::new(h).meta(h).href(h))).name(h).time(h)).render());
@@ -76,8 +76,8 @@ fn text_stays_text() {
 #[test]
 fn data_for_the_script_cannot_break_out() {
     let h = HOSTILE;
-    check("BarChart", BarChart::new(h, h, [h], [Series::new(h, [1.0])]).description(h).render());
-    check("LineChart", LineChart::new(h, h, [h, h], [Series::new(h, [1.0, 2.0])]).render());
+    check("BarChart", BarChart::new(h, h, [h], [ChartSeries::new(h, [1.0])]).description(h).render());
+    check("LineChart", LineChart::new(h, h, [h, h], [ChartSeries::new(h, [1.0, 2.0])]).render());
     check("Map", Map::new(h).marker(MapMarker::new(106.8, -6.2, h).popup(h).id(h)).tile_url(h).attribution(h).render());
     check("Map points", Map::new(h).points(MapPoints::new([MapPoint::new(106.8, -6.2).label(h)])).render());
     check("Map bubbles", Map::new(h).bubbles(MapBubbles::new([MapBubble::new(106.8, -6.2, 4.0).label(h)])).render());

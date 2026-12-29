@@ -24,6 +24,8 @@ await build({
   target: "es2020",
   minify: true,
   legalComments: "inline",
+  // LogosUI.version is the crate's.
+  define: { VERSION: JSON.stringify(readFileSync("Cargo.toml", "utf8").match(/^version = "(.+)"/m)[1]) },
   outdir: "assets",
   // web/core.js is what the parts share; esbuild writes shared code to a chunk, named here.
   chunkNames: "logos-ui-core",

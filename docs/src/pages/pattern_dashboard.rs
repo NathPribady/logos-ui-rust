@@ -18,14 +18,14 @@ pub fn page() -> Page {
         ])
 }
 
-fn row(r: &Record) -> DataRow {
+fn row(r: &Record) -> DataTableRow {
     let access = Badge::new(r.access).size(BadgeSize::Sm).variant(if r.access == "Open" { BadgeVariant::Success } else { BadgeVariant::Neutral });
-    DataRow::new(r.id).cell(r.title).cell(r.kind).cell(Cell::new(r.year).number(r.year)).cell(Cell::new(access))
+    DataTableRow::new(r.id).cell(r.title).cell(r.kind).cell(DataTableCell::new(r.year).number(r.year)).cell(DataTableCell::new(access))
 }
 
 fn dashboard() -> Markup {
     let last = YEARS[YEARS.len() - 12..].iter().map(|y| y.1);
-    let columns = [Column::new("title", "Title").sortable(true), Column::new("type", "Type").sortable(true), Column::new("year", "Year").sortable(true).numeric(true), Column::new("access", "Access")];
+    let columns = [DataTableColumn::new("title", "Title").sortable(true), DataTableColumn::new("type", "Type").sortable(true), DataTableColumn::new("year", "Year").sortable(true).numeric(true), DataTableColumn::new("access", "Access")];
     el("div")
         .attr("style", "padding:clamp(16px, 3vw, 28px);display:grid;grid-template-columns:minmax(0, 1fr);gap:20px")
         .child((
@@ -39,7 +39,7 @@ fn dashboard() -> Markup {
             .gap(4),
             Grid::new((
                 Card::new(
-                    LineChart::new("Records received per year", "Year", YEARS.iter().map(|y| y.0), [Series::new("Records", YEARS.iter().map(|y| y.1)), Series::new("Photographs", YEARS.iter().map(|y| y.2))]).height(240),
+                    LineChart::new("Records received per year", "Year", YEARS.iter().map(|y| y.0), [ChartSeries::new("Records", YEARS.iter().map(|y| y.1)), ChartSeries::new("Photographs", YEARS.iter().map(|y| y.2))]).height(240),
                 ),
                 Card::new((
                     CardHeader::new(CardTitle::new("Where the records come from")),

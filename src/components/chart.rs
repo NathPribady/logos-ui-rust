@@ -8,19 +8,19 @@ use std::sync::Arc;
 
 /// The numbers behind a chart: what its "View as table" switch shows and what screen readers get.
 #[derive(Clone, Debug, Default)]
-pub struct ChartTable {
+pub struct ChartTableData {
     columns: Vec<String>,
     rows: Vec<(Markup, Vec<Markup>)>,
 }
 
-impl ChartTable {
+impl ChartTableData {
     /// A table with its column headings. The first names the rows, the others the values.
     pub fn new<I>(columns: I) -> Self
     where
         I: IntoIterator,
         I::Item: Into<String>,
     {
-        ChartTable { columns: columns.into_iter().map(Into::into).collect(), rows: Vec::new() }
+        ChartTableData { columns: columns.into_iter().map(Into::into).collect(), rows: Vec::new() }
     }
     /// Adds a row: its heading, then one cell per value column. An empty cell is shown as a dash.
     pub fn row<I>(mut self, heading: impl Render, cells: I) -> Self
@@ -59,11 +59,11 @@ component! {
         /// Heading level of the title, 2 to 5, to fit the page outline.
         title_level: u8 = 3,
         /// Keeps the title for screen readers only.
-        hide_title: bool,
+        title_hidden: bool,
         /// Usually a [`Legend`].
         legend: Markup,
         /// The numbers behind the chart. Adds a "View as table" switch and gives screen readers the data.
-        table: Option<ChartTable>,
+        table: Option<ChartTableData>,
         /// Controls shown beside the title: a period switch, a download button.
         actions: Markup,
         /// Source or method note under the chart.
@@ -92,11 +92,11 @@ impl Render for ChartFrame {
             .child(
                 el("figcaption")
                     .class("lg-chart__header")
-                    .flag("data-hidden", self.hide_title && self.description.is_empty() && !has_actions)
+                    .flag("data-hidden", self.title_hidden && self.description.is_empty() && !has_actions)
                     .child(
                         el("div")
                             .class("lg-chart__heading")
-                            .child(el(heading_tag(self.title_level, 2, 5)).attr("id", title_id.as_str()).class(if self.hide_title { "lg-sr-only" } else { "lg-chart__title" }).child(&self.title))
+                            .child(el(heading_tag(self.title_level, 2, 5)).attr("id", title_id.as_str()).class(if self.title_hidden { "lg-sr-only" } else { "lg-chart__title" }).child(&self.title))
                             .child((!self.description.is_empty()).then(|| el("p").class("lg-chart__desc").child(&self.description))),
                     )
                     .child(has_actions.then(|| {
@@ -116,13 +116,13 @@ impl Render for ChartFrame {
 
 /// One measure plotted on a chart.
 #[derive(Clone, Debug)]
-pub struct Series {
+pub struct ChartSeries {
     label: String,
     values: Vec<Option<f64>>,
     color: Option<String>,
 }
 
-impl Series {
+impl ChartSeries {
     /// A series with the name shown in the legend, tooltip and table, and one value per position on the
     /// x axis. A value is a number, or `None` where there is no data.
     pub fn new<I>(label: impl Into<String>, values: I) -> Self
@@ -130,7 +130,7 @@ impl Series {
         I: IntoIterator,
         I::Item: Into<Option<f64>>,
     {
-        Series { label: label.into(), values: values.into_iter().map(|v| v.into().filter(|n| n.is_finite())).collect(), color: None }
+        ChartSeries { label: label.into(), values: values.into_iter().map(|v| v.into().filter(|n| n.is_finite())).collect(), color: None }
     }
     /// Any CSS colour. Defaults to the categorical palette, by position.
     pub fn color(mut self, color: impl Into<String>) -> Self {
@@ -146,11 +146,11 @@ struct Cartesian<'a> {
     name: &'a str,
     description: &'a Markup,
     title_level: u8,
-    hide_title: bool,
+    title_hidden: bool,
     actions: &'a Markup,
     footer: &'a Markup,
     categories: &'a [String],
-    series: &'a [Series],
+    series: &'a [ChartSeries],
     x_label: &'a str,
     height: u32,
     y_ticks: u32,
@@ -166,9 +166,9 @@ impl Cartesian<'_> {
     fn render_to(&self, out: &mut String) {
         let n = self.categories.len();
         let color = |i: usize| self.series[i].color.clone().unwrap_or_else(|| chart_color(i));
-        let value = |s: &Series, i: usize| s.values.get(i).copied().flatten();
+        let value = |s: &ChartSeries, i: usize| s.values.get(i).copied().flatten();
         let table = (!self.no_table).then(|| {
-            let mut table = ChartTable::new(std::iter::once(self.x_label.to_string()).chain(self.series.iter().map(|s| s.label.clone())));
+            let mut table = ChartTableData::new(std::iter::once(self.x_label.to_string()).chain(self.series.iter().map(|s| s.label.clone())));
             for (i, category) in self.categories.iter().enumerate() {
                 table = table.row(category.as_str(), self.series.iter().map(|s| value(s, i).map(|v| format_value(self.format, v))));
             }
@@ -210,7 +210,7 @@ impl Cartesian<'_> {
                 .child(el("span").attr("role", "status").class("lg-sr-only"))
         };
         let legend = (self.series.len() > 1).then(|| Legend::new(self.series.iter().enumerate().map(|(i, s)| LegendItem::new(s.label.as_str()).color(color(i)).shape(self.legend_shape))));
-        let mut frame = ChartFrame::new(self.title, plot).description(self.description).title_level(self.title_level).hide_title(self.hide_title).legend(legend).actions(self.actions).footer(self.footer);
+        let mut frame = ChartFrame::new(self.title, plot).description(self.description).title_level(self.title_level).title_hidden(self.title_hidden).legend(legend).actions(self.actions).footer(self.footer);
         frame.table = table;
         frame.legend_slot = true;
         frame.attrs = self.attrs.clone();
@@ -231,7 +231,7 @@ component! {
         /// Heading level of the title, 2 to 5.
         title_level: u8 = 3,
         /// Keeps the title for screen readers only.
-        hide_title: bool,
+        title_hidden: bool,
         /// Controls shown beside the title.
         actions: Markup,
         /// Source or method note under the chart.
@@ -239,8 +239,8 @@ component! {
         /// The positions on the x axis: years, months, categories.
         categories: Vec<String>,
         /// What to plot. Colours follow this order, so keep it the same across charts.
-        series: Vec<Series>,
-        /// Column heading for the x values in the table view.
+        series: Vec<ChartSeries>,
+        /// DataTableColumn heading for the x values in the table view.
         x_label: String,
         /// Height of the plot in pixels.
         height: u32 = 260,
@@ -253,7 +253,7 @@ component! {
         /// Stacks the series instead of placing them side by side. Values must not be negative.
         stacked: bool,
         /// Thickest a bar may get, in pixels.
-        bar_size: u32 = 24,
+        max_bar_width: u32 = 24,
         [name: String = String::new()],
         [format: Option<Formatter> = None],
     }
@@ -272,7 +272,7 @@ component! {
         /// Heading level of the title, 2 to 5.
         title_level: u8 = 3,
         /// Keeps the title for screen readers only.
-        hide_title: bool,
+        title_hidden: bool,
         /// Controls shown beside the title.
         actions: Markup,
         /// Source or method note under the chart.
@@ -280,8 +280,8 @@ component! {
         /// The positions on the x axis: years, months, categories.
         categories: Vec<String>,
         /// What to plot. Colours follow this order, so keep it the same across charts.
-        series: Vec<Series>,
-        /// Column heading for the x values in the table view.
+        series: Vec<ChartSeries>,
+        /// DataTableColumn heading for the x values in the table view.
         x_label: String,
         /// Height of the plot in pixels.
         height: u32 = 260,
@@ -310,7 +310,7 @@ macro_rules! cartesian {
             where
                 C: IntoIterator,
                 C::Item: ToString,
-                S: IntoIterator<Item = Series>,
+                S: IntoIterator<Item = ChartSeries>,
             {
                 let title = title.into();
                 let mut chart = $name::default().title(title.as_str()).x_label(x_label).categories(categories.into_iter().map(|c| c.to_string())).series(series);
@@ -336,7 +336,7 @@ impl Render for BarChart {
             name: self.label.as_deref().unwrap_or(&self.name),
             description: &self.description,
             title_level: self.title_level,
-            hide_title: self.hide_title,
+            title_hidden: self.title_hidden,
             actions: &self.actions,
             footer: &self.footer,
             categories: &self.categories,
@@ -347,7 +347,7 @@ impl Render for BarChart {
             no_table: self.no_table,
             format: &self.format,
             legend_shape: LegendShape::Square,
-            extra: format!("{},\"barSize\":{}", if self.stacked { ",\"stacked\":true" } else { "" }, self.bar_size),
+            extra: format!("{},\"maxBarWidth\":{}", if self.stacked { ",\"stacked\":true" } else { "" }, self.max_bar_width),
             attrs: &self.attrs,
         }
         .render_to(out);
@@ -372,7 +372,7 @@ impl Render for LineChart {
             name: self.label.as_deref().unwrap_or(&self.name),
             description: &self.description,
             title_level: self.title_level,
-            hide_title: self.hide_title,
+            title_hidden: self.title_hidden,
             actions: &self.actions,
             footer: &self.footer,
             categories: &self.categories,

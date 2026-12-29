@@ -5,7 +5,7 @@ use crate::macros::{choices, component};
 
 choices! {
     /// Colour and icon for the kind of message.
-    pub enum ToastVariant { Default = "default", Primary = "primary", Success = "success", Danger = "danger", Warning = "warning", Info = "info" }
+    pub enum ToastTone { Default = "default", Primary = "primary", Success = "success", Danger = "danger", Warning = "warning", Info = "info" }
 }
 choices! {
     /// Where toasts appear on wide screens.
@@ -23,7 +23,7 @@ component! {
         /// A second line of detail.
         description: Markup,
         /// Colour and icon for the kind of message.
-        variant: ToastVariant = ToastVariant::Default,
+        tone: ToastTone = ToastTone::Default,
         /// Milliseconds before it leaves; 0 keeps it until dismissed. Default 5000, or 10000 with an action.
         duration: Option<u32>,
         /// Label of one follow-up action, such as "Undo". It is a button that sends an `lg:action` event,
@@ -54,9 +54,9 @@ impl Render for Toast {
             .child(&self.action)
         });
         el("div")
-            .attr("role", if self.variant == ToastVariant::Danger { "alert" } else { "status" })
+            .attr("role", if self.tone == ToastTone::Danger { "alert" } else { "status" })
             .class("lg-toast")
-            .attr("data-variant", (self.variant != ToastVariant::Default).then_some(self.variant))
+            .attr("data-tone", (self.tone != ToastTone::Default).then_some(self.tone))
             .attr("data-lg-duration", self.duration)
             .attrs(&self.attrs)
             .child(el("div").class("lg-toast__body").child(el("p").class("lg-toast__title").child(&self.title)).child((!self.description.is_empty()).then(|| el("p").class("lg-toast__desc").child(&self.description))).child(action))

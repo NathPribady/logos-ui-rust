@@ -30,7 +30,7 @@ fn record_page() -> Markup {
             "<p>The second half turns to the years when dyes were scarce and to the eleven women who worked beside her. All of this text is sample content.</p>",
         ))),
         el("section").attr("aria-labelledby", "chronology").child((
-            SectionHeader::new("Chronology").level(3).heading_id("chronology"),
+            SectionHeader::new("Chronology").title_level(3).heading_id("chronology"),
             Timeline::new((
                 TimelineItem::new("Begins work in her mother's workshop").time("1931"),
                 TimelineItem::new("Takes over the workshop").time("1948"),
@@ -62,8 +62,8 @@ fn record_page() -> Markup {
         .attr("style", "padding:clamp(16px, 3vw, 28px);display:grid;grid-template-columns:minmax(0, 1fr);gap:32px")
         .child((
             PageHeader::new(record.title)
-                .level(2)
-                .breadcrumb(Breadcrumb::new([Crumb::new("Archive", "./pattern-search.html"), Crumb::new("Oral history", "./pattern-search.html"), Crumb::current(record.title)]))
+                .title_level(2)
+                .breadcrumb(Breadcrumb::new([BreadcrumbItem::new("Archive", "./pattern-search.html"), BreadcrumbItem::new("Oral history", "./pattern-search.html"), BreadcrumbItem::current(record.title)]))
                 .eyebrow(format!("{}, {}", record.kind, record.year))
                 .lead(record.excerpt)
                 .meta((Badge::new("Members").variant(BadgeVariant::Neutral), el("span").child("42 minutes"), el("span").child(record.place)))
@@ -71,7 +71,7 @@ fn record_page() -> Markup {
             // Two columns on wide screens, one below 900 pixels: a class of this site with a media query.
             el("div").class("docs-split").child((main, about)),
             el("section").attr("aria-labelledby", "related").child((
-                SectionHeader::new("From the same collection").level(3).heading_id("related").action(Button::new("See all").variant(ButtonVariant::Link)),
+                SectionHeader::new("From the same collection").title_level(3).heading_id("related").actions(Button::new("See all").variant(ButtonVariant::Link)),
                 Grid::new(fragment(RECORDS[6..10].iter().enumerate().map(|(i, r)| {
                     let card = MediaCard::new(r.title).tag("li").title_level(4).href("./pattern-record.html").image(cover(r.title, i + 2, CoverRatio::Cover)).meta(format!("{}, {}", r.kind, r.year));
                     if r.kind == "Recording" {

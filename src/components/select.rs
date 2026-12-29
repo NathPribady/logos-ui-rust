@@ -12,7 +12,7 @@ pub(crate) fn option_list(id: &str, options: &[SelectOption], selected: &dyn Fn(
         el("div")
             .attr("id", format!("{id}-opt-{i}"))
             .attr("role", "option")
-            .tf("aria-selected", on)
+            .state("aria-selected", on)
             .flag("aria-disabled", o.disabled)
             .class("lg-option")
             .attr("data-lg-value", o.value.as_str())
@@ -250,7 +250,7 @@ component! {
         /// The chosen values.
         value: Vec<String>,
         /// Lets people add values that are not in the list (a tag input). Enter or comma adds the typed text.
-        creatable: bool,
+        allow_custom_value: bool,
         /// Most values that can be chosen.
         max: Option<u32>,
         /// Shown when nothing matches. "No results" unless set.
@@ -317,7 +317,7 @@ impl MultiSelect {
             .flag("data-invalid", invalid)
             .flag("data-disabled", self.disabled)
             .attr("data-lg-name", self.name.as_deref())
-            .attr("data-lg-creatable", self.creatable)
+            .attr("data-lg-creatable", self.allow_custom_value)
             .attr("data-lg-max", self.max)
             .attr("data-lg-placeholder", self.placeholder.as_deref())
             .children(chips)

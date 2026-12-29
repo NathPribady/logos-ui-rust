@@ -25,7 +25,7 @@ component! {
     /// Announced to screen readers when it appears. For editorial asides that are part of the content, use [`Callout`].
     pub struct Alert(children) {
         /// Colour and icon for the kind of message. `Danger` and `Warning` are announced at once; the others wait their turn.
-        variant: Tone = Tone::Info,
+        tone: Tone = Tone::Info,
         /// A short heading above the message.
         title: Markup,
         /// Replaces the default icon.
@@ -53,11 +53,11 @@ impl Alert {
 
 impl Render for Alert {
     fn render_to(&self, out: &mut String) {
-        let urgent = matches!(self.variant, Tone::Danger | Tone::Warning);
+        let urgent = matches!(self.tone, Tone::Danger | Tone::Warning);
         let icon = (!self.no_icon).then(|| {
             let e = el("span").class("lg-alert__icon");
             if self.icon.is_empty() {
-                e.child(self.variant.icon().size(20))
+                e.child(self.tone.icon().size(20))
             } else {
                 e.child(&self.icon)
             }
@@ -65,7 +65,7 @@ impl Render for Alert {
         el("div")
             .attr("role", if urgent { "alert" } else { "status" })
             .class("lg-alert")
-            .attr("data-variant", self.variant)
+            .attr("data-tone", self.tone)
             .attrs(&self.attrs)
             .child(icon)
             .child(
@@ -126,7 +126,7 @@ component! {
         /// `Primary` is the solid brand colour, `Neutral` the dark inverse of the page, `Soft` a pink wash.
         tone: BannerTone = BannerTone::Primary,
         /// A link or button shown after the message.
-        action: Markup,
+        actions: Markup,
         /// Shows a dismiss button. The script hides the banner when it is pressed.
         dismissible: bool,
         /// Remembers the dismissal in this browser under this key, so the banner stays away on later visits.
@@ -154,7 +154,7 @@ impl Render for Banner {
                 el("div")
                     .class("lg-banner__inner")
                     .child(el("div").class("lg-banner__text").child(&self.children))
-                    .child((!self.action.is_empty()).then(|| el("div").class("lg-banner__action").child(&self.action))),
+                    .child((!self.actions.is_empty()).then(|| el("div").class("lg-banner__action").child(&self.actions))),
             )
             .child(self.dismissible.then(|| el("button").attr("type", "button").class("lg-banner__close").attr("aria-label", t().dismiss).child(Icon::X)))
             .render_to(out);

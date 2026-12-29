@@ -142,7 +142,7 @@ impl Date {
     }
 
     /// True when both dates fall in the same month of the same year.
-    pub fn same_month(self, other: Date) -> bool {
+    pub fn is_same_month(self, other: Date) -> bool {
         self.year == other.year && self.month == other.month
     }
 

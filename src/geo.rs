@@ -7,10 +7,12 @@ use crate::html::fixed;
 pub type LngLat = (f64, f64);
 
 /// Width and height of a map tile, in pixels.
+#[doc(hidden)]
 pub const TILE_SIZE: f64 = 256.0;
 const MAX_LAT: f64 = 85.0511;
 
 /// Longitude and latitude to world pixel coordinates at a zoom level.
+#[doc(hidden)]
 pub fn project((lng, lat): LngLat, zoom: f64) -> (f64, f64) {
     let scale = TILE_SIZE * 2f64.powf(zoom);
     let sin = (lat.clamp(-MAX_LAT, MAX_LAT) * std::f64::consts::PI / 180.0).sin();
@@ -18,6 +20,7 @@ pub fn project((lng, lat): LngLat, zoom: f64) -> (f64, f64) {
 }
 
 /// World pixel coordinates to longitude and latitude.
+#[doc(hidden)]
 pub fn unproject((x, y): (f64, f64), zoom: f64) -> LngLat {
     let scale = TILE_SIZE * 2f64.powf(zoom);
     let n = std::f64::consts::PI - (2.0 * std::f64::consts::PI * y) / scale;

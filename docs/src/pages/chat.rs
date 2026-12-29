@@ -47,7 +47,7 @@ fn conversation() -> Markup {
             )
             .attr("style", "height:360px;border:1px solid var(--lg-border);border-radius:var(--lg-radius-lg)"),
             // Without an `action` the composer sends `lg:submit` with the text. The page's own script adds the message
-            // to the list, shows the stop button with LogosUI.busy(form, true), and answers after a moment.
+            // to the list, shows the stop button with LogosUI.setBusy(form, true), and answers after a moment.
             MessageInput::new("Message to the reading room").placeholder("Write a message").hint("Enter sends. Shift and Enter starts a new line."),
             // What that script adds: messages written here, so they are the library's own markup.
             el("template").attr("data-docs-chat", "mine").child(Message::mine(Bubble::new("")).time("09:06")),

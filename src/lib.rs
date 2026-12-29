@@ -30,6 +30,15 @@
 //! is [`Markup`], which components produce and which [`raw`] creates from a
 //! string you trust.
 //!
+//! # Names
+//!
+//! The names are those of the React library, written the Rust way: `valueFormat` there is `value_format` here.
+//! What is on by default is switched off with `no_…` (a part left out: `no_dots`) or `not_…` (a quality:
+//! `not_sticky`). `tone` is the meaning of a colour, `variant` the way a component is drawn.
+//!
+//! From 1.0 on, public names change only with a new major version. Enums of options may gain a choice in a minor
+//! version, so a `match` on one needs a `_` arm.
+//!
 //! # Features
 //!
 //! - `maud`: every component can be written into an `html!` template of [maud](https://maud.lambda.xyz)
@@ -48,6 +57,7 @@ pub mod html;
 pub mod icons;
 pub mod ids;
 pub mod locale;
+#[doc(hidden)]
 pub mod scale;
 
 mod document;

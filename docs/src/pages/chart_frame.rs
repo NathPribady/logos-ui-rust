@@ -3,7 +3,7 @@ use logosid_ui::prelude::*;
 
 pub fn page() -> Page {
     Page::new("Legend and chart frame", "The parts the charts are made of, for your own graphics: a colour key, a stepped colour scale, and the frame with a title, a table switch and a source line.")
-        .components(&["Legend", "LegendItem", "LegendRamp", "ChartFrame", "ChartTable"])
+        .components(&["Legend", "LegendItem", "LegendRamp", "ChartFrame", "ChartTableData"])
         .demo("legends", "Legend", "Match the swatch to the mark: a square for bars, a line for lines, a dot for points.", legends)
         .demo("ramps", "Colour ramp", "For maps and heatmaps. Give one tick per boundary, or just the two ends.", ramps)
         .demo("frame", "Chart frame", "Give it a `table` and the frame adds the “View as table” switch and a hidden table for screen readers.", frame)
@@ -45,7 +45,7 @@ fn frame() -> Markup {
         .attr("style", "width:100%;height:auto")
         .children(visits.iter().enumerate().map(|(i, (_, v))| el("rect").attr("x", 30 + i * 95).attr("y", 110 - v).attr("width", "56").attr("height", *v).attr("rx", "4").attr("style", "fill:var(--lg-chart-4)")))
         .child(el("line").attr("x1", "10").attr("x2", "490").attr("y1", "110").attr("y2", "110").attr("style", "stroke:var(--lg-chart-axis)"));
-    let mut table = ChartTable::new(["Day", "Visits"]);
+    let mut table = ChartTableData::new(["Day", "Visits"]);
     for (day, count) in visits {
         table = table.row(day, [count]);
     }

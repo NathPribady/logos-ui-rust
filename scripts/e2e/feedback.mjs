@@ -65,7 +65,7 @@ export default async (page, t) => {
   const was = Number(await bar.getAttribute("aria-valuenow"));
   await bars.locator("[data-docs-advance]").click();
   await page.waitForTimeout(150);
-  t.ok(Number(await bar.getAttribute("aria-valuenow")) > was, "LogosUI.progress moves a bar and its value");
+  t.ok(Number(await bar.getAttribute("aria-valuenow")) > was, "LogosUI.setProgress moves a bar and its value");
 
   await t.visit("badge");
   await page.waitForTimeout(300);
