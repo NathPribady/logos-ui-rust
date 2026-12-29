@@ -79,6 +79,15 @@ The heading of each part of a home page has the size `--ls-h2` (`ls-section-titl
 **An address that does not exist:** `logosid_site::lost(Some(("/cari", "Cari judul atau nama")), &[Link::new("/", "Beranda")])`
 in the site's container, answered with 404 and `noindex`.
 
+**A document page:** breadcrumb, `ls-item__head`, then `ls-item` with an `<article>` and an `<aside>` ("Keterangan", a
+`DescriptionList`). A video, a picture or a short text goes into the article, so that the facts stand beside it from the
+top and nothing stays empty; only the reader, which needs the whole width, stands above. A line that opens to say more
+is `<details class="ls-fold">`.
+
+**The reader's account:** `Page::account` is an address and a name. The bar shows a person, the phone menu the name.
+
+**Too many pages at once:** answer 429 with `site.busy()` and `retry-after: 60`.
+
 **Keeping pages:** browsers must ask for a page each time: `http::PUBLIC_PAGE` where the edge keeps it under the build's
 name, `no-cache` elsewhere. Otherwise readers see the old page for a while after every release.
 
