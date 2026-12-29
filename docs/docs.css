@@ -18,6 +18,8 @@ body { margin: 0; }
 }
 .docs-shell .lg-navbar__inner { max-width: none; padding-inline: var(--lg-space-4); gap: var(--lg-space-2); }
 .docs-shell .lg-navbar__brand { color: var(--lg-fg); }
+/* The crown stands above the letters: raised a little, the letters share one middle with the rest of the bar, as on the sites. */
+.docs-shell .docs-logo { margin-top: -5px; }
 
 /* Page */
 .docs-page { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--lg-space-12); max-width: 1120px; margin: 0 auto; padding: var(--lg-space-8) var(--lg-space-5) var(--lg-space-16); }
