@@ -1,5 +1,5 @@
 /* Styles for the documentation site only. Everything visual comes from the library's tokens. */
-html { scroll-behavior: smooth; scroll-padding-top: calc(var(--lg-nav-height) + 16px); }
+html { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 body { margin: 0; }
 .docs-shell { min-height: 100dvh; }
