@@ -18,13 +18,79 @@ use logosid_ui::prelude::*;
 pub const PREFIX: &str = "/rak/";
 
 const THINGS: [&str; 24] = [
-    "lembar", "jilid", "map", "kartu katalog", "bundel", "kotak karton", "sampul", "halaman sisipan", "indeks", "daftar isi", "lampiran", "salinan karbon", "label punggung", "catatan pinggir", "cap tanggal", "kertas kalkir", "gulungan mikrofilm", "register", "buku agenda", "amplop", "pembatas buku",
-    "lembar kosong", "daftar pinjam", "kartu buku",
+    "lembar",
+    "jilid",
+    "map",
+    "kartu katalog",
+    "bundel",
+    "kotak karton",
+    "sampul",
+    "halaman sisipan",
+    "indeks",
+    "daftar isi",
+    "lampiran",
+    "salinan karbon",
+    "label punggung",
+    "catatan pinggir",
+    "cap tanggal",
+    "kertas kalkir",
+    "gulungan mikrofilm",
+    "register",
+    "buku agenda",
+    "amplop",
+    "pembatas buku",
+    "lembar kosong",
+    "daftar pinjam",
+    "kartu buku",
 ];
-const LOOKS: [&str; 16] = ["yang belum dijilid", "bertepi hijau", "tanpa nomor", "yang terbalik", "berlubang tiga", "yang dilipat dua", "berbau cengkih", "bertulisan miring", "bernomor ganda", "yang menghadap timur", "bergaris halus", "setebal dua jari", "yang pernah basah", "berpita kuning", "tanpa halaman pertama", "yang lebih pendek"];
-const DOES: [&str; 14] = ["disusun menurut", "ditukar dengan", "disimpan di bawah", "dihitung bersama", "dibaca sesudah", "diikat pada", "mendahului", "dilepas dari", "disalin ke", "dicatat sebagai", "menunggu di balik", "lebih ringan daripada", "dipinjam bersama", "dikembalikan kepada"];
-const PLACES: [&str; 10] = ["di lantai setengah", "di dekat tangga geser", "di laci paling bawah", "di lorong ketujuh", "di meja baca yang kosong", "di balik pintu geser", "di sudut yang teduh", "di bawah jendela utara", "di antara dua penyangga", "di rak yang sama"];
-const STARTS: [&str; 11] = ["Karena itu", "Sebaliknya", "Menurut daftar lama", "Dalam urutan ini", "Kadang-kadang", "Setiap pergantian musim", "Pada hari berangin", "Sesudah makan siang", "Dengan alasan yang sama", "Tanpa disengaja", "Seperti biasa"];
+const LOOKS: [&str; 16] = [
+    "yang belum dijilid",
+    "bertepi hijau",
+    "tanpa nomor",
+    "yang terbalik",
+    "berlubang tiga",
+    "yang dilipat dua",
+    "berbau cengkih",
+    "bertulisan miring",
+    "bernomor ganda",
+    "yang menghadap timur",
+    "bergaris halus",
+    "setebal dua jari",
+    "yang pernah basah",
+    "berpita kuning",
+    "tanpa halaman pertama",
+    "yang lebih pendek",
+];
+const DOES: [&str; 14] = [
+    "disusun menurut",
+    "ditukar dengan",
+    "disimpan di bawah",
+    "dihitung bersama",
+    "dibaca sesudah",
+    "diikat pada",
+    "mendahului",
+    "dilepas dari",
+    "disalin ke",
+    "dicatat sebagai",
+    "menunggu di balik",
+    "lebih ringan daripada",
+    "dipinjam bersama",
+    "dikembalikan kepada",
+];
+const PLACES: [&str; 10] = [
+    "di lantai setengah",
+    "di dekat tangga geser",
+    "di laci paling bawah",
+    "di lorong ketujuh",
+    "di meja baca yang kosong",
+    "di balik pintu geser",
+    "di sudut yang teduh",
+    "di bawah jendela utara",
+    "di antara dua penyangga",
+    "di rak yang sama",
+];
+const STARTS: [&str; 11] =
+    ["Karena itu", "Sebaliknya", "Menurut daftar lama", "Dalam urutan ini", "Kadang-kadang", "Setiap pergantian musim", "Pada hari berangin", "Sesudah makan siang", "Dengan alasan yang sama", "Tanpa disengaja", "Seperti biasa"];
 const SOUNDS: [&str; 16] = ["vor", "zel", "mik", "tra", "gum", "bel", "nix", "rud", "sev", "lop", "dran", "kwi", "fos", "yam", "pruk", "hent"];
 
 /// Numbers that look thrown but are the same each time: a page of the maze never changes.

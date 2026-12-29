@@ -5,6 +5,10 @@ on:
   pull_request:
   # Run by hand from the Actions tab, for example to publish the docs again.
   workflow_dispatch:
+# A newer commit on the same branch or pull request takes the place of the run before it.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 env:
   CARGO_TERM_COLOR: always
   # Formatting and lints are checked with one fixed toolchain, so a new release of Rust cannot turn the build red.
