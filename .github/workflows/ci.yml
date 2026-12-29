@@ -15,7 +15,7 @@ env:
   RUST_VERSION: "1.97.0"
   # The commit of the React library that this crate mirrors: its stylesheet is embedded here, and every example of
   # the documentation is compared with what that commit renders.
-  REACT_REF: b110802e7f356e4450ccb8b5b607e05df783be37
+  REACT_REF: d9061ecc3e0377ac7a49341ce5370d02ea6e4486
 jobs:
   crate:
     name: Format, lints, tests, WebAssembly build
