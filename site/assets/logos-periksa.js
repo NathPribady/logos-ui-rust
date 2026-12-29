@@ -5,11 +5,12 @@
 //   await (await import(at + "/logos-periksa.js")).default()
 //
 // `wrong` lists what breaks a rule. `same` holds measures that must read alike on all sites: put them side by side.
-// `scale` lists text sizes, corners and pictures that leave the shared scale: a site's own stylesheet to tidy, page by page.
+// `scale` lists typefaces, italics, text sizes, corners, white space and pictures that leave the shared scale: a site's own stylesheet to tidy, page by page.
 // `own` is what a site may have for itself. A site that still runs an older kit answers 404 to the import, which says enough.
 
 const SIZES = [12, 14, 16, 18, 20, 26];
 const CORNERS = ["0px", "3px", "4px", "6px", "8px", "9999px", "50%"];
+const EMPTY = 128;
 const WIDTHS = [1280, 1024, 768, 390, 360, 320];
 const HEADERS = ["content-security-policy", "strict-transport-security", "x-content-type-options", "referrer-policy", "permissions-policy", "cross-origin-opener-policy"];
 const wait = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -119,15 +120,32 @@ export default async function check(limit = 12) {
     }
 
     // Text sizes, corners and pictures, measured against the shared scale. Headings follow the window and are left out.
-    const sizes = new Set(), corners = new Set(), heavy = [];
+    const sizes = new Set(), corners = new Set(), heavy = [], fonts = new Set(), filled = [];
     for (const e of all("main *")) {
-      if (!e.getClientRects().length || e.closest("svg, h1, h2, h3, .ls-lead, sup, sub")) continue;
-      const now = win.getComputedStyle(e), size = +parseFloat(now.fontSize).toFixed(1);
-      if ([...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()) && !SIZES.includes(size)) sizes.add(size);
+      if (!e.getClientRects().length || e.closest("svg")) continue;
+      const now = win.getComputedStyle(e), says = [...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim());
+      if (says) {
+        const face = now.fontFamily.split(",")[0].replace(/"/g, "");
+        if (!["Inter", "Newsreader"].includes(face)) fonts.add(face);
+        if (now.fontStyle !== "normal") fonts.add("italic");
+      }
+      if (says || /^(IMG|INPUT|BUTTON|VIDEO|CANVAS|TABLE)$/.test(e.tagName)) {
+        const box = e.getBoundingClientRect();
+        if (box.height > 1) filled.push([box.top, box.bottom]);
+      }
+      if (e.closest("h1, h2, h3, .ls-lead, sup, sub")) continue;
+      const size = +parseFloat(now.fontSize).toFixed(1);
+      if (says && !SIZES.includes(size)) sizes.add(size);
       if (!CORNERS.includes(now.borderTopLeftRadius)) corners.add(now.borderTopLeftRadius);
       if (e.tagName === "IMG" && e.naturalWidth > 3 * e.clientWidth && e.naturalWidth - e.clientWidth > 200) heavy.push(`${e.naturalWidth} for ${e.clientWidth}`);
     }
-    const said = [sizes.size && "sizes " + [...sizes].sort((a, b) => a - b).join(" "), corners.size && "corners " + [...corners].join(" "), heavy.length && `${heavy.length} pictures too large (${heavy[0]})`].filter(Boolean);
+    // The largest stretch of the page with nothing in it, from edge to edge.
+    let empty = 0, below = Infinity;
+    for (const [top, bottom] of filled.sort((a, b) => a[0] - b[0])) {
+      if (top - below > empty) empty = top - below;
+      below = below === Infinity ? bottom : Math.max(below, bottom);
+    }
+    const said = [fonts.size && "typefaces " + [...fonts].join(" "), empty > EMPTY && `${Math.round(empty)} px of nothing`, sizes.size && "sizes " + [...sizes].sort((a, b) => a - b).join(" "), corners.size && "corners " + [...corners].join(" "), heavy.length && `${heavy.length} pictures too large (${heavy[0]})`].filter(Boolean);
     if (said.length) scale.push(`${path} ${said.join(", ")}`);
 
     // The same page at every width.

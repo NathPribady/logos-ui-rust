@@ -93,8 +93,8 @@ await (await import(at + "/logos-periksa.js")).default()
 ```
 
 It opens the home page, the pages of the menu and one page deeper at six widths. `wrong` must be empty. `same` must read
-alike on every site: the kit's version, the icons, the header, the footer, the search box, the headings. `scale` lists text
-sizes, corners and pictures outside the shared scale (`:root` in `logos-site.css`), page by page. `own` is what a site
+alike on every site: the kit's version, the icons, the header, the footer, the search box, the headings. `scale` lists
+typefaces, italics, text sizes, corners, white space and pictures outside the shared scale (`:root` in `logos-site.css`), page by page. `own` is what a site
 may have for itself. The first sign of a site left behind is another `kit`.
 
 ## Documents

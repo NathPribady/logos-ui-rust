@@ -43,7 +43,6 @@ pub const ALL: &[Asset] = &[
     Asset { name: "logos-periksa.js", content_type: "text/javascript; charset=utf-8", body: CHECK_JS.as_bytes() },
     Asset { name: "fonts/inter-latin-wght-normal.woff2", content_type: FONT, body: include_bytes!("../assets/fonts/inter-latin-wght-normal.woff2") },
     Asset { name: "fonts/newsreader-latin-wght-normal.woff2", content_type: FONT, body: include_bytes!("../assets/fonts/newsreader-latin-wght-normal.woff2") },
-    Asset { name: "fonts/newsreader-latin-wght-italic.woff2", content_type: FONT, body: include_bytes!("../assets/fonts/newsreader-latin-wght-italic.woff2") },
     Asset { name: "brand/favicon.ico", content_type: "image/x-icon", body: include_bytes!("../assets/brand/favicon.ico") },
     Asset { name: "brand/icon-32.png", content_type: PNG, body: include_bytes!("../assets/brand/icon-32.png") },
     Asset { name: "brand/icon-180.png", content_type: PNG, body: include_bytes!("../assets/brand/icon-180.png") },
@@ -172,11 +171,30 @@ mod tests {
         assert_eq!(on_disk, embedded);
     }
 
-    /// Emphasis in a heading is a colour, never italics: only the font file itself is called italic.
+    /// The visual guideline knows two typefaces, both upright. Emphasis is weight, or colour in a heading.
     #[test]
-    fn headings_stand_upright() {
-        assert_eq!(CSS.matches("font-style: italic").count(), 1);
+    fn two_typefaces_and_no_italics() {
+        assert!(!CSS.contains("italic;") && !CSS.contains("oblique"));
+        assert_eq!(CSS.matches("@font-face").count(), 2);
+        for value in CSS.split("font-family: ").skip(1).map(|v| v.split([';', '}']).next().unwrap().trim()) {
+            assert!(["\"Newsreader\"", "\"Inter\"", "var(--ls-serif)", "var(--lg-font-sans)"].contains(&value), "{value}");
+        }
         assert!(CSS.contains(".ls-hero h1 span { color: var(--ls-spot); }"));
+    }
+
+    /// White space comes from the scale too: below the header no margin, padding or gap of 4 pixels or more is a number.
+    #[test]
+    fn white_space_comes_from_the_scale() {
+        let below = CSS.split_once("Titles and text").unwrap().1;
+        for declaration in below.split([';', '{', '}']).map(str::trim) {
+            let Some((name, value)) = declaration.split_once(": ") else { continue };
+            if !["margin", "padding", "gap"].iter().any(|n| name.starts_with(n) || name.ends_with(n)) {
+                continue;
+            }
+            for number in value.split([' ', '(']).filter_map(|w| w.strip_suffix("px")).filter_map(|n| n.parse::<f32>().ok()) {
+                assert!(number.abs() < 4.0, "{declaration}");
+            }
+        }
     }
 
     /// Sizes and corners come from the shared scale, so the sites cannot drift apart. The header and the name on a
