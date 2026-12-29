@@ -165,10 +165,10 @@ export function openModal(target) {
   const wrap = modalOf(typeof target === "string" ? D.getElementById(target) : target);
   if (!wrap || isOpen(wrap)) return;
   const dialog = dialogOf(wrap);
-  const dismissable = !has(dialog, "static");
+  const dismissible = !has(dialog, "static");
   const undo = [];
   openLayer(wrap, {
-    escape: dismissable,
+    escape: dismissible,
     outside: false,
     onClose() {
       undo.forEach((fn) => fn());

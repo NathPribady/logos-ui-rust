@@ -54,7 +54,7 @@ on("submit", ".lg-compose", (e, form) => {
   syncCompose(form);
   field.focus();
 });
-/** Switches a composer between its send button and its stop button, as `LogosUI.busy(form, true)` does. */
+/** Switches a composer between its send button and its stop button, as `LogosUI.setBusy(form, true)` does. */
 export function busy(form, on) {
   attr(form, "data-lg-busy", on ? "" : null);
   $(".lg-compose__send", form).replaceWith(

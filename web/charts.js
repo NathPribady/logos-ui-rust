@@ -79,7 +79,7 @@ function bars(c, width, index) {
   const y = scale(ticks[0], ticks[ticks.length - 1], top + ph, top);
   const bw = pw / n;
   const k = c.stacked ? 1 : series.length;
-  const bar = Math.max(1, Math.min(c.barSize, (bw * 0.76 - (k - 1) * 2) / k));
+  const bar = Math.max(1, Math.min(c.maxBarWidth, (bw * 0.76 - (k - 1) * 2) / k));
   const group = bar * k + (k - 1) * 2;
   const every = Math.max(1, Math.ceil((Math.max(0, ...cats.map(textWidth)) + 12) / (bw || 1)));
   let svg = `<svg width="${width}" height="${height}" aria-hidden="true" focusable="false">`;

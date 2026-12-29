@@ -69,7 +69,7 @@ function start() {
 
 /**
  * Shows a brief message that does not interrupt: `toast("Saved")`, or
- * `toast({ title, description, variant, duration, action: { label, onClick } })`. Returns an id for
+ * `toast({ title, description, tone, duration, action: { label, onClick } })`. Returns an id for
  * `toast.update(id, …)` and `toast.dismiss(id)`. Also `toast.success(title, description)`, `.error`, `.warning`,
  * `.info`, and `toast.promise(promise, { loading, success, error })`.
  */
@@ -79,7 +79,7 @@ function toast(opts) {
   part("toast").then((m) => m.show(id, opts));
   return id;
 }
-const toastAs = (variant) => (title, description) => toast({ title, description, variant });
+const toastAs = (tone) => (title, description) => toast({ title, description, tone });
 const settle = (message, value) => (typeof message === "function" ? message(value) : message);
 Object.assign(toast, {
   success: toastAs("success"),
@@ -91,14 +91,14 @@ Object.assign(toast, {
   promise(promise, messages) {
     const id = toast({ title: messages.loading, duration: 0 });
     promise.then(
-      (value) => toast.update(id, { title: settle(messages.success, value), variant: "success" }),
-      (reason) => toast.update(id, { title: settle(messages.error, reason), variant: "danger" }),
+      (value) => toast.update(id, { title: settle(messages.success, value), tone: "success" }),
+      (reason) => toast.update(id, { title: settle(messages.error, reason), tone: "danger" }),
     );
     return promise;
   },
 });
 // A control can show a message without any script of your own: data-lg-toast="Saved".
-on("click", "[data-lg-toast]", (e, el) => toast({ title: data(el, "toast"), description: data(el, "toast-description"), variant: data(el, "toast-variant") }));
+on("click", "[data-lg-toast]", (e, el) => toast({ title: data(el, "toast"), description: data(el, "toast-description"), tone: data(el, "toast-tone") }));
 
 /** Switches a message composer between its send button and its stop button. */
 const busy = (...args) => part("chat").then((m) => m.busy(...args));
@@ -112,7 +112,7 @@ const setPage = (...args) => part("table").then((m) => m.setPage(...args));
 const setRange = (...args) => part("widgets").then((m) => m.setRange(...args));
 /** Replaces a combobox's suggestions; see `setOptions` in the list part. */
 const setOptions = (...args) => part("listbox").then((m) => m.setOptions(...args));
-W.LogosUI = { version: "0.1.0", init, open, close, busy, lightbox, loading, map, progress, selectTab, setOptions, setPage, setRange, setStep, setTheme, toast, part };
+W.LogosUI = { version: VERSION, init, open, close, lightbox, map, selectTab, setBusy: busy, setLoading: loading, setOptions, setPage, setProgress: progress, setRange, setStep, setTheme, toast, part };
 
 if (D.readyState === "loading") D.addEventListener("DOMContentLoaded", start);
 else start();
