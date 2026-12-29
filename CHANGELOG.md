@@ -37,6 +37,7 @@ In HTML and CSS written by hand, `.lg-alert` and `.lg-toast` take `data-tone` in
 
 ### Everything else
 
+- **WCAG 2.2, checked criterion by criterion.** What takes focus is no longer hidden behind a sticky `Navbar` or a `BottomNav` (2.4.11). `RangeSlider` and `Resizable` work without dragging: a press on the track moves the nearer thumb, and a press on the divider moves it by 10% (2.5.7). Focus is visible on a chosen day in the dark theme and on `VideoEmbed` over any picture, and in high-contrast mode on the divider, the chosen day, a selected tree row and the search field of `Command` (2.4.7). `npm run check:wcag` tests this on every page.
 - Large fields are 48 px high like large buttons. They were 52 px, so a search field and its button did not line up, on the sites too.
 - **The look of the Logos ID sites is the default**, as in the React library: the pink of the logo, corners of 4, 6, 8 and 12 px, less empty space, no italics, and `Kbd` in the interface typeface. `NavBrand` shows a logo as it is and no longer cuts it to a circle.
 - `logosid-site` 0.9: compact and upright. White space comes from one scale (`--lg-space-*` inside a part of a page, `--ls-space-top`, `--ls-space-part` and `--ls-space-column` around the parts), and pages are about a tenth shorter. Two typefaces, Inter and Newsreader, and no italics: the italic font file is gone, codes and numbers are set in Inter, and `em` is weight. Tests hold all of it, and `logos-periksa.js` lists other typefaces, italics and empty stretches of more than 128 px on a live site.

@@ -10,8 +10,9 @@
     "check:parity": "node scripts/parity.mjs",
     "check:a11y": "node scripts/a11y-check.mjs",
     "check:e2e": "node scripts/e2e-check.mjs --sizes=small,phone,tablet,desktop && node scripts/e2e-check.mjs --sizes=desktop --motion",
+    "check:wcag": "node scripts/wcag-check.mjs",
     "check:visual": "node scripts/visual-check.mjs && node scripts/visual-check.mjs --theme=dark",
-    "check": "npm run check:parity && npm run check:a11y && npm run check:e2e && npm run check:visual"
+    "check": "npm run check:parity && npm run check:a11y && npm run check:wcag && npm run check:e2e && npm run check:visual"
   },
   "devDependencies": {
     "axe-core": "^4.14.1",
