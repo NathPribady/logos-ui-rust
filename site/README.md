@@ -153,14 +153,15 @@ Every list that can grow comes in numbered pages: `pages::Pages::new(req.q("hal"
 
 ## Home pages
 
-A home page answers two questions: what is this, and where do I begin? Every site answers them in the same order, so that a reader who knows one site knows them all:
+A home page answers three questions: what is this, what is in it, and where do I begin? Every site answers them in the same order, so that a reader who knows one site knows them all:
 
 1. `ls-hero`: the name, one sentence, one search or button, and one line of facts (`ls-hero__facts`);
 2. `home::part`: three things to begin with, chosen by hand (`ls-three`);
-3. `home::doors`: up to four ways further in;
-4. `home::last_word`: who makes this, and how to help.
+3. two to four parts with what only this site has: a map, dates, numbers, who is named most. Each shows the whole at a glance and links to its own page. `home::figures`, `home::columns` (how much per period), `home::dates` and `home::names` draw the usual ones;
+4. `home::doors`: up to four ways further in;
+5. `home::last_word`: who makes this, and how to help.
 
-The three stand in `Container::new((begin, ways, end)).class("ls-home")`, which sets the space between them. Tables, complete lists, figures and forms belong on the pages behind the doors. Long lists of names with a number are a `ul.ls-names`.
+They stand in `Container::new((begin, …, ways, end)).class("ls-home")`, which sets the space between them. Say a thing once: what has a part of its own needs no door. Wide tables, complete lists, forms and long explanations belong on their own pages.
 
 ## Lists
 
