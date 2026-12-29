@@ -19,7 +19,7 @@ export default async (page, t) => {
   await page.waitForTimeout(300);
   t.ok(!(await dlg.isVisible()), "footer button closes");
   t.eq(await page.locator(".lg-toast .lg-toast__title").allTextContents(), ["Correction sent"], "toast from data-lg-toast");
-  t.eq(await page.locator(".lg-toast").getAttribute("data-variant"), "success", "toast variant");
+  t.eq(await page.locator(".lg-toast").getAttribute("data-tone"), "success", "toast tone");
   await page.locator(".lg-toast__close").click();
   t.eq(await page.locator(".lg-toast").count(), 0, "toast dismissed");
 
