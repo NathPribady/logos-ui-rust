@@ -179,6 +179,20 @@ mod tests {
         assert!(CSS.contains(".ls-hero h1 span { color: var(--ls-spot); }"));
     }
 
+    /// Sizes and corners come from the shared scale, so the sites cannot drift apart. The header and the name on a
+    /// home page have sizes of their own.
+    #[test]
+    fn sizes_and_corners_come_from_the_scale() {
+        for rule in CSS.split('{').filter_map(|part| part.split_once('}')).map(|(body, _)| body) {
+            for (what, scale) in [("font-size: ", "var(--l"), ("border-radius: ", "var(--l")] {
+                for value in rule.split(what).skip(1).map(|v| v.split([';', '}']).next().unwrap().trim()) {
+                    let own = ["1.2rem", "1.05rem", "1rem", "0"].contains(&value) || value.contains("5.2rem");
+                    assert!(value.starts_with(scale) || own, "{what}{value}");
+                }
+            }
+        }
+    }
+
     #[test]
     fn serving() {
         assert!(serve(&format!("{}/logos-site.css", dir())).is_some());
