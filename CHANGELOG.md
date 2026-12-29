@@ -37,6 +37,7 @@ In HTML and CSS written by hand, `.lg-alert` and `.lg-toast` take `data-tone` in
 
 ### Everything else
 
+- Large fields are 48 px high like large buttons. They were 52 px, so a search field and its button did not line up, on the sites too.
 - **The look of the Logos ID sites is the default**, as in the React library: the pink of the logo, corners of 4, 6, 8 and 12 px, less empty space, no italics, and `Kbd` in the interface typeface. `NavBrand` shows a logo as it is and no longer cuts it to a circle.
 - `logosid-site` 0.9: compact and upright. White space comes from one scale (`--lg-space-*` inside a part of a page, `--ls-space-top`, `--ls-space-part` and `--ls-space-column` around the parts), and pages are about a tenth shorter. Two typefaces, Inter and Newsreader, and no italics: the italic font file is gone, codes and numbers are set in Inter, and `em` is weight. Tests hold all of it, and `logos-periksa.js` lists other typefaces, italics and empty stretches of more than 128 px on a live site.
 - `logosid-site` 0.8: one scale for text and corners. Everything the kit draws uses the library's six text sizes, five heading sizes (`--ls-h1`, `--ls-h1-long`, `--ls-h2`, `--ls-h3`, `--ls-lead`) and four corners; before, there were 36 sizes. A page title has the same size on every site on phones too. A test keeps other values out, and `logos-periksa.js` lists what a live site still has outside the scale (`scale`), pictures much larger than shown among them.
