@@ -18,6 +18,16 @@ export default async (page, t) => {
   await high.focus();
   await page.keyboard.press("End");
   t.eq(await high.inputValue(), "1994", "range: upper thumb moves to the end");
+  {
+    // A press on the track is enough; nothing has to be dragged.
+    const years = page.locator(".lg-range:not([data-disabled])").first();
+    const [first, last] = [years.locator("input").nth(0), years.locator("input").nth(1)];
+    const upper = await last.inputValue();
+    await years.locator(".lg-range__track").click({ position: { x: 16, y: 12 } });
+    const [min, max] = [Number(await first.getAttribute("min")), Number(await first.getAttribute("max"))];
+    t.ok((Number(await first.inputValue()) - min) / (max - min) < 0.05, "a press on the track moves the nearer thumb");
+    t.eq(await last.inputValue(), upper, "the other thumb stays");
+  }
   await t.shot("slider");
 
   await t.visit("tree");

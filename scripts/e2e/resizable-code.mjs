@@ -21,6 +21,8 @@ export default async (page, t) => {
     await page.mouse.move(box.x + box.width * 0.5, hb.y + 20, { steps: 4 });
     await page.mouse.up();
     t.eq(await handle.getAttribute("aria-valuenow"), "50", "dragging sets the size");
+    await handle.click();
+    t.eq(await handle.getAttribute("aria-valuenow"), "60", "a press without dragging moves it by 10%");
     t.eq(await root.locator(".lg-resizable__pane").first().getAttribute("tabindex"), "0", "a pane that scrolls is a tab stop");
   }
   await t.shot("resizable");
