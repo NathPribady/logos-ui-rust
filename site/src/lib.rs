@@ -26,6 +26,7 @@ pub mod assets;
 #[cfg(feature = "cf")]
 pub mod cf;
 pub mod door;
+pub mod home;
 pub mod http;
 pub mod maze;
 pub mod mix;
