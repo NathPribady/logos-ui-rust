@@ -36,7 +36,7 @@ fn header() -> Markup {
     ))
     .not_sticky(true)
     .label("Example site")
-    .brand(NavBrand::new("./navbar.html", "Logos ID").logo(el("img").attr("src", "./logo.png").attr("width", "28").attr("height", "28").attr("alt", "")))
+    .brand(NavBrand::new("./navbar.html", "Archive").logo(el("img").attr("src", "./logos.svg").attr("width", "55").attr("height", "24").attr("alt", "")))
     .end((ThemeToggle::new(), Button::new("Donate").size(ButtonSize::Sm)))
     .render()
 }
