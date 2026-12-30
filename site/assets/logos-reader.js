@@ -374,6 +374,11 @@ function remember(doc) {
 }
 // Whoever pressed, had to sign in and came back does not press a second time.
 const WANTED = "ls-mau";
+function want(el) {
+  try {
+    sessionStorage.setItem(WANTED, el.dataset.src);
+  } catch {}
+}
 function wanted(doc) {
   try {
     const was = sessionStorage.getItem(WANTED);
@@ -383,8 +388,16 @@ function wanted(doc) {
     return false;
   }
 }
+// Whether this browser is signed in, as far as the page can see (`akun::MARK`; the session itself is out of reach).
+const signedIn = () => document.cookie.split("; ").includes("ls-masuk=1");
 function pressed(el, pages, count) {
   if (opened().includes(el.dataset.src) || wanted(el.dataset.src)) return Promise.resolve(begin(el));
+  if (!signedIn()) {
+    // Nothing to open yet: the ways to sign in and to support, and no button that promises more.
+    locked(el, pages, count, { kunci: "masuk", error: "Masuk untuk membaca PDF ini", teks: "Akun gratis dan dibuat dengan email." }, true);
+    addEventListener("pageshow", (e) => e.persisted && signedIn() && location.reload());
+    return new Promise(() => {});
+  }
   return new Promise((ok) => {
     const box = make("div", "ls-lock");
     const act = make("p", "ls-lock__do");
@@ -411,15 +424,14 @@ function pressed(el, pages, count) {
 }
 
 // The document is closed to this reader for now: the frame says why, with the ways to sign in and to
-// support, and the reader comes back to this page (and this page number) afterwards.
-function locked(el, pages, count, j) {
+// support, and the reader comes back to this page (and this page number) afterwards. `quiet`: nobody has asked for the
+// document yet, so there is nothing to count.
+function locked(el, pages, count, j, quiet) {
   const next = encodeURIComponent(location.pathname + location.search);
   // One panel is enough: a press by somebody who is not signed in goes straight to signing in.
   if (j.kunci === "masuk" && el.dataset.pressed) {
     track("Document Locked", { doc_id: el.dataset.doc || "", need: j.kunci });
-    try {
-      sessionStorage.setItem(WANTED, el.dataset.src);
-    } catch {}
+    want(el);
     // Coming back with the browser's own button finds the page as it was before the press.
     addEventListener("pageshow", (e) => e.persisted && location.reload());
     location.href = `/masuk?next=${next}`;
@@ -434,14 +446,18 @@ function locked(el, pages, count, j) {
   };
   const box = make("div", "ls-lock");
   const act = make("p", "ls-lock__do");
-  if (j.kunci === "masuk") act.append(link("/masuk", "Masuk", "primary"));
+  if (j.kunci === "masuk") {
+    const go = link("/masuk", "Masuk", "primary");
+    go.addEventListener("click", () => want(el));
+    act.append(go);
+  }
   if (j.kunci !== "besok") act.append(link("/dukung", "Dukung", j.kunci === "masuk" ? "outline" : "primary"));
   box.append(make("p", "ls-lock__title", j.error), make("p", "", j.teks), act);
   pages.querySelectorAll(".ls-pdf__note, noscript").forEach((n) => n.remove());
   pages.prepend(box);
   count.textContent = "";
   el.dataset.locked = "true";
-  track("Document Locked", { doc_id: el.dataset.doc || "", need: j.kunci });
+  if (!quiet) track("Document Locked", { doc_id: el.dataset.doc || "", need: j.kunci });
 }
 
 // ── Fetching ────────────────────────────────────────────────────────────────
