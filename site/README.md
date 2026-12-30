@@ -79,6 +79,15 @@ The heading of each part of a home page has the size `--ls-h2` (`ls-section-titl
 **An address that does not exist:** `logosid_site::lost(Some(("/cari", "Cari judul atau nama")), &[Link::new("/", "Beranda")])`
 in the site's container, answered with 404 and `noindex`.
 
+**A document page:** breadcrumb, `ls-item__head`, then `ls-item` with an `<article>` and an `<aside>` ("Keterangan", a
+`DescriptionList`). A video, a picture or a short text goes into the article, so that the facts stand beside it from the
+top and nothing stays empty; only the reader, which needs the whole width, stands above. A line that opens to say more
+is `<details class="ls-fold">`.
+
+**The reader's account:** `Page::account` is an address and a name. The bar shows a person, the phone menu the name.
+
+**Too many pages at once:** answer 429 with `site.busy()` and `retry-after: 60`.
+
 **Keeping pages:** browsers must ask for a page each time: `http::PUBLIC_PAGE` where the edge keeps it under the build's
 name, `no-cache` elsewhere. Otherwise readers see the old page for a while after every release.
 
@@ -137,6 +146,27 @@ let jpeg = render(&card, &[]);
 
 `Art::Cover` and `Art::Covers` take the names of stored images; read `card.keys()` and pass their bytes. Serve the
 picture with `cross-origin-resource-policy: cross-origin` and keep it at the edge.
+
+## Long lists
+
+Every list that can grow comes in numbered pages: `pages::Pages::new(req.q("hal"), total, per)`, its `range()` and its `nav("/daftar?hal={page}")`. 20 rows with a summary, 24 covers or cards, 60 bare names. No "load more", and nothing that loads while somebody scrolls: a reader wants to see how much there is, come back to the same place, and reach the foot of the page.
+
+## Home pages
+
+A home page answers three questions: what is this, what is in it, and where do I begin? Every site answers them in the same order, so that a reader who knows one site knows them all:
+
+1. `ls-hero`: the name, one sentence, one search or button, and one line of facts (`ls-hero__facts`);
+2. `today::reading`: "Bacaan menarik hari ini", another one each day (below);
+3. `home::part`: three things to begin with, chosen by hand (`ls-three`);
+4. two to four parts with what only this site has: a map, dates, numbers, who is named most. Each shows the whole at a glance and links to its own page. `home::figures`, `home::columns` (how much per period), `home::dates` and `home::names` draw the usual ones;
+5. `home::doors`: up to four ways further in;
+6. `home::last_word`: who makes this, and how to help.
+
+They stand in `Container::new((begin, …, ways, end)).class("ls-home")`, which sets the space between them. Say a thing once: what has a part of its own needs no door. Wide tables, complete lists, forms and long explanations belong on their own pages.
+
+### The reading of the day
+
+`today::turn(today::day(now), n, salt)` says which of `n` readings has its turn; `today::reading` draws it. The order looks random, is the same for everybody, and brings every reading once before the first comes back. The day begins at midnight in Jakarta. If a site keeps its home page at the edge for more than a few minutes, the key of that copy needs `today::day`. Take only what deserves it: with a summary or a readable beginning, and nothing with a warning label. Sites without an archive take `today::shared`, a list chosen by hand.
 
 ## Lists
 

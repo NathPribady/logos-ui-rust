@@ -136,7 +136,8 @@ pub struct Page<'a> {
     pub og_type: &'a str,
     /// Structured data for search engines (JSON-LD), already serialised.
     pub json_ld: Option<String>,
-    /// The account link at the end of the header (sign in, or the reader's name). None: no accounts.
+    /// The account link at the end of the header: its address and its name (sign in, or the reader's name). The bar
+    /// shows a person; the name is for screen readers, the tooltip and the menu on phones. None: no accounts.
     pub account: Option<(String, String)>,
     /// The page has the document reader: its script is fetched early.
     pub reader: bool,
@@ -181,7 +182,7 @@ impl Site {
         items.push(NavLink::new(self.donate, self.donate_label).class("ls-phone ls-nav-dukung").attr("target", target).attr("rel", rel).render());
 
         let end = (
-            account.map(|(href, label)| Button::new(label.as_str()).href(href.as_str()).variant(ButtonVariant::Ghost).size(ButtonSize::Sm).class("ls-desk")),
+            account.map(|(href, label)| Button::new(raw(PERSON)).href(href.as_str()).variant(ButtonVariant::Ghost).size(ButtonSize::Icon).class("ls-desk ls-account").aria_label(label.as_str()).attr("title", label.as_str())),
             Button::new("Dukung").href(self.donate).size(ButtonSize::Sm).class("ls-desk").attr("target", target).attr("rel", rel),
         );
         Navbar::new(fragment(items))
@@ -288,6 +289,14 @@ impl Site {
     }
 }
 
+impl Site {
+    /// The page for somebody who asks for more pages than a person reads: answer 429 with it, and `retry-after`.
+    pub fn busy(&self) -> String {
+        let head = el("header").class("ls-pagehead").child((el("h1").child("Sebentar, ya"), el("p").child("Terlalu banyak halaman dibuka sekaligus dari jaringan ini. Tunggu satu menit, lalu muat ulang halaman ini.")));
+        self.render(Page { title: "Terlalu banyak permintaan", noindex: true, ..Page::default() }, Container::new(head))
+    }
+}
+
 /// What the page of an address that does not exist says, in the same words on every site: the head, the site's search
 /// box (`search` is its address and the hint in it) and a few ways on. Put it into the site's container and answer 404.
 pub fn lost(search: Option<(&str, &str)>, ways: &[Link]) -> Markup {
@@ -303,6 +312,9 @@ pub fn lost(search: Option<(&str, &str)>, ways: &[Link]) -> Markup {
     let ways = (!ways.is_empty()).then(|| el("p").class("ls-hero__links").child(fragment(ways.iter().map(|l| el("a").attr("href", l.href).child(l.label)))));
     (head, form, ways).render()
 }
+
+/// A person, for the link to the reader's account.
+const PERSON: &str = "<svg viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8\" r=\"3.8\"/><path d=\"M4.5 20c.9-3.8 3.9-5.8 7.5-5.8s6.6 2 7.5 5.8\"/></svg>";
 
 #[cfg(test)]
 mod tests {
@@ -334,7 +346,8 @@ mod tests {
         assert!(html.contains("<\\/script>"));
         assert!(html.contains("class=\"ls-main\""));
         assert!(html.contains("langka@logosid.app"));
-        assert!(html.contains("Masuk"));
+        assert!(html.contains("class=\"lg-btn ls-desk ls-account\"") && html.contains("aria-label=\"Masuk\"") && html.contains("title=\"Masuk\""), "the bar shows a person with a name");
+        assert!(html.contains(">Masuk</a>"), "the phone menu says it in words");
         assert_eq!(html.matches("href=\"/rak/").count(), 1, "one door to the decoy pages");
     }
 
@@ -365,6 +378,12 @@ mod tests {
         assert!(html.contains("<p class=\"ls-hero__links\"><a href=\"/\">Beranda</a><a href=\"/teks\">Teks</a></p>"));
         let bare = lost(None, &[]).into_string();
         assert!(!bare.contains("<form") && !bare.contains("ls-hero__links"));
+    }
+
+    #[test]
+    fn too_many_pages_at_once() {
+        let html = S.busy();
+        assert!(html.contains("<h1>Sebentar, ya</h1>") && html.contains("noindex") && html.contains("</html>"));
     }
 
     #[test]

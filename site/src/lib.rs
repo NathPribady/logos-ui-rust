@@ -26,16 +26,19 @@ pub mod assets;
 #[cfg(feature = "cf")]
 pub mod cf;
 pub mod door;
+pub mod home;
 pub mod http;
 pub mod maze;
 pub mod mix;
 pub mod network;
 #[cfg(feature = "og")]
 pub mod og;
+pub mod pages;
 pub mod reader;
 pub mod robots;
 pub mod search;
 pub mod shell;
 pub mod text;
+pub mod today;
 
 pub use shell::{lost, Link, Page, Site};
