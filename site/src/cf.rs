@@ -187,6 +187,11 @@ fn set(name: &str, value: &str, seconds: i64) -> String {
     format!("{name}={value}; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age={seconds}")
 }
 
+/// The mark beside the session, which the page's script may read.
+fn mark(on: bool) -> String {
+    format!("{}={}; Path=/; Secure; SameSite=Lax; Max-Age={}", akun::MARK, u8::from(on), if on { akun::SESSION_SECONDS } else { 0 })
+}
+
 fn token() -> String {
     let mut b = [0u8; 16];
     getrandom::getrandom(&mut b).expect("random bytes");
@@ -224,7 +229,7 @@ pub async fn route(req: &Request, env: &Env, site: &str, own_account_page: bool)
     Ok(Some(match (get, url.path().trim_end_matches('/')) {
         (true, "/masuk" | "/daftar") => {
             if viewer(req, env, site).await.is_some() {
-                return go(&next(), &[]).map(Some);
+                return go(&next(), &[mark(true)]).map(Some);
             }
             // The browser that comes back with the ticket must be the one that left.
             let state = token();
@@ -238,7 +243,7 @@ pub async fn route(req: &Request, env: &Env, site: &str, own_account_page: bool)
             let known = state.len() == 32 && crate::http::same(state, &q("state"));
             let answer = if known { ask(env, "tiket", json!({ "tiket": q("tiket"), "situs": site })).await? } else { None };
             match answer.as_ref().and_then(|a| a.get("token")).and_then(Value::as_str) {
-                Some(t) => go(back, &[set(akun::COOKIE, t, akun::SESSION_SECONDS), set(akun::STATE_COOKIE, "", 0)])?,
+                Some(t) => go(back, &[set(akun::COOKIE, t, akun::SESSION_SECONDS), mark(true), set(akun::STATE_COOKIE, "", 0)])?,
                 None => {
                     let h = Headers::new();
                     for (n, v) in security_headers(true) {
@@ -259,7 +264,7 @@ pub async fn route(req: &Request, env: &Env, site: &str, own_account_page: bool)
             if let Some(t) = session(req) {
                 ask(env, "keluar", json!({ "token": t, "situs": site })).await?;
             }
-            go("/", &[set(akun::COOKIE, "", 0)])?
+            go("/", &[set(akun::COOKIE, "", 0), mark(false)])?
         }
         (true, "/dukung") => go(&akun::support_address(site, &next()), &[])?,
         // First a session here, so that the account page and this site agree on who is signed in.

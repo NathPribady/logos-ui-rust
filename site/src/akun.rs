@@ -23,6 +23,9 @@ pub const INSIDE: &str = "akun.internal";
 /// A site's own session cookie, and the cookie that ties a sign-in to the browser that began it.
 pub const COOKIE: &str = "__Host-ls";
 pub const STATE_COOKIE: &str = "__Host-ls-m";
+/// Tells the page's own script that this browser is signed in, so that a page kept for everybody can still show the right
+/// button (`logos-reader.js`). It names nobody and opens nothing.
+pub const MARK: &str = "ls-masuk";
 /// How long a session lasts, in seconds (Langka decides when it really ends).
 pub const SESSION_SECONDS: i64 = 30 * 86_400;
 /// Different PDFs one account may open in a day, on all sites together: any signed-in reader, and a supporter.
