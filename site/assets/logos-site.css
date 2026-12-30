@@ -201,15 +201,19 @@ li:has(> .ls-phone) { display: none; }
 @media (max-width: 979px) { .ls-figures[data-n="5"] { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 560px) { .ls-figures, .ls-figures[data-n] { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--lg-space-5); } .ls-figures strong { font-size: var(--lg-text-xl); } .ls-figures[data-n="5"] strong { font-size: var(--lg-text-lg); } }
 /* How much there is of each period (`home::columns`): columns, rows on phones. */
-.ls-columns { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--lg-space-3); }
-.ls-columns li > * { display: grid; grid-template-rows: auto 1fr auto; height: 220px; color: inherit; text-align: center; text-decoration: none; }
+/* The rows are shared, so the columns stand on one line however long the names are. */
+.ls-columns { list-style: none; margin: 0; padding: 0; display: grid; grid-template-rows: auto 160px auto; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); column-gap: var(--lg-space-3); }
+.ls-columns li, .ls-columns li > * { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+.ls-columns li > * { color: inherit; text-align: center; text-decoration: none; }
 .ls-columns b { order: 1; align-self: end; font-weight: 500; font-size: var(--lg-text-sm); font-variant-numeric: tabular-nums; }
 .ls-columns i { order: 2; align-self: end; justify-self: center; width: min(100%, 72px); height: var(--part); min-height: 2px; margin-top: var(--lg-space-1); border-radius: var(--lg-radius-sm) var(--lg-radius-sm) 0 0; background: var(--ls-spot); }
 .ls-columns .ls-columns__name { order: 3; padding-top: var(--lg-space-2); border-top: 1px solid var(--ls-rule); color: var(--ls-muted); font-size: var(--lg-text-sm); line-height: 1.35; }
 .ls-columns a:hover .ls-columns__name { color: var(--ls-spot); text-decoration: underline; text-underline-offset: 3px; }
 .ls-columns a:hover i { background: var(--ls-spot-hover); }
 @media (max-width: 760px) {
-  .ls-columns { grid-auto-flow: row; gap: 0; }
+  .ls-columns { grid-template-rows: none; grid-auto-flow: row; gap: 0; }
+  .ls-columns li, .ls-columns li > * { grid-row: auto; }
+  .ls-columns li { display: block; }
   .ls-columns li > * { grid-template: none / minmax(7.5rem, 38%) minmax(0, 1fr) 3rem; gap: var(--lg-space-3); align-items: center; height: auto; min-height: 44px; padding-block: var(--lg-space-1); text-align: left; }
   .ls-columns .ls-columns__name { order: 1; padding: 0; border: 0; color: inherit; }
   .ls-columns i { align-self: center; justify-self: start; width: var(--part); min-width: 2px; height: 12px; min-height: 0; margin: 0; border-radius: var(--lg-radius-sm); }
