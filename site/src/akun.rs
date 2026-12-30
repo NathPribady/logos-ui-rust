@@ -203,7 +203,7 @@ pub const COUNT: &str = "<!--jatah-->";
 /// assert_eq!(with_count(&page, &Opened { limit: 0, ..o }), "<h1>Teks</h1>");
 /// ```
 pub fn with_count(page: &str, opened: &Opened) -> String {
-    let said = if opened.limit > 0 { format!("<p class=\"ls-note\">Hari ini Anda sudah membuka {} dari {} {}.</p>", opened.used, opened.limit, if opened.text { "teks OCR" } else { "PDF" }) } else { String::new() };
+    let said = if opened.limit > 0 { format!("<p class=\"ls-note\">Hari ini kamu sudah membuka {} dari {} {}.</p>", opened.used, opened.limit, if opened.text { "teks OCR" } else { "PDF" }) } else { String::new() };
     page.replacen(COUNT, &said, 1)
 }
 
@@ -241,11 +241,11 @@ impl Lock {
     pub fn title(self) -> &'static str {
         match self {
             Lock::SignIn => "Masuk untuk membaca PDF ini",
-            Lock::Free => "2 PDF Anda hari ini sudah terpakai",
-            Lock::Support => "20 PDF Anda hari ini sudah terpakai",
+            Lock::Free => "2 PDF kamu hari ini sudah terpakai",
+            Lock::Support => "20 PDF kamu hari ini sudah terpakai",
             Lock::TextSignIn => "Masuk untuk membaca teks ini",
-            Lock::TextFree => "20 teks OCR Anda hari ini sudah terpakai",
-            Lock::TextSupport => "200 teks OCR Anda hari ini sudah terpakai",
+            Lock::TextFree => "20 teks OCR kamu hari ini sudah terpakai",
+            Lock::TextSupport => "200 teks OCR kamu hari ini sudah terpakai",
         }
     }
     pub fn text(self) -> &'static str {
