@@ -247,7 +247,7 @@ impl Lock {
     }
     pub fn text(self) -> &'static str {
         match self {
-            Lock::SignIn | Lock::TextSignIn => "Akun gratis dan dibuat dengan email. Anda bisa membaca 2 PDF dan 20 teks OCR per hari, atau 20 PDF dan 200 teks OCR per hari dengan dukungan mulai Rp15.000 per bulan.",
+            Lock::SignIn | Lock::TextSignIn => "Akun gratis dan dibuat dengan email.",
             Lock::Free => "Dukung mulai Rp15.000 per bulan untuk membaca 20 PDF per hari, atau kembali lagi besok. PDF yang sudah dibuka hari ini tetap bisa dibaca.",
             Lock::Support => "Terima kasih sudah mendukung. Jatah baru mulai besok pukul 00.00 WIB. PDF yang sudah dibuka hari ini tetap bisa dibaca.",
             Lock::TextFree => "Dukung mulai Rp15.000 per bulan untuk membaca 200 teks OCR per hari, atau kembali lagi besok. Teks yang sudah dibuka hari ini tetap bisa dibaca.",

@@ -372,8 +372,19 @@ function remember(doc) {
     localStorage.setItem(today(), JSON.stringify([...new Set([...opened(), doc])]));
   } catch {}
 }
+// Whoever pressed, had to sign in and came back does not press a second time.
+const WANTED = "ls-mau";
+function wanted(doc) {
+  try {
+    const was = sessionStorage.getItem(WANTED);
+    sessionStorage.removeItem(WANTED);
+    return was === doc;
+  } catch {
+    return false;
+  }
+}
 function pressed(el, pages, count) {
-  if (opened().includes(el.dataset.src)) return Promise.resolve(begin(el));
+  if (opened().includes(el.dataset.src) || wanted(el.dataset.src)) return Promise.resolve(begin(el));
   return new Promise((ok) => {
     const box = make("div", "ls-lock");
     const act = make("p", "ls-lock__do");
@@ -382,12 +393,14 @@ function pressed(el, pages, count) {
     b.dataset.variant = "primary";
     b.dataset.size = "md";
     act.append(b);
-    box.append(make("p", "ls-lock__title", "Baca PDF ini"), make("p", "", "Membuka PDF memakai satu jatah harian Anda: 2 PDF per hari untuk pengguna yang masuk, 20 untuk pendukung."), act);
+    // What it costs of the day stands below the reader (`akun::TERMS`), so it is not said here too.
+    box.append(make("p", "ls-lock__title", "Baca PDF ini"), act);
     pages.querySelectorAll(".ls-pdf__note").forEach((n) => n.remove());
     pages.prepend(box);
     count.textContent = "";
     el.dataset.locked = "true";
     b.addEventListener("click", () => {
+      el.dataset.pressed = "true";
       begin(el);
       box.remove();
       delete el.dataset.locked;
@@ -400,9 +413,21 @@ function pressed(el, pages, count) {
 // The document is closed to this reader for now: the frame says why, with the ways to sign in and to
 // support, and the reader comes back to this page (and this page number) afterwards.
 function locked(el, pages, count, j) {
+  const next = encodeURIComponent(location.pathname + location.search);
+  // One panel is enough: a press by somebody who is not signed in goes straight to signing in.
+  if (j.kunci === "masuk" && el.dataset.pressed) {
+    track("Document Locked", { doc_id: el.dataset.doc || "", need: j.kunci });
+    try {
+      sessionStorage.setItem(WANTED, el.dataset.src);
+    } catch {}
+    // Coming back with the browser's own button finds the page as it was before the press.
+    addEventListener("pageshow", (e) => e.persisted && location.reload());
+    location.href = `/masuk?next=${next}`;
+    return;
+  }
   const link = (path, label, variant) => {
     const a = make("a", "lg-btn", label);
-    a.href = `${path}?next=${encodeURIComponent(location.pathname + location.search)}`;
+    a.href = `${path}?next=${next}`;
     a.dataset.variant = variant;
     a.dataset.size = "md";
     return a;
