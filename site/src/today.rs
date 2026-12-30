@@ -1,11 +1,11 @@
-//! "Bacaan menarik hari ini": one reading a day on every home page, another one each morning.
+//! "Bacaan menarik hari ini": three readings side by side on every home page, three others each morning.
 //!
-//! A site gives the number of readings it has ([`turn`] says whose turn it is) and shows it with [`reading`]. The order
-//! looks random and is the same for everybody; every reading has its day once before the first comes back. The day
+//! A site gives the number of readings it has ([`turns`] says whose turn it is) and shows them with [`readings`]. The
+//! order looks random and is the same for everybody; every reading has its day once before the first comes back. The day
 //! begins at midnight in Jakarta. A site that keeps its home page at the edge for longer than a few minutes puts
-//! [`day`] into the key of the copy, or yesterday's reading stays.
+//! [`day`] into the key of the copy, or yesterday's readings stay.
 //!
-//! Sites without readings of their own (the front page, the bookshop, the emergency fund) take one from [`SHARED`].
+//! Sites without readings of their own (the front page, the bookshop, the emergency fund) take theirs from [`SHARED`].
 
 use crate::home::part;
 use logosid_ui::prelude::*;
@@ -23,16 +23,26 @@ pub fn day(now: i64) -> i64 {
     (now + 7 * 3600).div_euclid(86_400)
 }
 
-/// Which of `n` readings has its turn on this day: each once in `n` days, far from its neighbours in the list.
-/// `salt` starts sites that share a list at different places. `None` when there is nothing.
-pub fn turn(day: i64, n: usize, salt: i64) -> Option<usize> {
-    let n = i64::try_from(n).ok().filter(|n| *n > 0)?;
-    // The golden section spreads the days evenly; the step may share no divisor with n, or some would never come.
-    let mut step = ((n as f64 * 0.618_034) as i64).max(1);
-    while gcd(step, n) != 1 {
+/// How many stand side by side.
+pub const A_DAY: usize = 3;
+
+/// Which of `n` readings have their turn on this day: [`A_DAY`] different ones, or all when there are fewer. Everyone
+/// comes once before the first comes back. `salt` starts sites that share a list at different places.
+///
+/// ```
+/// use logosid_site::today::turns;
+/// assert_eq!(turns(20_816, 2, 0).len(), 2);
+/// assert!(turns(20_816, 0, 0).is_empty());
+/// ```
+pub fn turns(day: i64, n: usize, salt: i64) -> Vec<usize> {
+    let Some(size) = i64::try_from(n).ok().filter(|n| *n > 0) else { return Vec::new() };
+    // The golden section spreads them evenly; the step may share no divisor with n, or some would never come.
+    let mut step = ((size as f64 * 0.618_034) as i64).max(1);
+    while gcd(step, size) != 1 {
         step += 1;
     }
-    Some(((day.rem_euclid(n) * step + salt).rem_euclid(n)) as usize)
+    let first = day.rem_euclid(size) * A_DAY as i64;
+    (0..A_DAY.min(n) as i64).map(|k| (((first + k) % size * step + salt).rem_euclid(size)) as usize).collect()
 }
 
 fn gcd(a: i64, b: i64) -> i64 {
@@ -56,17 +66,22 @@ pub struct Reading {
     pub image: String,
 }
 
-/// The part of the home page, the first after the opening. `all`: where more of the kind stands.
+/// The part of the home page, the first after the opening. Nothing when there is nothing to read.
 ///
 /// ```
-/// use logosid_site::today::{reading, Reading};
-/// let html = reading(&Reading { href: "/teks/5".into(), title: "Kartini".into(), ..Default::default() }, None).into_string();
-/// assert!(html.contains("Bacaan menarik hari ini</h2>") && html.contains("<a class=\"ls-today\" href=\"/teks/5\">"));
+/// use logosid_site::today::{readings, Reading};
+/// let html = readings(&[Reading { href: "/teks/5".into(), title: "Kartini".into(), ..Default::default() }]).unwrap().into_string();
+/// assert!(html.contains("Bacaan menarik hari ini</h2>") && html.contains("<li><a href=\"/teks/5\">"));
+/// assert!(readings(&[]).is_none());
 /// ```
-pub fn reading(r: &Reading, all: Option<(&str, &str)>) -> Markup {
-    let words = el("div").child(((!r.about.is_empty()).then(|| el("small").child(r.about.as_str())), el("strong").child(r.title.as_str()), (!r.text.is_empty()).then(|| el("p").child(r.text.as_str())), el("b").child("Baca sekarang")));
-    let cover = (!r.image.is_empty()).then(|| el("img").attr("src", r.image.as_str()).attr("alt", "").attr("width", "300").attr("height", "400").attr("decoding", "async"));
-    part(TITLE, all, el("a").class("ls-today").attr("href", r.href.as_str()).child((cover, words)))
+pub fn readings(list: &[Reading]) -> Option<Markup> {
+    let card = |r: &Reading| {
+        let words = el("div").child(((!r.about.is_empty()).then(|| el("small").child(r.about.as_str())), el("strong").child(r.title.as_str())));
+        let text = (!r.text.is_empty()).then(|| el("p").child(r.text.as_str()));
+        let cover = (!r.image.is_empty()).then(|| el("img").attr("src", r.image.as_str()).attr("alt", "").attr("width", "300").attr("height", "400").attr("decoding", "async"));
+        el("li").child(el("a").attr("href", r.href.as_str()).child((cover, words, text)))
+    };
+    (!list.is_empty()).then(|| part(TITLE, None, el("ul").class("ls-today").children(list.iter().map(card))))
 }
 
 /// The beginning of a text: whole words, at most `most` characters, with "…" when something is left out.
@@ -83,12 +98,14 @@ pub fn beginning(text: &str, most: usize) -> String {
 /// A reading of [`SHARED`]: which site, address there, who and when, title, a sentence or two.
 pub type Shared = (&'static str, &'static str, &'static str, &'static str, &'static str);
 
-/// Today's reading for a site without readings of its own. `sites`: only from these; empty for all.
-pub fn shared(now: i64, salt: i64, sites: &[&str]) -> Option<Reading> {
+/// Today's readings for a site without readings of its own. `sites`: only from these; empty for all.
+pub fn shared(now: i64, salt: i64, sites: &[&str]) -> Vec<Reading> {
     let list: Vec<&Shared> = SHARED.iter().filter(|r| sites.is_empty() || sites.contains(&r.0)).collect();
-    let (site, path, about, title, text) = list[turn(day(now), list.len(), salt)?];
-    let name = crate::network::SITES.iter().find(|s| s.url.trim_end_matches('/').ends_with(&format!("//{site}.logosid.app"))).map_or("Logos ID", |s| s.name);
-    Some(Reading { href: format!("https://{site}.logosid.app{path}"), about: format!("{name}. {about}"), title: title.to_string(), text: text.to_string(), image: String::new() })
+    let whole = |&(site, path, about, title, text): &Shared| {
+        let name = crate::network::SITES.iter().find(|s| s.url.ends_with(&format!("//{site}.logosid.app"))).map_or("Logos ID", |s| s.name);
+        Reading { href: format!("https://{site}.logosid.app{path}"), about: format!("{name}. {about}"), title: title.to_string(), text: text.to_string(), image: String::new() }
+    };
+    turns(day(now), list.len(), salt).into_iter().map(|k| whole(list[k])).collect()
 }
 
 /// Chosen by hand from the archives. Add at the end; check the address first.
@@ -133,14 +150,20 @@ mod tests {
 
     #[test]
     fn every_reading_has_its_day_before_the_first_comes_back() {
-        for n in [1, 2, 3, 7, 12, 64, 138, 1000, 3615] {
-            let seen: BTreeSet<usize> = (20_000..20_000 + n as i64).filter_map(|d| turn(d, n, 5)).collect();
+        for n in [1_usize, 2, 3, 7, 12, 31, 64, 138, 250, 1000, 3615] {
+            let days = n.div_ceil(A_DAY) as i64;
+            // Whole rounds begin where the number of the day is a multiple of n.
+            let start = 20_816 / n as i64 * n as i64;
+            let seen: BTreeSet<usize> = (start..start + days).flat_map(|d| turns(d, n, 5)).collect();
             assert_eq!(seen.len(), n, "{n}");
+            for d in start..start + 40 {
+                let three = turns(d, n, 5);
+                assert_eq!(three.iter().collect::<BTreeSet<_>>().len(), n.min(A_DAY), "{n}: {three:?}");
+            }
         }
-        assert_eq!(turn(20_000, 0, 0), None);
-        // Not one after the other.
-        let next = [turn(20_001, 64, 0).unwrap(), turn(20_002, 64, 0).unwrap()];
-        assert!(next[0].abs_diff(next[1]) > 5, "{next:?}");
+        // Not one after the other in the list.
+        let three = turns(20_816, 64, 0);
+        assert!(three[0].abs_diff(three[1]) > 5, "{three:?}");
     }
 
     #[test]
@@ -151,11 +174,11 @@ mod tests {
             assert!(text.len() > 20 && text.ends_with('.'), "{title}");
         }
         for d in 0..SHARED.len() as i64 {
-            let r = shared(d * 86_400, 0, &[]).unwrap();
-            assert!(!r.about.starts_with("Logos ID."), "{r:?}");
+            let three = shared(d * 86_400, 0, &[]);
+            assert!(three.len() == A_DAY && three.iter().all(|r| !r.about.starts_with("Logos ID.")), "{three:?}");
         }
-        assert!(shared(0, 0, &["gerwani"]).unwrap().href.starts_with("https://gerwani.logosid.app/teks/"));
-        assert!(shared(0, 0, &["none"]).is_none());
+        assert!(shared(0, 0, &["gerwani"]).iter().all(|r| r.href.starts_with("https://gerwani.logosid.app/teks/")));
+        assert!(shared(0, 0, &["none"]).is_empty());
     }
 
     #[test]
