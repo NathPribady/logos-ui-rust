@@ -480,7 +480,7 @@ function begin(el) {
     if (el.dataset.ask) remember(el.dataset.src);
     const left = j.jatah;
     const why = el.nextElementSibling;
-    if (left?.limit && why?.classList.contains("ls-why")) why.prepend(make("b", "", `Hari ini Anda sudah membuka ${left.used} dari ${left.limit} PDF. `));
+    if (left?.limit && why?.classList.contains("ls-why")) why.prepend(make("b", "", `Hari ini kamu sudah membuka ${left.used} dari ${left.limit} PDF. `));
     return j;
   });
   info.catch(() => {});
