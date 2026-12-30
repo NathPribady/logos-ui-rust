@@ -156,7 +156,7 @@ Every list that can grow comes in numbered pages: `pages::Pages::new(req.q("hal"
 A home page answers three questions: what is this, what is in it, and where do I begin? Every site answers them in the same order, so that a reader who knows one site knows them all:
 
 1. `ls-hero`: the name, one sentence, one search or button, and one line of facts (`ls-hero__facts`);
-2. `today::reading`: "Bacaan menarik hari ini", another one each day (below);
+2. `today::readings`: "Bacaan menarik hari ini", three others each day (below);
 3. `home::part`: three things to begin with, chosen by hand (`ls-three`);
 4. two to four parts with what only this site has: a map, dates, numbers, who is named most. Each shows the whole at a glance and links to its own page. `home::figures`, `home::columns` (how much per period), `home::dates` and `home::names` draw the usual ones;
 5. `home::doors`: up to four ways further in;
@@ -164,9 +164,9 @@ A home page answers three questions: what is this, what is in it, and where do I
 
 They stand in `Container::new((begin, …, ways, end)).class("ls-home")`, which sets the space between them. Say a thing once: what has a part of its own needs no door. Wide tables, complete lists, forms and long explanations belong on their own pages.
 
-### The reading of the day
+### The readings of the day
 
-`today::turn(today::day(now), n, salt)` says which of `n` readings has its turn; `today::reading` draws it. The order looks random, is the same for everybody, and brings every reading once before the first comes back. The day begins at midnight in Jakarta. If a site keeps its home page at the edge for more than a few minutes, the key of that copy needs `today::day`. Take only what deserves it: with a summary or a readable beginning, and nothing with a warning label. Sites without an archive take `today::shared`, a list chosen by hand.
+`today::turns(today::day(now), n, salt)` says which three of `n` readings have their turn; `today::readings` draws them side by side, so that there is something to choose. The order looks random, is the same for everybody, and brings every reading once before the first comes back. The day begins at midnight in Jakarta. If a site keeps its home page at the edge for more than a few minutes, the key of that copy needs `today::day`. Take only what deserves it: with a summary or a readable beginning, and nothing with a warning label. Keep a text to about 160 characters (`today::beginning`). Sites without an archive take `today::shared`, a list chosen by hand.
 
 ## Lists
 
