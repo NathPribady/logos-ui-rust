@@ -98,7 +98,9 @@ li:has(> .ls-phone) { display: none; }
 .ls-pagehead .ls-eyebrow { margin: 0 0 var(--lg-space-2); color: var(--ls-spot); }
 .lg-breadcrumb + .ls-pagehead { padding-top: var(--lg-space-2); }
 .ls-section-title { font-size: var(--ls-h2); margin: var(--ls-space-part) 0 var(--lg-space-2); }
-.ls-prose { font-family: var(--ls-serif); font-size: var(--lg-text-lg); line-height: 1.7; max-width: 42rem; }
+/* A site's own words, in the size of every page. The text of a document (`ls-prose--text`) is set to be read long. */
+.ls-prose { font-size: var(--lg-text-md); line-height: 1.65; max-width: 42rem; }
+.ls-prose--text { font-family: var(--ls-serif); font-size: var(--lg-text-lg); line-height: 1.7; }
 .ls-prose p { margin: 0 0 1.1em; }
 .ls-prose h2 { font-size: var(--lg-text-2xl); margin: 1.8em 0 .5em; }
 .ls-prose ul { padding-left: 1.2em; }
