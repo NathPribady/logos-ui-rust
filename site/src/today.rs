@@ -1,4 +1,4 @@
-//! "Bacaan menarik hari ini": three readings side by side on every home page, three others each morning.
+//! "Bacaan hari ini": three readings side by side on the home page of an archive, three others each morning.
 //!
 //! A site gives the number of readings it has ([`turns`] says whose turn it is) and shows them with [`readings`]. The
 //! order looks random and is the same for everybody; every reading has its day once before the first comes back. The day
@@ -10,7 +10,7 @@
 use crate::home::part;
 use logosid_ui::prelude::*;
 
-pub const TITLE: &str = "Bacaan menarik hari ini";
+pub const TITLE: &str = "Bacaan hari ini";
 
 /// The number of today in Jakarta. `now` is in seconds since 1970.
 ///
@@ -71,7 +71,7 @@ pub struct Reading {
 /// ```
 /// use logosid_site::today::{readings, Reading};
 /// let html = readings(&[Reading { href: "/teks/5".into(), title: "Kartini".into(), ..Default::default() }]).unwrap().into_string();
-/// assert!(html.contains("Bacaan menarik hari ini</h2>") && html.contains("<li><a href=\"/teks/5\">"));
+/// assert!(html.contains("Bacaan hari ini</h2>") && html.contains("<li><a href=\"/teks/5\">"));
 /// assert!(readings(&[]).is_none());
 /// ```
 pub fn readings(list: &[Reading]) -> Option<Markup> {
