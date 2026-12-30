@@ -166,7 +166,7 @@ They stand in `Container::new((begin, …, ways, end)).class("ls-home")`, which 
 
 ### The readings of the day
 
-`today::turns(today::day(now), n, salt)` says which three of `n` readings have their turn; `today::readings` draws them side by side, so that there is something to choose. The order looks random, is the same for everybody, and brings every reading once before the first comes back. The day begins at midnight in Jakarta. If a site keeps its home page at the edge for more than a few minutes, the key of that copy needs `today::day`. Take only what deserves it: with a summary or a readable beginning, and nothing with a warning label. Keep a text to about 160 characters (`today::beginning`). This part belongs to sites that people come to for reading; the Logos ID front page and Saling Jaga go without it. The bookshop, which has no archive, takes `today::shared`, a list chosen by hand.
+`today::turns(today::day(now), n, salt)` says which three of `n` readings have their turn; `today::readings` draws them side by side, so that there is something to choose. The order looks random, is the same for everybody, and brings every reading once before the first comes back. The day begins at midnight in Jakarta. If a site keeps its home page at the edge for more than a few minutes, the key of that copy needs `today::day`. Take only what deserves it: with a summary or a readable beginning, and nothing with a warning label. Keep a text to about 160 characters (`today::beginning`). This part belongs to sites that people come to for reading; the Logos ID front page, Saling Jaga and the bookshop go without it.
 
 ## Lists
 
