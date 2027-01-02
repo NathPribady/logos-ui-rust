@@ -213,7 +213,7 @@ impl Site {
             Text::new(self.tagline).size(TextSize::Sm).tone(TextTone::Muted),
             Button::new("Dukung").href(self.donate).size(ButtonSize::Sm).attr("target", target).attr("rel", rel),
         ))
-        .bottom(el("span").child(if self.footer_note.is_empty() { format!("© {} Logos ID", network::YEAR) } else { format!("{} © {} Logos ID", self.footer_note, network::YEAR) }))
+        .bottom(el("span").child(if self.footer_note.is_empty() { format!("© {} Logos ID", network::year()) } else { format!("{} © {} Logos ID", self.footer_note, network::year()) }))
         .render()
     }
 
