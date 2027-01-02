@@ -492,6 +492,7 @@ dependencies = [
  "getrandom",
  "hmac",
  "image",
+ "js-sys",
  "logosid-ui",
  "serde_json",
  "sha2",
